@@ -2,8 +2,86 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#edf8f4"><meta name="description" content="课后游戏厅：逮住大青蛙、合成大青蛙、青蛙起飞、青蛙2048、青蛙定位练习。"><title>课后游戏厅</title><link rel="icon" href="./assets/arcade-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css?v=afterclass-art-1"><link rel="stylesheet" href="./theme.css?v=20261003-font2"><link rel="stylesheet" href="./hero-play.css?v=1"><link rel="stylesheet" href="./home-layout.css?v=1"><link rel="stylesheet" href="./community.css?v=14"><link rel="stylesheet" href="./pk.css?v=4"><link rel="stylesheet" href="./match.css?v=4"><link rel="stylesheet" href="./icons.css?v=1"><link rel="stylesheet" href="./friends.css?v=3"><link rel="stylesheet" href="./navigation.css?v=3">
+<style id="landing-overlay-style">
+.landing-overlay{position:fixed;inset:0;z-index:100000;background:#000}
+.landing-overlay[hidden]{display:none!important}
+.landing-overlay iframe{display:block;width:100%;height:100%;border:0;background:#000}
+body.landing-active{overflow:hidden}
+.frog-transition{position:fixed;inset:0;z-index:200000;overflow:hidden;pointer-events:none}
+.frog-transition[hidden]{display:none!important}
+.frog-transition__bg{position:absolute;inset:0;background:radial-gradient(circle at 76% 18%,rgba(29,89,195,.28),transparent 32%),radial-gradient(circle at 20% 74%,rgba(17,64,162,.25),transparent 38%),linear-gradient(145deg,#01040f 0%,#04122f 46%,#061b46 72%,#010616 100%);opacity:0}
+.frog-transition__bg::before,.frog-transition__bg::after{content:"";position:absolute;inset:-20%;pointer-events:none}
+.frog-transition__bg::before{background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 1px,transparent 1.6px),radial-gradient(circle,rgba(174,216,255,.75) 0 1.5px,transparent 2.2px),radial-gradient(circle,rgba(255,255,255,.66) 0 2px,transparent 3px);background-size:157px 181px,243px 277px,389px 421px;opacity:.72;filter:blur(.45px);animation:transitionStars 22s linear infinite alternate}
+.frog-transition__bg::after{background:radial-gradient(ellipse at 22% 30%,rgba(58,116,226,.28),transparent 30%),radial-gradient(ellipse at 78% 76%,rgba(94,62,213,.24),transparent 34%);filter:blur(46px);animation:transitionNebula 10s ease-in-out infinite alternate}
+.frog-transition__frog{position:fixed;object-fit:contain;transform-origin:center;opacity:1;filter:drop-shadow(0 28px 42px rgba(0,0,0,.42)) drop-shadow(0 0 24px rgba(83,160,255,.2));-webkit-mask-image:radial-gradient(ellipse at 50% 50%,#000 46%,rgba(0,0,0,.9) 62%,rgba(0,0,0,.55) 80%,transparent 99%);mask-image:radial-gradient(ellipse at 50% 50%,#000 46%,rgba(0,0,0,.9) 62%,rgba(0,0,0,.55) 80%,transparent 99%);will-change:left,top,width,height,transform,opacity}
+@keyframes transitionStars{from{transform:translate3d(-2%,-1%,0)}to{transform:translate3d(2%,2%,0)}}
+@keyframes transitionNebula{from{transform:translate3d(-1%,1%,0) scale(1);opacity:.72}to{transform:translate3d(2%,-1%,0) scale(1.06);opacity:1}}
+</style>
 </head>
-<body>
+<body class="landing-active">
+<div class="landing-overlay" id="landing-overlay">
+<iframe src="./welcome.html" title="Frogfolk welcome"></iframe>
+</div>
+<div class="frog-transition" id="frog-transition" hidden aria-hidden="true">
+  <div class="frog-transition__bg" id="frog-transition-bg"></div>
+  <img class="frog-transition__frog" id="frog-transition-frog" src="./assets/arcade-mascot.png" alt="">
+</div>
+<script>
+(() => {
+  const overlay = document.getElementById('landing-overlay');
+  const transition = document.getElementById('frog-transition');
+  const transitionBg = document.getElementById('frog-transition-bg');
+  const transitionFrog = document.getElementById('frog-transition-frog');
+  const iframe = overlay.querySelector('iframe');
+  let entering = false;
+  const finishEntry = () => {
+    transition.hidden = true;
+    overlay.hidden = true;
+    document.body.classList.remove('landing-active');
+    history.replaceState(null, '', location.pathname + location.search);
+    document.getElementById('lobby')?.scrollIntoView({ block: 'start' });
+  };
+  const enterLobby = async (startRect) => {
+    if (entering) return;
+    const target = document.querySelector('#frog-tap .mascot');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!startRect || !target || reduceMotion || typeof transitionFrog.animate !== 'function') { finishEntry(); return; }
+    const targetRect = target.getBoundingClientRect();
+    if (!targetRect.width || !targetRect.height || !startRect.width || !startRect.height) { finishEntry(); return; }
+    entering = true;
+    transition.hidden = false;
+    Object.assign(transitionFrog.style, {left:`${startRect.left}px`,top:`${startRect.top}px`,width:`${startRect.width}px`,height:`${startRect.height}px`,opacity:'1'});
+    transitionBg.style.opacity = '0';
+    const vw=window.innerWidth,vh=window.innerHeight;
+    const cw=startRect.width*1.08,ch=startRect.height*1.08;
+    const cl=(vw-cw)/2,ct=(vh-ch)/2;
+    try {
+      await Promise.all([
+        transitionBg.animate([{opacity:0},{opacity:1}],{duration:620,easing:'ease-out',fill:'forwards'}).finished,
+        transitionFrog.animate([
+          {left:`${startRect.left}px`,top:`${startRect.top}px`,width:`${startRect.width}px`,height:`${startRect.height}px`,transform:'scale(1)'},
+          {left:`${cl}px`,top:`${ct}px`,width:`${cw}px`,height:`${ch}px`,transform:'scale(1.025)'}
+        ],{duration:820,easing:'cubic-bezier(.2,.78,.22,1)',fill:'forwards'}).finished
+      ]);
+      await new Promise((resolve)=>setTimeout(resolve,180));
+      await Promise.all([
+        transitionFrog.animate([
+          {left:`${cl}px`,top:`${ct}px`,width:`${cw}px`,height:`${ch}px`,transform:'scale(1.025)',opacity:1},
+          {left:`${targetRect.left}px`,top:`${targetRect.top}px`,width:`${targetRect.width}px`,height:`${targetRect.height}px`,transform:'scale(1)',opacity:.98}
+        ],{duration:920,easing:'cubic-bezier(.2,.72,.2,1)',fill:'forwards'}).finished,
+        transitionBg.animate([{opacity:1,offset:0},{opacity:1,offset:.55},{opacity:0,offset:1}],{duration:920,easing:'ease-in-out',fill:'forwards'}).finished
+      ]);
+    } finally { entering=false; finishEntry(); }
+  };
+  const params = new URLSearchParams(location.search);
+  if (location.hash === '#lobby' || params.get('enter') === '1') finishEntry();
+  window.addEventListener('message',(event)=>{
+    if(event.source!==iframe.contentWindow||event.data?.type!=='frogfolk:enter') return;
+    enterLobby(event.data.rect);
+  });
+})();
+</script>
+
 <header class="site-header"><a class="brand" href="#" aria-label="课后游戏厅 · 游戏大厅"><span class="brand-mark"><img src="./assets/arcade-icon.svg" alt="" width="19" height="19"></span>课后游戏厅</a><nav><a href="#games">游戏大厅</a><button id="sound-toggle" class="quiet-button" aria-pressed="true">♫ 声音开</button><a id="account-chip" class="account-chip" href="#account">登录 / 注册</a></nav></header>
 <main id="lobby">
 <section class="hero"><div class="hero-copy"><span class="eyebrow"><i></i> A LITTLE BREAK, A LOT OF FUN</span><h1>开局吧，<br><span class="underline">快乐正在加载。</span></h1><p>欢迎来到青蛙的快乐老家。<br>五款小游戏，一点小挑战，亿点点不服气。</p><a class="primary-button" href="#games">开一局，快乐一下 <span>↗</span></a><div class="hero-foot"><span class="mini-faces"><img src="./assets/portrait-1.jpg" alt=""><img src="./assets/portrait-2.jpg" alt=""><img src="./assets/portrait-5.jpg" alt=""></span><span>友情提示：输了也还是好朋友。</span></div></div><div class="hero-art"><div class="hero-orbit"></div><span class="spark spark-one" data-icon="sparkle"></span><span class="spark spark-two" data-icon="stars"></span><span id="frog-note" class="floating-note">今日宜：摸鱼</span><button id="frog-tap" class="mascot-trigger" type="button" aria-label="点击青蛙，抽取今日游戏"><img class="mascot" src="./assets/arcade-mascot.png" alt="" draggable="false"></button><span id="frog-sticker" class="hero-sticker">100%<small>快乐浓度</small></span><span id="frog-caption" class="art-caption">点点青蛙 · 抽今日游戏</span><a id="frog-pick" class="frog-pick" href="#games" hidden></a><span id="frog-live" class="sr-only" role="status" aria-live="polite"></span><span id="frog-burst" class="frog-burst" aria-hidden="true"></span></div></section>

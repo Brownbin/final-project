@@ -4,7 +4,7 @@ const root = resolve(import.meta.dirname, '..');
 const out = join(root, 'dist');
 await rm(out, { recursive:true, force:true });
 await mkdir(out, { recursive:true });
-for (const file of ['index.html','admin.html','styles.css','theme.css','hero-play.css','home-layout.css','community.css','pk.css','match.css','friends.css','navigation.css','icons.css','admin.css','admin.js','app.js','hero-play.js','pk.js','match.js','friends.js','navigation.js','icons.js','beijing-time.js','pk-core.js','aim.js','aim-core.js','core.js','community.js','community-transport.js','community-config.js','firebase-config.js','firebase-adapter.js']) {
+for (const file of ['index.html','welcome.html','admin.html','styles.css','theme.css','hero-play.css','home-layout.css','community.css','pk.css','match.css','friends.css','navigation.css','icons.css','admin.css','admin.js','app.js','hero-play.js','pk.js','match.js','friends.js','navigation.js','icons.js','beijing-time.js','pk-core.js','aim.js','aim-core.js','core.js','community.js','community-transport.js','community-config.js','firebase-config.js','firebase-adapter.js']) {
   await copyFile(join(root,file),join(out,file));
 }
 const assets = [
@@ -12,6 +12,9 @@ const assets = [
   'arcade-mascot.png', 'arcade-icon.svg', 'player-avatar.svg', 'visitor-avatar.svg',
   'fonts/Nunito-Variable.ttf', 'fonts/OFL-Nunito.txt',
   'fonts/ZCOOLKuaiLe-Regular.ttf', 'fonts/OFL-ZCOOL-KuaiLe.txt',
+  'landing/nasa-main.css', 'landing/nasa-block.css', 'landing/nasa-mag.css',
+  'landing/PublicSans-Regular.woff2', 'landing/PublicSans-Bold.woff2',
+  'landing/icons/spark.svg', 'landing/icons/twinkle.svg', 'landing/icons/note-star.svg',
 ];
 for (const asset of assets) {
   const target = join(out, 'assets', asset);

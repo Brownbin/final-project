@@ -36,6 +36,7 @@ pnpm exec wrangler pages dev dist --persist-to .wrangler/z --port 8788
 
 | 想改什么 | 文件 |
 | --- | --- |
+| 首页封面 | `welcome.html`、`assets/landing/` |
 | 大厅布局、颜色、素材 | `index.html`、`styles.css`、`theme.css`、`assets/` |
 | 单人玩法、计分 | `app.js`、`core.js`；定位练习在 `aim.js`、`aim-core.js` |
 | 好友房间和匹配 | `pk.js`、`pk-core.js`、`match.js` |
