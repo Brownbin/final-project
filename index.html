@@ -33,6 +33,9 @@ body.landing-active{overflow:hidden}
   const transitionBg = document.getElementById('frog-transition-bg');
   const transitionFrog = document.getElementById('frog-transition-frog');
   const iframe = overlay.querySelector('iframe');
+  iframe.addEventListener('load', () => {
+    iframe.contentWindow?.postMessage({ type: 'stellafolk:play-music' }, location.protocol.startsWith('http') ? location.origin : '*');
+  });
   let entering = false;
   const finishEntry = () => {
     transition.hidden = true;

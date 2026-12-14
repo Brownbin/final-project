@@ -474,9 +474,130 @@
         text-align: left;
       }
     }
-  </style>
+    .music-entry {
+      position: fixed;
+      inset: 0;
+      z-index: 5000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      padding: 24px;
+      border: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(41, 115, 226, 0.34), transparent 34%),
+        radial-gradient(circle at 16% 78%, rgba(55, 65, 177, 0.28), transparent 34%),
+        radial-gradient(circle at 84% 18%, rgba(24, 111, 173, 0.24), transparent 30%),
+        linear-gradient(145deg, #01040f 0%, #04122f 48%, #071b45 72%, #010616 100%);
+      color: #fff;
+      cursor: pointer;
+      transition: opacity 600ms ease, transform 600ms ease, visibility 600ms ease;
+    }
+    .music-entry::before,
+    .music-entry::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+    .music-entry::before {
+      inset: -20%;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,0.94) 0 1.2px, transparent 1.9px),
+        radial-gradient(circle, rgba(183,222,255,0.8) 0 1.7px, transparent 2.4px),
+        radial-gradient(circle, rgba(255,231,165,0.74) 0 2px, transparent 2.8px);
+      background-size: 173px 191px, 271px 293px, 431px 467px;
+      opacity: 0.72;
+      animation: entryStars 28s linear infinite alternate;
+    }
+    .music-entry::after {
+      inset: -15%;
+      background:
+        radial-gradient(ellipse at 25% 38%, rgba(50, 111, 231, 0.2), transparent 32%),
+        radial-gradient(ellipse at 78% 66%, rgba(103, 74, 208, 0.18), transparent 34%);
+      filter: blur(42px);
+      animation: entryNebula 10s ease-in-out infinite alternate;
+    }
+    .music-entry.is-leaving {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.035);
+      pointer-events: none;
+    }
+    .music-entry__content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      max-width: 760px;
+      text-align: center;
+    }
+    .music-entry__eyebrow {
+      margin-bottom: 12px;
+      color: #bfe0ff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+    .music-entry__title {
+      font-size: clamp(4.4rem, 11vw, 9rem);
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -0.055em;
+      text-shadow: 0 0 42px rgba(84, 159, 255, 0.34);
+    }
+    .music-entry__disc {
+      display: grid;
+      place-items: center;
+      width: 80px;
+      height: 80px;
+      margin: 34px 0 20px;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      border-radius: 50%;
+      background: rgba(246, 65, 55, 0.92);
+      box-shadow: 0 0 0 10px rgba(246, 65, 55, 0.12), 0 18px 46px rgba(0, 0, 0, 0.36);
+      color: #fff;
+      font-size: 1.8rem;
+      line-height: 1;
+      animation: entryPulse 2.4s ease-in-out infinite;
+    }
+    .music-entry__hint {
+      color: #e4efff;
+      font-size: clamp(0.95rem, 1.3vw, 1.12rem);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .music-entry__sub {
+      margin-top: 8px;
+      color: #9fbbdf;
+      font-size: 0.82rem;
+    }
+    @keyframes entryStars {
+      from { transform: translate3d(-2%, -1%, 0); }
+      to { transform: translate3d(2%, 2%, 0); }
+    }
+    @keyframes entryNebula {
+      from { transform: translate3d(-1%, 1%, 0) scale(1); opacity: 0.7; }
+      to { transform: translate3d(2%, -1%, 0) scale(1.08); opacity: 1; }
+    }
+    @keyframes entryPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }  </style>
 </head>
 <body>
+  <button class="music-entry" id="music-entry" type="button" aria-label="Enter Stellafolk and play music">
+    <span class="music-entry__content">
+      <span class="music-entry__eyebrow">Welcome to</span>
+      <span class="music-entry__title">Stellafolk</span>
+      <span class="music-entry__disc" aria-hidden="true">▶</span>
+      <span class="music-entry__hint">Click anywhere to enter with music</span>
+      <span class="music-entry__sub">The welcome music will start automatically</span>
+    </span>
+  </button>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
 
@@ -485,18 +606,18 @@
     <div class="news-ticker__viewport">
       <div class="news-ticker__track">
         <div class="news-ticker__group">
-          <span class="news-ticker__item">本周活动：周五 20:00 大厅开黑，随机组队一起冲榜。</span>
-          <span class="news-ticker__item">玩法更新：好友 PK 与快速匹配已开放，创建房间即可邀请朋友。</span>
-          <span class="news-ticker__item">社区精选：晒出你的最高分和高光时刻，下期快讯可能就是你。</span>
-          <span class="news-ticker__item">周末挑战：青蛙定位练习限时加练，看看谁的命中率最高。</span>
-          <span class="news-ticker__item">开发日志：个性化空间与更多小游戏正在制作中。</span>
+          <span class="news-ticker__item">This Week: Friday Night Lobby at 20:00. Team up with random players and climb the leaderboard together.</span>
+          <span class="news-ticker__item">New Update: Friend PK and Quick Match are live. Create a room and invite your friends.</span>
+          <span class="news-ticker__item">Community Pick: Share your high scores and best moments—you might be featured in the next Star News.</span>
+          <span class="news-ticker__item">Weekend Challenge: Frog Aim Trainer is open for bonus practice. Who will claim the highest accuracy?</span>
+          <span class="news-ticker__item">Dev Log: Personal spaces and more mini-games are on the way.</span>
         </div>
         <div class="news-ticker__group" aria-hidden="true">
-          <span class="news-ticker__item">本周活动：周五 20:00 大厅开黑，随机组队一起冲榜。</span>
-          <span class="news-ticker__item">玩法更新：好友 PK 与快速匹配已开放，创建房间即可邀请朋友。</span>
-          <span class="news-ticker__item">社区精选：晒出你的最高分和高光时刻，下期快讯可能就是你。</span>
-          <span class="news-ticker__item">周末挑战：青蛙定位练习限时加练，看看谁的命中率最高。</span>
-          <span class="news-ticker__item">开发日志：个性化空间与更多小游戏正在制作中。</span>
+          <span class="news-ticker__item">This Week: Friday Night Lobby at 20:00. Team up with random players and climb the leaderboard together.</span>
+          <span class="news-ticker__item">New Update: Friend PK and Quick Match are live. Create a room and invite your friends.</span>
+          <span class="news-ticker__item">Community Pick: Share your high scores and best moments—you might be featured in the next Star News.</span>
+          <span class="news-ticker__item">Weekend Challenge: Frog Aim Trainer is open for bonus practice. Who will claim the highest accuracy?</span>
+          <span class="news-ticker__item">Dev Log: Personal spaces and more mini-games are on the way.</span>
         </div>
       </div>
     </div>
@@ -555,7 +676,7 @@
     </article>
   </main>
 
-  <audio id="jazz-audio" src="assets/landing/jazz.mp3" preload="auto" loop hidden></audio>
+  <audio id="jazz-audio" src="assets/landing/jazz.mp3" preload="auto" loop playsinline hidden></audio>
 
 
 
@@ -567,6 +688,8 @@
     const pauseIcon = pauseButton.querySelector('.splide__toggle__pause');
     const starfield = document.getElementById('hero-starfield');
     const jazzAudio = document.getElementById('jazz-audio');
+    const musicEntry = document.getElementById('music-entry');
+    let entryUnlocked = false;
     if (jazzAudio) jazzAudio.volume = 0.72;
 
     function playJazz() {
@@ -580,6 +703,21 @@
       try { jazzAudio.currentTime = 0; } catch {}
       playJazz();
     }
+    function resumeJazzIfAllowed() {
+      if (!entryUnlocked) return;
+      if (!paused && jazzAudio && jazzAudio.paused) playJazz();
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event.origin !== location.origin || event.data?.type !== 'stellafolk:play-music') return;
+      resumeJazzIfAllowed();
+    });
+
+    if (jazzAudio) jazzAudio.addEventListener('canplay', resumeJazzIfAllowed, { once: true });
+    window.addEventListener('pageshow', resumeJazzIfAllowed);
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) resumeJazzIfAllowed();
+    });
 
     function createStars() {
       if (!starfield) return;
@@ -695,10 +833,16 @@
       });
     });
 
-    playJazz();
-    document.addEventListener('pointerdown', () => {
-      if (!paused && jazzAudio && jazzAudio.paused) playJazz();
-    }, { capture: true, once: true });
+    if (musicEntry) {
+      musicEntry.addEventListener('click', () => {
+        if (entryUnlocked) return;
+        entryUnlocked = true;
+        restartProgress();
+        musicEntry.classList.add('is-leaving');
+        musicEntry.addEventListener('transitionend', () => musicEntry.remove(), { once: true });
+        window.setTimeout(() => musicEntry.remove(), 900);
+      });
+    }
     animationFrame = requestAnimationFrame(tick);
     window.addEventListener('beforeunload', () => cancelAnimationFrame(animationFrame));
   </script>
