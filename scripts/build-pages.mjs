@@ -15,6 +15,7 @@ const assets = [
   'landing/nasa-main.css', 'landing/nasa-block.css', 'landing/nasa-mag.css',
   'landing/PublicSans-Regular.woff2', 'landing/PublicSans-Bold.woff2',
   'landing/icons/spark.svg', 'landing/icons/twinkle.svg', 'landing/icons/note-star.svg',
+  'landing/jazz.mp3',
 ];
 for (const asset of assets) {
   const target = join(out, 'assets', asset);

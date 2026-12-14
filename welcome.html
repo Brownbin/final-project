@@ -534,7 +534,7 @@
           </div>
 
           <div class="hds-mag-progress-wrapper">
-            <button class="hds-mag-progress" id="progress-button" aria-label="Restart the highlight timer">
+            <button class="hds-mag-progress" id="progress-button" aria-label="Restart music and highlight timer">
               <div class="hds-progress-ring">
                 <svg width="50" height="50" version="1.1" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                   <circle id="progress-circle" r="25" cx="25" cy="25" fill="transparent" style="stroke-dasharray: 157.08; stroke-dashoffset: 0;"></circle>
@@ -542,7 +542,7 @@
               </div>
               <span class="arcade-thumbnail" aria-hidden="true"></span>
             </button>
-            <button class="hds-mag-progress hds-mag-pause-play" id="pause-button" aria-label="Pause slideshow">
+            <button class="hds-mag-progress hds-mag-pause-play" id="pause-button" aria-label="Pause music and slideshow">
               <div class="hds-progress-ring">
                 <svg class="splide__toggle__play icon-chevron-right" style="display: none;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6-6-6z"></path></svg>
                 <svg class="splide__toggle__pause" width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M2 1v22h7V1H2Zm13 0v22h7V1h-7Z"></path></svg>
@@ -555,6 +555,8 @@
     </article>
   </main>
 
+  <audio id="jazz-audio" src="assets/landing/jazz.mp3" preload="auto" loop hidden></audio>
+
 
 
   <script>
@@ -564,6 +566,20 @@
     const playIcon = pauseButton.querySelector('.splide__toggle__play');
     const pauseIcon = pauseButton.querySelector('.splide__toggle__pause');
     const starfield = document.getElementById('hero-starfield');
+    const jazzAudio = document.getElementById('jazz-audio');
+    if (jazzAudio) jazzAudio.volume = 0.72;
+
+    function playJazz() {
+      if (!jazzAudio) return;
+      const result = jazzAudio.play();
+      if (result && typeof result.catch === 'function') result.catch(() => {});
+    }
+
+    function restartJazz() {
+      if (!jazzAudio) return;
+      try { jazzAudio.currentTime = 0; } catch {}
+      playJazz();
+    }
 
     function createStars() {
       if (!starfield) return;
@@ -638,27 +654,28 @@
       startedAt = performance.now();
       pausedAt = 0;
       paused = false;
-      pauseButton.setAttribute('aria-label', 'Pause slideshow');
+      pauseButton.setAttribute('aria-label', 'Pause music and slideshow');
       playIcon.style.display = 'none';
       pauseIcon.style.display = 'block';
       setProgress(0);
+      restartJazz();
     }
-
     progressButton.addEventListener('click', restartProgress);
 
     pauseButton.addEventListener('click', () => {
       paused = !paused;
-      pauseButton.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+      pauseButton.setAttribute('aria-label', paused ? 'Play music and slideshow' : 'Pause music and slideshow');
       playIcon.style.display = paused ? 'block' : 'none';
       pauseIcon.style.display = paused ? 'none' : 'block';
-      if (!paused) {
+      if (paused) {
+        if (jazzAudio) jazzAudio.pause();
+        pausedAt = performance.now();
+      } else {
+        playJazz();
         const elapsedBeforePause = pausedAt ? pausedAt - startedAt : 0;
         startedAt = performance.now() - elapsedBeforePause;
-      } else {
-        pausedAt = performance.now();
       }
     });
-
     const enterLinks = document.querySelectorAll('[data-enter-lobby]');
     const transitionMascot = document.querySelector('.hero-mascot img');
     enterLinks.forEach((link) => {
@@ -678,6 +695,10 @@
       });
     });
 
+    playJazz();
+    document.addEventListener('pointerdown', () => {
+      if (!paused && jazzAudio && jazzAudio.paused) playJazz();
+    }, { capture: true, once: true });
     animationFrame = requestAnimationFrame(tick);
     window.addEventListener('beforeunload', () => cancelAnimationFrame(animationFrame));
   </script>

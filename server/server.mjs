@@ -38,7 +38,7 @@ if (adminName && adminPassword) {
 
 const allowedOrigins = new Set((process.env.SWEETFROG_ORIGINS || 'http://127.0.0.1:4175,http://localhost:4175').split(','));
 const limiter = new Map();
-const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.png':'image/png', '.ttf':'font/ttf' };
+const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.png':'image/png', '.ttf':'font/ttf', '.woff2':'font/woff2', '.mp3':'audio/mpeg' };
 function json(res, code, value) { res.writeHead(code, { 'content-type':'application/json; charset=utf-8', 'cache-control':'no-store' }); res.end(JSON.stringify(value)); }
 function fail(res, code, message) { json(res, code, { error: message }); }
 function rate(ip, scope, limit, period) { const key=`${ip}:${scope}`,now=Date.now();let bucket=limiter.get(key);if(!bucket||now>bucket.until)bucket={count:0,until:now+period};bucket.count++;limiter.set(key,bucket);return bucket.count<=limit; }
