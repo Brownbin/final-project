@@ -9,3 +9,20 @@
 3. 如果想用本机地址，Windows 可双击同目录的 `Start.cmd`。有 Python 3.8 或更新版本时，它会启动只监听本机的服务，优先使用 `http://127.0.0.1:8737/`；端口被占用时按窗口里的实际地址打开。没有 Python 时直接打开离线网页。关闭启动窗口就会停止服务。
 
 这是独立预览，还没有接入 Stellafolk 欢迎页、大厅、游戏或公网。浏览器需要支持 WebGL。
+
+## 在 Blender 里复用模型
+
+`models/` 里的 8 个 GLB 与同屏网页使用的模型一致，每个都有待机动作和一个专属动作。Blender 中用「文件 → 导入 → glTF 2.0」选对应的文件。
+
+| 行星 | 文件 | 专属动画 |
+| --- | --- | --- |
+| 水星 | `mercury.glb` | `Rush` |
+| 金星 | `venus.glb` | `Wink` |
+| 地球 | `earth.glb` | `Feast` |
+| 火星 | `mars.glb` | `Repair` |
+| 木星 | `jupiter.glb` | `Pop` |
+| 土星 | `saturn.glb` | `Strum` |
+| 天王星 | `uranus.glb` | `Magic` |
+| 海王星 | `neptune.glb` | `Discover` |
+
+网页自带这些模型的副本，因此单独修改 `models/` 不会自动修改离线预览。
