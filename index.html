@@ -20,7 +20,7 @@ body.landing-active{overflow:hidden}
 </head>
 <body class="landing-active">
 <div class="landing-overlay" id="landing-overlay">
-<iframe src="./welcome.html" title="Frogfolk welcome"></iframe>
+<iframe src="./welcome.html" title="Stellafolk welcome"></iframe>
 </div>
 <div class="frog-transition" id="frog-transition" hidden aria-hidden="true">
   <div class="frog-transition__bg" id="frog-transition-bg"></div>
@@ -76,7 +76,7 @@ body.landing-active{overflow:hidden}
   const params = new URLSearchParams(location.search);
   if (location.hash === '#lobby' || params.get('enter') === '1') finishEntry();
   window.addEventListener('message',(event)=>{
-    if(event.source!==iframe.contentWindow||event.data?.type!=='frogfolk:enter') return;
+    if(event.source!==iframe.contentWindow||event.data?.type!=='stellafolk:enter') return;
     enterLobby(event.data.rect);
   });
 })();

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Welcome to Frogfolk — play games, chill with friends, and customize your own space.">
-  <title>Frogfolk</title>
+  <meta name="description" content="Stellafolk is where you play games, chill with friends, and stay curious about the stars. Customize your own space to talk, play, and hang out, then visit Star News for fresh facts and discoveries about the night sky.">
+  <title>Stellafolk</title>
   <link rel="icon" href="assets/visitor-avatar.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/landing/nasa-main.css">
   <link rel="stylesheet" href="assets/landing/nasa-block.css">
@@ -439,7 +439,7 @@
       .nasa-home-hero .hds-nasa-mag-wrapper { min-height: calc(100svh - var(--header-height)); }
       .nasa-home-hero .hds-nasa-mag-slide-inner { padding-left: 22px; padding-right: 22px; }
       .hero-copy p { max-width: 100%; font-size: 1rem; }
-      .hds-mag-progress-wrapper { right: 18px; bottom: 18px; }
+      .hds-mag-progress-wrapper { top: 48px; right: auto; bottom: auto; left: 16px; }
       .hero-mascot { right: -24px; bottom: -34px; width: 80vw; opacity: 0.44; }
     }
 
@@ -481,14 +481,14 @@
 
   <header class="site-header">
     <div class="site-header__inner">
-      <a class="brand" aria-label="Frogfolk logo">
+      <a class="brand" aria-label="Stellafolk logo">
         <img src="assets/visitor-avatar.svg" width="60" height="60" alt="Visitor avatar">
       </a>
     </div>
   </header>
 
-  <aside class="news-ticker" aria-label="Frogfolk news">
-    <div class="news-ticker__label">FROGFOLK NEWS</div>
+  <aside class="news-ticker" aria-label="Star News">
+    <div class="news-ticker__label">STAR NEWS</div>
     <div class="news-ticker__viewport">
       <div class="news-ticker__track">
         <div class="news-ticker__group">
@@ -519,12 +519,12 @@
                 <div class="hds-nasa-mag-slide-inner grid-row grid-container width-full grid-container-extrawide margin-y-auto padding-x-3 desktop:padding-x-3 desktop:padding-top-6 desktop:padding-bottom-3 z-400">
                   <div class="grid-row width-full maxw-full">
                     <div class="grid-col-12 tablet:grid-col-6 desktop:grid-col-6 hero-copy">
-                      <h2 class="display-72 margin-bottom-1 color-spacesuit-white">Welcome to <a class="hero-brand" href="./index.html#lobby" target="_top" data-enter-lobby>Frogfolk</a></h2>
+                      <h2 class="display-72 margin-bottom-1 color-spacesuit-white">Welcome to <a class="hero-brand" href="./index.html#lobby" target="_top" data-enter-lobby>Stellafolk</a></h2>
                       <p class="maxw-tablet color-spacesuit-white">
-                        Frogfolk is great for playing games and chilling with friends. Customize your own space to talk, play, and hang out.
+                        Stellafolk is where you play games, chill with friends, and stay curious about the stars. Customize your own space to talk, play, and hang out, then visit Star News for fresh facts and discoveries about the night sky.
                       </p>
                       <a href="./index.html#lobby" target="_top" data-enter-lobby class="usa-button usa-button--secondary bg-nasa-red hero-impact-button">
-                        Come Join Us！
+                        Find your place in the sky!
                       </a>
                     </div>
                   </div>
@@ -674,7 +674,7 @@
         event.preventDefault();
         const rect = transitionMascot.getBoundingClientRect();
         window.parent.postMessage({
-          type: 'frogfolk:enter',
+          type: 'stellafolk:enter',
           rect: {
             left: rect.left,
             top: rect.top,
