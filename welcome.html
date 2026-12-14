@@ -111,7 +111,7 @@
       overflow: hidden;
     }
     .nasa-home-hero .hds-nasa-mag-wrapper {
-      min-height: max(680px, calc(100svh - var(--header-height)));
+      min-height: max(680px, 100svh);
       background: #020a24;
     }
     .nasa-home-hero .hds-nasa-mag-slide-inner {
@@ -331,7 +331,7 @@
 
     .news-ticker {
       position: absolute;
-      top: var(--header-height);
+      top: 0;
       left: 0;
       right: 0;
       z-index: 980;
@@ -413,7 +413,7 @@
       }
       .brand { margin-right: auto; }
       .brand img { width: 52px; }
-      .nasa-home-hero .hds-nasa-mag-wrapper { min-height: calc(100svh - var(--header-height)); }
+      .nasa-home-hero .hds-nasa-mag-wrapper { min-height: 100svh; }
       .nasa-home-hero .hds-nasa-mag-slide-inner { padding-top: 70px; padding-bottom: 80px; }
       .news-ticker { height: 38px; }
       .news-ticker__label { padding: 0 13px; font-size: 0.64rem; }
@@ -436,7 +436,7 @@
     }
 
     @media (max-width: 540px) {
-      .nasa-home-hero .hds-nasa-mag-wrapper { min-height: calc(100svh - var(--header-height)); }
+      .nasa-home-hero .hds-nasa-mag-wrapper { min-height: 100svh; }
       .nasa-home-hero .hds-nasa-mag-slide-inner { padding-left: 22px; padding-right: 22px; }
       .hero-copy p { max-width: 100%; font-size: 1rem; }
       .hds-mag-progress-wrapper { top: 48px; right: auto; bottom: auto; left: 16px; }
@@ -479,13 +479,6 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
 
-  <header class="site-header">
-    <div class="site-header__inner">
-      <a class="brand" aria-label="Stellafolk logo">
-        <img src="assets/visitor-avatar.svg" width="60" height="60" alt="Visitor avatar">
-      </a>
-    </div>
-  </header>
 
   <aside class="news-ticker" aria-label="Star News">
     <div class="news-ticker__label">STAR NEWS</div>
