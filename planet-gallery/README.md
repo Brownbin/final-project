@@ -26,3 +26,10 @@
 | 海王星 | `neptune.glb` | `Discover` |
 
 网页自带这些模型的副本，因此单独修改 `models/` 不会自动修改离线预览。
+
+## 编辑原始工程
+
+- `blender/` 有八份 Blender 工程，可直接打开并编辑模型和动作。生成时使用 Blender 4.3.2。
+- `source/model.mjs` 是程序化建模源码；在此目录运行 `node source/model.mjs` 会重新生成并覆盖 `models/*.glb`。用 `blender -b -P source/blend.py` 会从 GLB 重建并覆盖 Blender 工程。手工改过的文件先另存。
+- 改模型后可在此目录运行 `python -m http.server 8740 --bind 127.0.0.1`，打开 [开发预览](http://127.0.0.1:8740/dev-preview.html) 逐个看最新模型。它与上面的八星同屏离线版是两个入口；后者是发布时的快照。
+- 网页预览依赖的 Three.js 本地模块及其 MIT 许可见 `vendor/`。

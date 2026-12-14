@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070d29">
+<link rel="icon" href="data:,">
+<title>八大行星 · 课后游戏厅</title>
+<link rel="stylesheet" href="stage.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<header>
+ <div class="brand"><svg viewBox="0 0 44 44"><g transform="rotate(-24 22 22)" fill="none" stroke="#ffda8c" stroke-width="2.5" stroke-linecap="round"><circle cx="22" cy="22" r="12"/><path d="M10 18 Q-11 25 22 26 Q55 25 34 18"/></g><path d="M35 1 Q35 7 41 7 Q35 8 35 14 Q34 8 28 7 Q34 7 35 1" fill="#fff"/></svg>课后游戏厅</div>
+ <button id="reset" disabled><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg>回到正面</button>
+</header>
+<main>
+ <section id="stage">
+  <img id="still" src="models/saturn.png" alt="土星">
+  <canvas id="view" tabindex="0" role="button" aria-label="行星角色，按方向键旋转，空格或回车触发动作" hidden></canvas>
+ </section>
+ <section class="details">
+  <div id="tag">SATURN</div>
+  <h1 aria-live="polite"><span id="name">土星</span><b>·</b><span id="title">星际吉他手</span></h1>
+  <div id="status" role="status">正在加载 3D 模型…</div>
+  <div id="help" hidden>
+   <svg viewBox="0 0 24 24"><path d="M8 5C-2 7 0 15 10 16m-3-4 3 4-4 3m10 0c10-2 8-10-2-11m3 4-3-4 4-3"/></svg>拖动旋转<i></i>
+   <button id="play"><svg viewBox="0 0 24 24"><path d="M9 12V5a2 2 0 0 1 4 0v6-2a2 2 0 0 1 3.7.3 2 2 0 0 1 3.2 1.6v3.6L18 21H9l-5-7c-1.2-2 1-3.5 2.5-2L9 14zm-4-5a6 6 0 0 1 1-5"/></svg><span id="act">点按弹奏</span></button>
+  </div>
+ </section>
+ <nav aria-label="选择行星">
+  <button data-id="mercury" aria-pressed="false"><img alt="" draggable="false">水星</button>
+  <button data-id="venus" aria-pressed="false"><img alt="" draggable="false">金星</button>
+  <button data-id="earth" aria-pressed="false"><img alt="" draggable="false">地球</button>
+  <button data-id="mars" aria-pressed="false"><img alt="" draggable="false">火星</button>
+  <button data-id="jupiter" aria-pressed="false"><img alt="" draggable="false">木星</button>
+  <button data-id="saturn" aria-pressed="true"><img alt="" draggable="false">土星</button>
+  <button data-id="uranus" aria-pressed="false"><img alt="" draggable="false">天王星</button>
+  <button data-id="neptune" aria-pressed="false"><img alt="" draggable="false">海王星</button>
+ </nav>
+</main>
+<script type="module" src="./stage.js"></script>
+</body>
+</html>
