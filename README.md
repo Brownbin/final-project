@@ -4,6 +4,10 @@
 
 项目基于 [AuR3L1US07/sweetfrog](https://github.com/AuR3L1US07/sweetfrog) 改编，已向原作者确认本项目可以使用其代码。上游署名和字体许可保留；素材见 [ASSETS.md](ASSETS.md)。
 
+## 八大行星 3D 预览
+
+八颗同屏，可独立旋转和触发专属动作。请看[本地试玩说明](planet-gallery/README.md)，也可双击仓库里的 `planet-gallery/Planet-Gallery.html`。
+
 ## 在自己的电脑上修改、预览
 
 先安装 **Git 和 Node.js 24 或更新版本**。在 VS Code 的终端运行：
