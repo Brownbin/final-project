@@ -58,11 +58,6 @@ export async function handleApi(request, env) {
     const user = token ? await first('SELECT u.id,u.public_id AS publicId,u.username,u.role,u.title_key AS titleKey FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.banned=0', await digest(token), Date.now()) : null;
     const requireParticipant = () => { if (!user) fail(401, '请先登录或以游客身份进入匹配'); };
     const requireUser = () => { if (!user || user.role==='guest') fail(401, '请先登录'); };
-    async function rate(scope, limit) {
-      const key = await digest(scope), now = Date.now();
-      const result = await first(`INSERT INTO auth_attempts(ip_hash,count,until) VALUES(?,1,?) ON CONFLICT(ip_hash) DO UPDATE SET count=CASE WHEN auth_attempts.until<=? THEN 1 ELSE auth_attempts.count+1 END,until=CASE WHEN auth_attempts.until<=? THEN excluded.until ELSE auth_attempts.until END RETURNING count`, key, now + 3600000, now, now);
-      if (result.count > limit) fail(429, '尝试次数过多，请稍后再试');
-    }
     async function session(account) {
       const value = random(32);
       await db.batch([
@@ -182,14 +177,14 @@ export async function handleApi(request, env) {
     }
     if(path==='/api/friends'&&method==='GET'){requireUser();return json(await friendSummary());}
     if(path==='/api/friends/search'&&method==='GET'){
-      requireUser();await rate(`friend-search:${user.id}`,120);
+      requireUser();
       const query=text(new URL(request.url).searchParams.get('q'),20);
       if(!query||query.length>20)fail(400,'请输入玩家昵称或 ID');
       const matches=await all(`SELECT u.id,u.public_id AS publicId,u.username,f.status,f.requester_id AS requesterId FROM users u LEFT JOIN friend_links f ON f.user_low=min(?,u.id) AND f.user_high=max(?,u.id) WHERE u.id<>? AND u.banned=0 AND u.role<>'guest' AND (u.public_id=? OR instr(lower(u.username),lower(?))=1) ORDER BY CASE WHEN u.public_id=? OR lower(u.username)=lower(?) THEN 0 ELSE 1 END,u.username LIMIT 12`,user.id,user.id,user.id,/^\d{5}$/.test(query)?Number(query):-1,query,/^\d{5}$/.test(query)?Number(query):-1,query);
       return json({self:{id:user.id,publicId:user.publicId},players:matches});
     }
     if(path==='/api/friends/requests'&&method==='POST'){
-      requireUser();await rate(`friend-request:${user.id}`,30);
+      requireUser();
       const targetId=(await body(request)).userId;
       if(!Number.isSafeInteger(targetId)||targetId<1||targetId===user.id)fail(400,'请选择其他玩家');
       if(!await first("SELECT id FROM users WHERE id=? AND banned=0 AND role<>'guest'",targetId))fail(404,'玩家不存在');
@@ -242,7 +237,6 @@ export async function handleApi(request, env) {
         return json({messages});
       }
       if(method==='POST'){
-        await rate(`friend-message:${user.id}`,240);
         const content=text((await body(request)).body,1000);
         if(!content||content.length>1000)fail(400,'消息长度需为 1–1000 字');
         const createdAt=Date.now(),result=await first('INSERT INTO friend_messages(sender_id,recipient_id,body,created_at) VALUES(?,?,?,?) RETURNING id',user.id,otherId,content,createdAt);
@@ -256,7 +250,7 @@ export async function handleApi(request, env) {
         return json({incoming});
       }
       if(method==='POST'){
-        await rate(`pk-invite:${user.id}`,30);const data=await body(request),targetId=data.userId,code=data.code;
+        const data=await body(request),targetId=data.userId,code=data.code;
         if(!Number.isSafeInteger(targetId)||targetId<1||targetId===user.id||typeof code!=='string'||!/^[A-HJ-NP-Z2-9]{6}$/.test(code))fail(400,'邀请信息无效');
         if((await friendship(targetId))?.status!=='accepted')fail(403,'只能邀请好友');
         const target=await first('SELECT user_id FROM online_presence WHERE user_id=? AND last_seen>=?',targetId,Date.now()-70000);
@@ -285,7 +279,6 @@ export async function handleApi(request, env) {
       await finalizeMatches();
       if(user?.role==='guest')return json({token,user});
       if(user)fail(409,'你已经登录玩家账号');
-      await rate(`guest-session:${request.headers.get('CF-Connecting-IP')||'local'}`,120);
       const expired="SELECT id FROM users WHERE role='guest' AND created_at<datetime('now','-3 days')";
       await run(`DELETE FROM pk_rooms WHERE host_id IN (${expired}) OR guest_id IN (${expired})`);
       await run(`DELETE FROM match_queue WHERE user_id IN (${expired})`);
@@ -304,7 +297,7 @@ export async function handleApi(request, env) {
     if(path==='/api/match/queue'){
       requireParticipant();const now=Date.now();
       if(method==='POST'){
-        const requested=(await body(request)).game;if(requested!=='random'&&!matchGames.includes(requested))fail(400,'请选择对战游戏');await rate(`match-join:${user.id}`,30);
+        const requested=(await body(request)).game;if(requested!=='random'&&!matchGames.includes(requested))fail(400,'请选择对战游戏');
         const mode=requested==='random'?'random':'fixed';
         const existing=await queueState();
         if(existing?.status==='matched'||existing?.status==='matching')return json({queue:existing});
@@ -344,9 +337,8 @@ export async function handleApi(request, env) {
     }
 
     if (method === 'POST' && (path === '/api/register' || path === '/api/login')) {
-      await rate(`auth:${request.headers.get('CF-Connecting-IP') || 'local'}`, 8);
       const data = await body(request), username = text(data.username,20), password = data.password;
-      if (typeof password !== 'string' || password.length < 8 || password.length > 128) fail(400,'密码需为 8–128 位');
+      if (typeof password !== 'string' || password.length < 6 || password.length > 128) fail(400,'密码需为 6–128 位');
       if (path === '/api/register') {
         if (!/^[\p{L}\p{N}_]{3,20}$/u.test(username)) fail(400,'昵称需为 3–20 个字母、数字、汉字或下划线');
         if(/^游客\d{5}$/.test(username))fail(400,'这个昵称为游客专用');
@@ -408,14 +400,14 @@ export async function handleApi(request, env) {
       if(method==='POST'){await run('UPDATE notifications SET read_at=? WHERE user_id=? AND read_at IS NULL',Date.now(),user.id);return json({ok:true});}
     }
     if (method==='POST' && path==='/api/profile/avatar') {
-      requireUser(); await rate(`avatar:${user.id}`,12);
+      requireUser();
       const data=await body(request,90000),avatar=data.avatarData;
       if(avatar!==null&&(typeof avatar!=='string'||avatar.length>70000||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(avatar)))fail(400,'头像格式或大小不支持');
       await run('UPDATE users SET avatar_data=? WHERE id=?',avatar,user.id);
       return json({ok:true});
     }
     if (method==='POST' && path.startsWith('/api/profile/')) {
-      requireUser(); await rate(`profile:${user.id}`,8);
+      requireUser();
       const data=await body(request),account=await first('SELECT password_hash FROM users WHERE id=?',user.id);
       if(typeof data.currentPassword!=='string'||!await matches(data.currentPassword,account.password_hash))fail(403,'当前密码不正确');
       if(path==='/api/profile/username') {
@@ -445,7 +437,7 @@ export async function handleApi(request, env) {
       return {code:room.code,game:room.game,round:room.round,revision:room.revision,rematchBy:room.rematch_by,phase,serverNow:now,startsAt:room.starts_at,endsAt:room.starts_at?room.starts_at+PK_DURATION_MS:null,seed:room.seed,host:{id:room.host_id,name:room.host_name,ready:Boolean(room.host_ready),score:room.host_score,seq:room.host_seq},guest:room.guest_id?{id:room.guest_id,name:room.guest_name,ready:Boolean(room.guest_ready),score:room.guest_score,seq:room.guest_seq}:null,winnerId:phase==='finished'?(room.host_score===room.guest_score?null:room.host_score>room.guest_score?room.host_id:room.guest_id):null,rows:room.game==='tap'?pkRows(room.seed,user?.id===room.host_id?room.host_score:room.guest_score):null};
     }
     if(method==='POST' && path==='/api/pk/rooms') {
-      requireUser();await rate(`pk-create:${user.id}`,12);
+      requireUser();
       const game=(await body(request)).game || 'tap';
       if(!['tap','merge','flap','puzzle','aim'].includes(game))fail(400,'请选择支持的游戏');
       await finalizeMatches();await run('DELETE FROM pk_rooms WHERE created_at<?',Date.now()-30*86400000);
@@ -545,7 +537,7 @@ export async function handleApi(request, env) {
     if (path === '/api/suggestions' || path === '/api/topics') {
       if (method === 'GET') return json({items:await (path.endsWith('suggestions') ? suggestions() : topics())});
       if (method === 'POST') {
-        requireUser(); await rate(`post:${user.id}`,20);
+        requireUser();
         const data=await body(request), isSuggestion=path.endsWith('suggestions'), max=isSuggestion?500:2000;
         const title=text(data.title,80), content=text(data.body,max);
         if (!title || title.length>80 || !content || content.length>max) fail(400,'标题或内容长度不合适');
@@ -564,7 +556,7 @@ export async function handleApi(request, env) {
     const replies=/^\/api\/topics\/(\d+)\/replies$/.exec(path);
     if (replies && method==='GET') return json({items:await all('SELECT r.id,r.body,r.created_at AS createdAt,u.username,u.id AS userId FROM replies r JOIN users u ON u.id=r.user_id WHERE r.topic_id=? ORDER BY r.created_at ASC,r.id ASC LIMIT 200',Number(replies[1]))});
     if (replies && method==='POST') {
-      requireUser(); await rate(`post:${user.id}`,20);
+      requireUser();
       if (!await first('SELECT id FROM topics WHERE id=?',Number(replies[1]))) fail(404,'话题不存在');
       const content=text((await body(request)).body,1000);
       if (!content || content.length>1000) fail(400,'回复长度不合适');

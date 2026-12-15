@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#010616">
+  <meta name="description" content="Sign up or log in to Stellafolk.">
+  <title>Stellafolk · Sign up or log in</title>
+  <script>if(new URLSearchParams(location.search).has("embedded")) document.documentElement.classList.add("auth-embedded");</script>
+  <link rel="icon" href="assets/visitor-avatar.svg" type="image/svg+xml">
+  <style>
+    @font-face {
+      font-family: "Public Sans Web";
+      src: url("assets/landing/PublicSans-Regular.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: "Public Sans Web";
+      src: url("assets/landing/PublicSans-Bold.woff2") format("woff2");
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; background: #01040f; }
+    body {
+      min-height: 100svh;
+      overflow: hidden;
+      color: #fff;
+      font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input { font: inherit; }
+    .auth-scene {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      min-height: 100svh;
+      padding: 28px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 36%, rgba(42, 112, 226, 0.3), transparent 34%),
+        radial-gradient(circle at 14% 78%, rgba(60, 61, 180, 0.24), transparent 34%),
+        radial-gradient(circle at 86% 18%, rgba(22, 113, 179, 0.24), transparent 30%),
+        linear-gradient(145deg, #01040f 0%, #04112d 46%, #061a44 72%, #010616 100%);
+    }
+    .auth-scene::before,
+    .auth-scene::after {
+      content: "";
+      position: absolute;
+      inset: -20%;
+      pointer-events: none;
+    }
+    .auth-scene::before {
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,0.96) 0 1.3px, transparent 2px),
+        radial-gradient(circle, rgba(192,225,255,0.88) 0 1.8px, transparent 2.6px),
+        radial-gradient(circle, rgba(255,231,166,0.8) 0 2.1px, transparent 3px),
+        radial-gradient(circle, rgba(130,190,255,0.72) 0 2.7px, transparent 3.8px);
+      background-size: 157px 181px, 243px 277px, 389px 421px, 557px 593px;
+      background-position: 0 0, 42px 27px, 113px 77px, 208px 141px;
+      opacity: 0.68;
+      animation: starDrift 30s linear infinite alternate;
+    }
+    .auth-scene::after {
+      background:
+        radial-gradient(ellipse at 24% 36%, rgba(46, 108, 226, 0.2), transparent 31%),
+        radial-gradient(ellipse at 78% 65%, rgba(105, 72, 208, 0.17), transparent 34%),
+        radial-gradient(ellipse at 54% 84%, rgba(25, 123, 183, 0.12), transparent 27%);
+      filter: blur(44px);
+      animation: nebulaDrift 12s ease-in-out infinite alternate;
+    }
+    .auth-actions {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: min(380px, calc(100vw - 48px));
+    }
+    .auth-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 62px;
+      padding: 0 28px;
+      border-radius: 999px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      text-decoration: none;
+      opacity: 0;
+      transform: translateY(20px) scale(0.985);
+      animation: buttonReveal 900ms cubic-bezier(0.2, 0.72, 0.2, 1) forwards;
+      transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+      cursor: pointer;
+    }
+    .auth-button:nth-child(1) { animation-delay: 240ms; }
+    .auth-button:nth-child(2) { animation-delay: 500ms; }
+    .auth-button--signup {
+      border: 0;
+      background: #fff;
+      color: #071632;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.32), 0 0 34px rgba(95, 163, 255, 0.18);
+    }
+    .auth-button--signup:hover {
+      background: #eaf4ff;
+      transform: translateY(-2px);
+      box-shadow: 0 20px 46px rgba(0, 0, 0, 0.38), 0 0 40px rgba(95, 163, 255, 0.26);
+    }
+    .auth-button--login {
+      border: 1px solid rgba(212, 232, 255, 0.46);
+      background: rgba(5, 20, 53, 0.64);
+      color: #fff;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 14px 36px rgba(0, 0, 0, 0.24);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .auth-button--login:hover {
+      border-color: rgba(255, 255, 255, 0.72);
+      background: rgba(11, 35, 82, 0.82);
+      transform: translateY(-2px);
+    }
+    .auth-button:focus-visible,
+    .auth-submit:focus-visible,
+    .auth-switch:focus-visible {
+      outline: 3px solid #ffe5a3;
+      outline-offset: 4px;
+    }
+    .auth-panel {
+      position: relative;
+      z-index: 2;
+      transition: opacity 360ms ease, transform 520ms cubic-bezier(0.2, 0.72, 0.2, 1), filter 360ms ease;
+    }
+    .auth-panel[hidden] { display: none !important; }
+    .auth-panel.is-leaving {
+      opacity: 0;
+      transform: translateY(-14px) scale(0.985);
+      filter: blur(4px);
+      pointer-events: none;
+    }
+    .auth-card {
+      width: min(430px, calc(100vw - 40px));
+      padding: 30px;
+      border: 1px solid rgba(190, 220, 255, 0.24);
+      border-radius: 30px;
+      background: rgba(4, 18, 48, 0.72);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38), inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      opacity: 0;
+      transform: translateY(18px) scale(0.985);
+      filter: blur(6px);
+      pointer-events: none;
+    }
+    .auth-card.is-active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+      pointer-events: auto;
+    }
+    .auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .auth-field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: #d4e7ff;
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .auth-field input {
+      width: 100%;
+      min-height: 54px;
+      padding: 0 17px;
+      border: 1px solid rgba(190, 220, 255, 0.28);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.075);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 400;
+      outline: none;
+      transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+    .auth-field input::placeholder { color: rgba(207, 226, 255, 0.46); }
+    .auth-field input:focus {
+      border-color: rgba(255, 229, 163, 0.82);
+      background: rgba(255, 255, 255, 0.11);
+      box-shadow: 0 0 0 4px rgba(255, 213, 123, 0.11);
+    }
+    .auth-submit {
+      width: 100%;
+      min-height: 58px;
+      margin-top: 4px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 999px;
+      background: #fff;
+      color: #071632;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+      transition: transform 180ms ease, background-color 180ms ease, opacity 180ms ease;
+    }
+    .auth-submit:hover { background: #eaf4ff; transform: translateY(-2px); }
+    .auth-submit:disabled { opacity: 0.6; cursor: wait; transform: none; }
+    .auth-status {
+      margin: 0;
+      padding: 11px 13px;
+      border-radius: 13px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: center;
+    }
+    .auth-status[hidden] { display: none; }
+    .auth-status.is-error {
+      border: 1px solid rgba(255, 130, 130, 0.34);
+      background: rgba(104, 24, 32, 0.4);
+      color: #ffb8b8;
+    }
+    .auth-status.is-success {
+      border: 1px solid rgba(116, 224, 171, 0.34);
+      background: rgba(16, 83, 56, 0.35);
+      color: #bdf4d7;
+    }
+    .auth-switch {
+      align-self: center;
+      padding: 4px 8px;
+      border: 0;
+      background: transparent;
+      color: #ffe5a3;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      cursor: pointer;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 280ms ease, transform 360ms ease, color 160ms ease;
+    }
+    .auth-switch[hidden] { display: none; }
+    .auth-switch.is-visible { opacity: 1; transform: translateY(0); }
+    .auth-switch:hover { color: #fff3c8; }
+    .planet-scene {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      width: 100%;
+      min-height: 100svh;
+      padding: 0;
+      overflow: hidden;
+      opacity: 0;
+      transform: scale(0.99);
+      filter: blur(7px);
+      pointer-events: none;
+      transition: opacity 760ms ease, transform 900ms cubic-bezier(0.2, 0.72, 0.2, 1), filter 760ms ease;
+    }
+    .planet-scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 48%, rgba(0, 7, 23, 0.58) 0%, rgba(0, 3, 13, 0.88) 58%, rgba(0, 0, 0, 0.96) 100%);
+      opacity: 0;
+      transition: opacity 1900ms ease;
+    }
+    .planet-scene.is-finishing::before { opacity: 1; }
+    .planet-scene[hidden] { display: none !important; }
+    .planet-scene.is-active {
+      opacity: 1;
+      transform: scale(1);
+      filter: blur(0);
+      pointer-events: auto;
+    }
+    .typewriter-copy {
+      position: absolute;
+      inset: 3svh 2.6vw;
+      z-index: 1;
+      color: #fff;
+      font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 140px;
+      font-weight: 700;
+      line-height: 0.92;
+      letter-spacing: -0.055em;
+      text-align: left;
+      text-shadow: 0 0 30px rgba(101, 168, 255, 0.16);
+      transition: opacity 1800ms ease, color 1800ms ease, filter 1800ms ease, text-shadow 1800ms ease;
+    }
+    .typewriter-copy.is-dimmed {
+      opacity: 0.12;
+      color: #c3d8ff;
+      filter: saturate(0.55);
+      text-shadow: none;
+    }
+    .typed-text {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 100%;
+      height: 100%;
+    }
+    .type-line {
+      display: block;
+      width: 100%;
+      height: 0.92em;
+      line-height: 0.92;
+      white-space: pre;
+    }
+    .type-char {
+      white-space: pre;
+      opacity: 0;
+    }
+    .type-char.is-visible { opacity: 1; }
+    .type-cursor {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: block;
+      width: 0.075em;
+      height: 0.86em;
+      margin: 0;
+      border-radius: 0.02em;
+      background: #fff2bd;
+      box-shadow: 0 0 12px rgba(255, 225, 144, 0.78), 0 0 28px rgba(102, 180, 255, 0.42);
+      animation: cursorBlink 760ms steps(1, end) infinite;
+      transition: opacity 700ms ease, left 45ms linear, top 45ms linear;
+      pointer-events: none;
+    }
+    .type-cursor.is-hidden { opacity: 0; animation: none; }
+    .draw-button {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: clamp(128px, 13vw, 172px);
+      aspect-ratio: 1;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 36% 30%, rgba(41, 96, 184, 0.98) 0%, rgba(10, 34, 82, 0.98) 44%, rgba(3, 12, 34, 1) 100%);
+      box-shadow:
+        0 0 40px rgba(52, 132, 255, 0.28),
+        0 0 90px rgba(105, 78, 214, 0.18),
+        inset 0 0 26px rgba(157, 207, 255, 0.13);
+      color: #fff;
+      font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.72);
+      transition: opacity 1500ms ease, transform 1700ms cubic-bezier(0.2, 0.72, 0.2, 1), filter 220ms ease;
+    }
+    .draw-button[hidden] { display: none !important; }
+    .draw-button.is-active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    .draw-button::before {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, rgba(86, 180, 255, 0) 0deg, #59baff 34deg, #fff2af 76deg, #ffad49 116deg, rgba(255, 173, 73, 0) 158deg, rgba(153, 116, 255, 0) 202deg, #a08aff 248deg, #5bbcff 312deg, rgba(86, 180, 255, 0) 360deg);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+      filter: drop-shadow(0 0 7px rgba(91, 180, 255, 0.68)) drop-shadow(0 0 16px rgba(255, 186, 87, 0.34));
+      animation: borderFlow 2.7s linear infinite;
+    }
+    .draw-button:hover { filter: brightness(1.12); }
+    .draw-button:active { transform: translate(-50%, -50%) scale(0.97); }
+    .draw-button:focus-visible {
+      outline: 3px solid #ffe5a3;
+      outline-offset: 8px;
+    }
+    .draw-button__star {
+      font-size: clamp(2rem, 3vw, 2.8rem);
+      line-height: 1;
+      color: #fff4c4;
+      text-shadow: 0 0 16px rgba(255, 222, 136, 0.8);
+      animation: drawStarPulse 2.2s ease-in-out infinite;
+    }
+    .draw-button__label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #d9ebff;
+    }
+    .draw-button.is-drawing .draw-button__star { animation: drawStarSpin 900ms ease-in-out; }
+    @keyframes cursorBlink { 0%, 48% { opacity: 1; } 49%, 100% { opacity: 0; } }
+    @keyframes borderFlow { to { transform: rotate(360deg); } }
+    @keyframes drawStarPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+    @keyframes drawStarSpin { 0%, 100% { transform: rotate(0deg) scale(1); } 50% { transform: rotate(180deg) scale(1.18); } }
+    @keyframes buttonReveal {
+      0% { opacity: 0; transform: translateY(20px) scale(0.985); filter: blur(5px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+    @keyframes starDrift {
+      from { transform: translate3d(-2%, -1%, 0); }
+      to { transform: translate3d(2%, 2%, 0); }
+    }
+    @keyframes nebulaDrift {
+      from { transform: translate3d(-1%, 1%, 0) scale(1); opacity: 0.72; }
+      to { transform: translate3d(2%, -1%, 0) scale(1.08); opacity: 1; }
+    }
+    html.auth-embedded .auth-button {
+      animation: none;
+      opacity: 0;
+      transform: translateY(20px) scale(0.985);
+      filter: blur(5px);
+    }
+    html.auth-embedded.auth-ready .auth-button--signup {
+      animation: buttonReveal 820ms cubic-bezier(0.2, 0.72, 0.2, 1) 70ms forwards;
+    }
+    html.auth-embedded.auth-ready .auth-button--login {
+      animation: buttonReveal 820ms cubic-bezier(0.2, 0.72, 0.2, 1) 220ms forwards;
+    }
+    @media (max-width: 520px) {
+      .auth-card { padding: 24px 20px; border-radius: 24px; }
+      .auth-field input { min-height: 50px; }
+      .auth-submit { min-height: 54px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .auth-scene::before, .auth-scene::after { animation: none; }
+      .auth-button { animation-duration: 1ms; animation-delay: 0ms; }
+      .auth-panel, .auth-card, .auth-switch { transition-duration: 1ms; }
+    }
+  </style>
+</head>
+<body>
+  <main class="auth-scene" aria-label="Stellafolk account access">
+    <h1 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">Join Stellafolk</h1>
+
+    <section class="auth-actions auth-panel" id="auth-menu" aria-label="Choose account action">
+      <button class="auth-button auth-button--signup" type="button" data-open-view="register">Sign up</button>
+      <button class="auth-button auth-button--login" type="button" data-open-view="login">Log in</button>
+    </section>
+
+    <section class="auth-card auth-panel" id="login-view" aria-label="Log in" hidden>
+      <form class="auth-form" id="login-form" novalidate>
+        <label class="auth-field">
+          <span>Nickname</span>
+          <input name="username" type="text" autocomplete="username" maxlength="20" placeholder="Enter your nickname" required>
+        </label>
+        <label class="auth-field">
+          <span>Password</span>
+          <input name="password" type="password" autocomplete="current-password" maxlength="128" placeholder="Enter your password" required>
+        </label>
+        <button class="auth-submit" type="submit">Confirm log in</button>
+        <p class="auth-status" id="login-status" role="alert" hidden></p>
+        <button class="auth-switch is-visible" id="go-signup" type="button">New here? Go sign up!</button>
+      </form>
+    </section>
+
+    <section class="auth-card auth-panel" id="register-view" aria-label="Sign up" hidden>
+      <form class="auth-form" id="register-form" novalidate>
+        <label class="auth-field">
+          <span>Nickname</span>
+          <input name="username" type="text" autocomplete="username" maxlength="20" placeholder="Choose a nickname" required>
+        </label>
+        <label class="auth-field">
+          <span>Password</span>
+          <input name="password" type="password" autocomplete="new-password" maxlength="128" placeholder="At least 6 characters" required>
+        </label>
+        <button class="auth-submit" type="submit">Register account</button>
+        <p class="auth-status" id="register-status" role="alert" hidden></p>
+        <button class="auth-switch is-visible" id="go-login" type="button">Already have an account? Log in</button>
+      </form>
+    </section>
+    <section class="planet-scene" id="planet-scene" aria-label="Random planet companion draw" hidden>
+      <div class="typewriter-copy" id="typewriter-copy" aria-label="Click the button, to randomly draw your own planet companion.">
+        <div class="typed-text" id="typed-text"></div>
+        <span class="type-cursor is-hidden" id="type-cursor" aria-hidden="true"></span>
+      </div>
+      <button class="draw-button" id="draw-button" type="button" aria-label="Randomly draw your planet companion" hidden>
+        <span class="draw-button__star" aria-hidden="true">✦</span>
+        <span class="draw-button__label">Draw</span>
+      </button>
+    </section>
+  </main>
+
+  <script>
+    const views = {
+      menu: document.getElementById('auth-menu'),
+      login: document.getElementById('login-view'),
+      register: document.getElementById('register-view')
+    };
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const registerView = document.getElementById('register-view');
+    const loginStatus = document.getElementById('login-status');
+    const registerStatus = document.getElementById('register-status');
+    const goSignup = document.getElementById('go-signup');
+    const goLogin = document.getElementById('go-login');
+    const planetScene = document.getElementById('planet-scene');
+    const typewriterCopy = document.getElementById('typewriter-copy');
+    const typedText = document.getElementById('typed-text');
+    const typeCursor = document.getElementById('type-cursor');
+    const drawButton = document.getElementById('draw-button');
+    let activeView = 'menu';
+    let drawingPlanet = false;
+    let typeTimer = 0;
+    let switching = false;
+    let typewriterChars = [];
+    let typewriterLines = [];
+    let typewriterLineEnds = new Set();
+    let cursorTarget = null;
+    let cursorSide = 'before';
+    let typingAudio = null;
+    let typingMasterGain = null;
+    let typingNoiseBuffer = null;
+
+    function resetFeedback(status, switchButton) {
+      status.hidden = true;
+      status.textContent = '';
+      status.className = 'auth-status';
+      if (switchButton) {
+        switchButton.hidden = true;
+        switchButton.classList.remove('is-visible');
+      }
+    }
+
+    function showStatus(status, message, type = 'error') {
+      status.textContent = message;
+      status.className = `auth-status is-${type}`;
+      status.hidden = false;
+    }
+
+    function revealSwitch(button) {
+      button.hidden = false;
+      requestAnimationFrame(() => button.classList.add('is-visible'));
+    }
+
+    function showView(name) {
+      if (switching || activeView === name) return;
+      switching = true;
+      const current = views[activeView];
+      const target = views[name];
+      current.classList.remove('is-active');
+      current.classList.add('is-leaving');
+      window.setTimeout(() => {
+        current.hidden = true;
+        current.classList.remove('is-leaving');
+        if (name === 'login') resetFeedback(loginStatus, null);
+        if (name === 'register') resetFeedback(registerStatus, null);
+        target.hidden = false;
+        requestAnimationFrame(() => {
+          target.classList.add('is-active');
+          activeView = name;
+          switching = false;
+          const firstInput = target.querySelector('input');
+          if (firstInput) firstInput.focus({ preventScroll: true });
+        });
+      }, 340);
+    }
+
+    async function postJson(path, payload) {
+      let response;
+      try {
+        response = await fetch(path, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+      } catch {
+        const error = new Error('Network request failed');
+        error.network = true;
+        throw error;
+      }
+      let data = {};
+      try { data = await response.json(); } catch {}
+      if (!response.ok) {
+        const error = new Error(data.error || 'Request failed');
+        error.status = response.status;
+        error.code = data.error || '';
+        throw error;
+      }
+      return data;
+    }
+
+    function enterLobby(data) {
+      try { localStorage.setItem('sweetfrog-session', data.token); } catch {}
+      const target = new URL('./index.html?enter=1#lobby', location.href).href;
+      if (window.top !== window) window.top.location.href = target;
+      else location.href = target;
+    }
+
+    function enterPlanetScene(data) {
+      try { localStorage.setItem('sweetfrog-session', data.token); } catch {}
+      typeCursor.classList.add('is-hidden');
+      if (window.parent !== window) window.parent.postMessage({ type: 'stellafolk:registration-complete' }, '*');
+      window.setTimeout(() => {
+        registerView.classList.remove('is-active');
+        registerView.classList.add('is-leaving');
+        window.setTimeout(() => {
+          registerView.hidden = true;
+          registerView.classList.remove('is-leaving');
+          planetScene.hidden = false;
+          activeView = 'planet';
+          requestAnimationFrame(() => {
+            planetScene.classList.add('is-active');
+            window.setTimeout(startTypewriter, 620);
+          });
+        }, 430);
+      }, 520);
+    }
+
+    function primeTypingAudio() {
+      try {
+        if (!typingAudio) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          typingAudio = new AudioCtx();
+          typingMasterGain = typingAudio.createGain();
+          typingMasterGain.gain.value = 0.42;
+          typingMasterGain.connect(typingAudio.destination);
+          const length = Math.floor(typingAudio.sampleRate * 0.07);
+          typingNoiseBuffer = typingAudio.createBuffer(1, length, typingAudio.sampleRate);
+          const samples = typingNoiseBuffer.getChannelData(0);
+          for (let i = 0; i < length; i += 1) {
+            samples[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 1.5);
+          }
+        }
+        if (typingAudio.state === 'suspended') typingAudio.resume().catch(() => {});
+        return typingAudio;
+      } catch {
+        return null;
+      }
+    }
+
+    function playTypingSound(char) {
+      const ctx = typingAudio;
+      if (!ctx || ctx.state !== 'running' || !typingNoiseBuffer || !typingMasterGain) return;
+      const now = ctx.currentTime + 0.002;
+      const isSpace = /\s/.test(char);
+      const isPunctuation = /[,.]/.test(char);
+      const variation = 0.9 + Math.random() * 0.22;
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = typingNoiseBuffer;
+      noise.playbackRate.value = (isSpace ? 0.72 : isPunctuation ? 1.1 : 1) * variation;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = isSpace ? 760 : (1420 + Math.random() * 760) * (isPunctuation ? 1.16 : 1);
+      filter.Q.value = isSpace ? 0.9 : 1.35;
+      const strike = ctx.createGain();
+      const peak = isSpace ? 0.18 : isPunctuation ? 0.24 : 0.22 + Math.random() * 0.04;
+      strike.gain.setValueAtTime(0.0001, now);
+      strike.gain.exponentialRampToValueAtTime(peak, now + 0.0025);
+      strike.gain.exponentialRampToValueAtTime(0.0001, now + (isSpace ? 0.03 : 0.043));
+      noise.connect(filter).connect(strike).connect(typingMasterGain);
+      noise.start(now);
+      noise.stop(now + 0.06);
+
+      if (!isSpace) {
+        const thunk = ctx.createOscillator();
+        thunk.type = 'triangle';
+        thunk.frequency.setValueAtTime((172 + Math.random() * 34) * variation, now);
+        thunk.frequency.exponentialRampToValueAtTime(76, now + 0.028);
+        const body = ctx.createGain();
+        body.gain.setValueAtTime(0.0001, now);
+        body.gain.exponentialRampToValueAtTime(0.055, now + 0.002);
+        body.gain.exponentialRampToValueAtTime(0.0001, now + 0.038);
+        thunk.connect(body).connect(typingMasterGain);
+        thunk.start(now);
+        thunk.stop(now + 0.045);
+      }
+    }
+
+    function buildTypewriterLines(lines) {
+      typedText.textContent = '';
+      typewriterChars = [];
+      typewriterLines = [];
+      typewriterLineEnds = new Set();
+      let charCount = 0;
+      lines.forEach((line) => {
+        const lineEl = document.createElement('span');
+        lineEl.className = 'type-line';
+        Array.from(line).forEach((char) => {
+          const charEl = document.createElement('span');
+          charEl.className = 'type-char';
+          charEl.textContent = char;
+          lineEl.append(charEl);
+          typewriterChars.push({ el: charEl, char });
+          charCount += 1;
+        });
+        typewriterLineEnds.add(charCount);
+        typedText.append(lineEl);
+        typewriterLines.push(lineEl);
+      });
+    }
+
+    function placeCursor(el, side) {
+      if (!el) return;
+      cursorTarget = el;
+      cursorSide = side;
+      const copyRect = typewriterCopy.getBoundingClientRect();
+      const charRect = el.getBoundingClientRect();
+      const lineRect = el.parentElement.getBoundingClientRect();
+      const fontSize = parseFloat(getComputedStyle(typewriterCopy).fontSize) || 100;
+      const cursorHeight = fontSize * 0.86;
+      const x = side === 'before' ? charRect.left : charRect.right + fontSize * 0.012;
+      const y = lineRect.top + (lineRect.height - cursorHeight) / 2;
+      typeCursor.style.left = `${x - copyRect.left}px`;
+      typeCursor.style.top = `${y - copyRect.top}px`;
+    }
+
+    function syncCursorPosition() {
+      if (cursorTarget) placeCursor(cursorTarget, cursorSide);
+    }
+
+    function fitTypewriter() {
+      if (!typewriterLines.length) return;
+      typewriterCopy.style.fontSize = '100px';
+      let widest = 0;
+      for (const line of typewriterLines) {
+        const range = document.createRange();
+        range.selectNodeContents(line);
+        widest = Math.max(widest, range.getBoundingClientRect().width);
+      }
+      const availableWidth = typewriterCopy.clientWidth * 0.985;
+      const availableHeight = typewriterCopy.clientHeight;
+      const lineHeight = 0.92;
+      const maxByWidth = widest > 0 ? (availableWidth / widest) * 100 : 220;
+      const maxByHeight = availableHeight / (typewriterLines.length * lineHeight);
+      const fitted = Math.max(24, Math.min(maxByWidth, maxByHeight, 320));
+      typewriterCopy.style.fontSize = `${fitted.toFixed(2)}px`;
+      syncCursorPosition();
+    }
+
+    function startTypewriter() {
+      const lines = ['Click the button,', 'to randomly draw', 'your own planet', 'companion.'];
+      const totalChars = lines.reduce((sum, line) => sum + Array.from(line).length, 0);
+      const pauseIndex = Array.from(lines[0]).length;
+      const slowStart = Array.from(lines[0]).length + Array.from(lines[1]).length;
+      window.clearTimeout(typeTimer);
+      buildTypewriterLines(lines);
+      typewriterCopy.classList.remove('is-dimmed');
+      planetScene.classList.remove('is-finishing');
+      drawButton.hidden = true;
+      drawButton.classList.remove('is-active', 'is-drawing');
+      drawingPlanet = false;
+      typeCursor.classList.add('is-hidden');
+      fitTypewriter();
+      cursorTarget = typewriterChars[0] ? typewriterChars[0].el : null;
+      cursorSide = 'before';
+      syncCursorPosition();
+      requestAnimationFrame(() => typeCursor.classList.remove('is-hidden'));
+      if (document.fonts?.ready) {
+        document.fonts.ready.then(() => {
+          if (!planetScene.hidden && typewriterChars.length) fitTypewriter();
+        });
+      }
+      let index = 0;
+
+      const revealNext = () => {
+        if (index >= typewriterChars.length) {
+          typeTimer = window.setTimeout(finishTypewriter, 1050);
+          return;
+        }
+        const item = typewriterChars[index];
+        placeCursor(item.el, 'before');
+        item.el.classList.add('is-visible');
+        index += 1;
+        placeCursor(item.el, 'after');
+        playTypingSound(item.char);
+        let delay = 78;
+        if (index === pauseIndex) {
+          delay = 1350;
+        } else {
+          if (index >= slowStart) {
+            const progress = (index - slowStart) / Math.max(1, totalChars - slowStart);
+            delay = 105 + Math.pow(progress, 1.55) * 400;
+          }
+          if (typewriterLineEnds.has(index) && index < totalChars) {
+            delay = Math.max(delay, 220);
+          }
+        }
+        typeTimer = window.setTimeout(revealNext, delay);
+      };
+
+      typeTimer = window.setTimeout(revealNext, 280);
+    }
+
+    function finishTypewriter() {
+      planetScene.classList.add('is-finishing');
+      typewriterCopy.classList.add('is-dimmed');
+      window.setTimeout(() => {
+        typeCursor.classList.add('is-hidden');
+        drawButton.hidden = false;
+        requestAnimationFrame(() => drawButton.classList.add('is-active'));
+      }, 820);
+    }
+
+    window.addEventListener('pointerdown', primeTypingAudio, { capture: true, passive: true });
+    window.addEventListener('keydown', primeTypingAudio, { capture: true });
+    window.addEventListener('resize', () => {
+      if (!typewriterChars.length || planetScene.hidden) return;
+      fitTypewriter();
+    });
+    drawButton.addEventListener('click', () => {
+      if (drawingPlanet) return;
+      drawingPlanet = true;
+      drawButton.classList.add('is-drawing');
+      window.setTimeout(() => {
+        drawButton.classList.remove('is-drawing');
+        drawingPlanet = false;
+      }, 960);
+    });
+    document.querySelectorAll('[data-open-view]').forEach((button) => {
+      button.addEventListener('click', () => showView(button.dataset.openView));
+    });
+    goSignup.addEventListener('click', () => showView('register'));
+    goLogin.addEventListener('click', () => showView('login'));
+
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      resetFeedback(loginStatus, null);
+      const username = loginForm.elements.username.value.trim();
+      const password = loginForm.elements.password.value;
+      if (!username || !password) {
+        showStatus(loginStatus, 'User does not exist');
+        revealSwitch(goSignup);
+        return;
+      }
+      const button = loginForm.querySelector('.auth-submit');
+      button.disabled = true;
+      button.textContent = 'Logging in…';
+      try {
+        const data = await postJson('/api/login', { username, password });
+        showStatus(loginStatus, 'Logged in. Entering Stellafolk…', 'success');
+        enterLobby(data);
+      } catch {
+        showStatus(loginStatus, 'User does not exist');
+        revealSwitch(goSignup);
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Confirm log in';
+      }
+    });
+
+    registerForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      primeTypingAudio();
+      resetFeedback(registerStatus, null);
+      const username = registerForm.elements.username.value.trim();
+      const password = registerForm.elements.password.value;
+      if (!/^[\p{L}\p{N}_]{3,20}$/u.test(username)) {
+        showStatus(registerStatus, 'Nickname must be 3–20 letters, numbers, underscores, or Chinese characters.');
+        return;
+      }
+      if (typeof password !== 'string' || password.length < 6) {
+        showStatus(registerStatus, 'Password must be at least 6 characters.');
+        return;
+      }
+      if (password.length > 128) {
+        showStatus(registerStatus, 'Password must be 128 characters or fewer.');
+        return;
+      }
+      const button = registerForm.querySelector('.auth-submit');
+      button.disabled = true;
+      button.textContent = 'Creating account…';
+      let registered = false;
+      try {
+        const data = await postJson('/api/register', { username, password });
+        registered = true;
+        showStatus(registerStatus, 'Account created. Preparing your planets…', 'success');
+        enterPlanetScene(data);
+      } catch (error) {
+        if (error.status === 409) {
+          showStatus(registerStatus, 'This nickname is already taken.');
+        } else {
+          showStatus(registerStatus, 'Unable to create account. Please check your details and try again.');
+        }
+      } finally {
+        if (!registered) {
+          button.disabled = false;
+          button.textContent = 'Register account';
+        }
+      }
+    });
+
+    window.addEventListener('message', (event) => {
+      if (event.origin !== location.origin || event.data?.type !== 'stellafolk:auth-show') return;
+      document.documentElement.classList.add('auth-ready');
+    });
+  </script>
+</body>
+</html>

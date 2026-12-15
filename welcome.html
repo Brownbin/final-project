@@ -120,12 +120,16 @@
     }
     .nasa-home-hero .hds-nasa-mag-slide-inner .display-72 {
       max-width: 11ch;
+      font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
       font-size: clamp(4.8rem, 6.4vw, 7rem);
+      font-weight: 700;
       line-height: 1.08;
-      letter-spacing: 0.018em;
+      letter-spacing: -0.035em;
       text-wrap: balance;
     }
-    .hero-brand {
+    .hero-copy .welcome-prefix {
+      white-space: nowrap;
+    }    .hero-brand {
       display: inline-block;
       color: #ffe5a3 !important;
       text-decoration: none !important;
@@ -146,7 +150,7 @@
       max-width: 610px;
       margin-top: 1.5rem;
       margin-bottom: 1.8rem;
-      font-size: clamp(1rem, 1.35vw, 1.22rem);
+      font-size: clamp(0.92rem, 1.15vw, 1.06rem);
       line-height: 1.55;
     }
     .hero-impact-button {
@@ -267,41 +271,6 @@
       50% { translate: var(--dx2) var(--dy2); }
       75% { translate: var(--dx3) var(--dy3); }
     }
-    .hero-mascot {
-      position: absolute;
-      z-index: 900;
-      top: 50%;
-      right: clamp(22px, 5vw, 86px);
-      width: clamp(280px, 34vw, 500px);
-      margin: 0;
-      pointer-events: none;
-      opacity: 0.92;
-      transform: translateY(-50%);
-      animation: mascotBob 7s ease-in-out infinite;
-    }
-    .hero-mascot::before {
-      content: "";
-      position: absolute;
-      inset: 8% 2% 3%;
-      z-index: -1;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(64, 142, 255, 0.34), rgba(28, 73, 165, 0.17) 48%, transparent 76%);
-      filter: blur(36px);
-    }
-    .hero-mascot img {
-      display: block;
-      width: 100%;
-      height: auto;
-      filter:
-        drop-shadow(0 28px 42px rgba(0, 0, 0, 0.4))
-        drop-shadow(0 0 22px rgba(79, 158, 255, 0.14));
-      -webkit-mask-image: radial-gradient(ellipse at 50% 50%, #000 42%, rgba(0,0,0,0.96) 57%, rgba(0,0,0,0.68) 72%, rgba(0,0,0,0.22) 86%, transparent 100%);
-      mask-image: radial-gradient(ellipse at 50% 50%, #000 42%, rgba(0,0,0,0.96) 57%, rgba(0,0,0,0.68) 72%, rgba(0,0,0,0.22) 86%, transparent 100%);
-    }
-    @keyframes mascotBob {
-      0%, 100% { translate: 0 8px; }
-      50% { translate: 0 -22px; }
-    }
     .hds-mag-progress-wrapper { z-index: 1200; }
     .hds-mag-progress {
       padding: 0;
@@ -399,7 +368,6 @@
     @media (max-width: 1100px) {
       .site-header__inner { display: flex; padding: 0 20px; }
       .nasa-home-hero .hds-nasa-mag-wrapper { min-height: 620px; }
-      .hero-mascot { width: clamp(270px, 38vw, 450px); right: 2vw; opacity: 0.86; }
       .news-ticker { height: 40px; }
     }
 
@@ -418,7 +386,6 @@
       .news-ticker { height: 38px; }
       .news-ticker__label { padding: 0 13px; font-size: 0.64rem; }
       .news-ticker__item { font-size: 0.78rem; }
-      .hero-mascot {
         top: auto;
         right: -12px;
         bottom: -28px;
@@ -438,9 +405,8 @@
     @media (max-width: 540px) {
       .nasa-home-hero .hds-nasa-mag-wrapper { min-height: 100svh; }
       .nasa-home-hero .hds-nasa-mag-slide-inner { padding-left: 22px; padding-right: 22px; }
-      .hero-copy p { max-width: 100%; font-size: 1rem; }
+      .hero-copy p { max-width: 100%; font-size: 0.92rem; }
       .hds-mag-progress-wrapper { top: 48px; right: auto; bottom: auto; left: 16px; }
-      .hero-mascot { right: -24px; bottom: -34px; width: 80vw; opacity: 0.44; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -633,11 +599,11 @@
                 <div class="hds-nasa-mag-slide-inner grid-row grid-container width-full grid-container-extrawide margin-y-auto padding-x-3 desktop:padding-x-3 desktop:padding-top-6 desktop:padding-bottom-3 z-400">
                   <div class="grid-row width-full maxw-full">
                     <div class="grid-col-12 tablet:grid-col-6 desktop:grid-col-6 hero-copy">
-                      <h2 class="display-72 margin-bottom-1 color-spacesuit-white">Welcome to <a class="hero-brand" href="./index.html#lobby" target="_top" data-enter-lobby>Stellafolk</a></h2>
+                      <h2 class="display-72 margin-bottom-1 color-spacesuit-white"><span class="welcome-prefix">Welcome to</span> <a class="hero-brand" href="./auth.html" target="_top" data-auth-link>Stellafolk</a></h2>
                       <p class="maxw-tablet color-spacesuit-white">
                         Stellafolk is where you play games, chill with friends, and stay curious about the stars. Customize your own space to talk, play, and hang out, then visit Star News for fresh facts and discoveries about the night sky.
                       </p>
-                      <a href="./index.html#lobby" target="_top" data-enter-lobby class="usa-button usa-button--secondary bg-nasa-red hero-impact-button">
+                      <a href="./auth.html" target="_top" data-auth-link class="usa-button usa-button--secondary bg-nasa-red hero-impact-button">
                         Find your place in the sky!
                       </a>
                     </div>
@@ -648,9 +614,6 @@
 
               <div class="skrim-overlay skrim-left mobile-skrim-top z-200"></div>
               <div class="hero-starfield" id="hero-starfield" aria-hidden="true"></div>
-              <figure class="hero-mascot" aria-hidden="true">
-                <img src="assets/arcade-mascot.png" alt="">
-              </figure>
             </div>
           </div>
 
@@ -707,9 +670,32 @@
       if (!entryUnlocked) return;
       if (!paused && jazzAudio && jazzAudio.paused) playJazz();
     }
+    let jazzFadeFrame = 0;
+    function fadeOutJazz(duration = 1700) {
+      if (!jazzAudio) return;
+      entryUnlocked = false;
+      window.cancelAnimationFrame(jazzFadeFrame);
+      const startVolume = jazzAudio.volume;
+      const startedAt = performance.now();
+      const step = (now) => {
+        const ratio = Math.min(1, (now - startedAt) / duration);
+        jazzAudio.volume = Math.max(0, startVolume * (1 - ratio));
+        if (ratio < 1) {
+          jazzFadeFrame = requestAnimationFrame(step);
+        } else {
+          jazzAudio.pause();
+        }
+      };
+      jazzFadeFrame = requestAnimationFrame(step);
+    }
 
     window.addEventListener('message', (event) => {
-      if (event.origin !== location.origin || event.data?.type !== 'stellafolk:play-music') return;
+      if (event.origin !== location.origin) return;
+      if (event.data?.type === 'stellafolk:fade-music') {
+        fadeOutJazz();
+        return;
+      }
+      if (event.data?.type !== 'stellafolk:play-music') return;
       resumeJazzIfAllowed();
     });
 
@@ -814,25 +800,14 @@
         startedAt = performance.now() - elapsedBeforePause;
       }
     });
-    const enterLinks = document.querySelectorAll('[data-enter-lobby]');
-    const transitionMascot = document.querySelector('.hero-mascot img');
-    enterLinks.forEach((link) => {
+    const authLinks = document.querySelectorAll('[data-auth-link]');
+    authLinks.forEach((link) => {
       link.addEventListener('click', (event) => {
-        if (window.parent === window || !transitionMascot) return;
+        if (window.parent === window) return;
         event.preventDefault();
-        const rect = transitionMascot.getBoundingClientRect();
-        window.parent.postMessage({
-          type: 'stellafolk:enter',
-          rect: {
-            left: rect.left,
-            top: rect.top,
-            width: rect.width,
-            height: rect.height
-          }
-        }, '*');
+        window.parent.postMessage({ type: 'stellafolk:auth' }, '*');
       });
     });
-
     if (musicEntry) {
       musicEntry.addEventListener('click', () => {
         if (entryUnlocked) return;
