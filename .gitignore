@@ -22,3 +22,7 @@ Thumbs.db
 wrangler.*.local.jsonc
 wrangler.*.local.toml
 wrangler.production.*
+
+# Local Saturn experiments (integrated scene: assets/landing)
+/saturn-preview/
+/stellafolk-saturn-preview/

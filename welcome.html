@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Stellafolk is where you play games, chill with friends, and stay curious about the stars. Customize your own space to talk, play, and hang out, then visit Star News for fresh facts and discoveries about the night sky.">
   <title>Stellafolk</title>
+  <link rel="stylesheet" href="assets/landing/saturn-cinematic.css?v=1">
   <link rel="icon" href="assets/visitor-avatar.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/landing/nasa-main.css">
   <link rel="stylesheet" href="assets/landing/nasa-block.css">
@@ -554,7 +555,7 @@
       50% { transform: scale(1.07); }
     }  </style>
 </head>
-<body>
+<body class="saturn-preview" data-shot="welcome" data-in-flight="no">
   <button class="music-entry" id="music-entry" type="button" aria-label="Enter Stellafolk and play music">
     <span class="music-entry__content">
       <span class="music-entry__eyebrow">Welcome to</span>
@@ -613,7 +614,11 @@
               </div>
 
               <div class="skrim-overlay skrim-left mobile-skrim-top z-200"></div>
-              <div class="hero-starfield" id="hero-starfield" aria-hidden="true"></div>
+              <div class="saturn-stage" id="saturn-stage" tabindex="-1" aria-label="Saturn scene">
+                <img class="saturn-plate" src="assets/landing/saturn-still.jpg" alt="">
+                <canvas id="saturn-canvas" aria-hidden="true"></canvas>
+              </div>
+              <div class="saturn-telemetry" aria-hidden="true"><span>SATURN <small>06 / SOL SYSTEM</small></span></div>
             </div>
           </div>
 
@@ -800,14 +805,6 @@
         startedAt = performance.now() - elapsedBeforePause;
       }
     });
-    const authLinks = document.querySelectorAll('[data-auth-link]');
-    authLinks.forEach((link) => {
-      link.addEventListener('click', (event) => {
-        if (window.parent === window) return;
-        event.preventDefault();
-        window.parent.postMessage({ type: 'stellafolk:auth' }, '*');
-      });
-    });
     if (musicEntry) {
       musicEntry.addEventListener('click', () => {
         if (entryUnlocked) return;
@@ -821,5 +818,6 @@
     animationFrame = requestAnimationFrame(tick);
     window.addEventListener('beforeunload', () => cancelAnimationFrame(animationFrame));
   </script>
+  <script type="module" src="assets/landing/saturn-cinematic.js?v=1"></script>
 </body>
 </html>

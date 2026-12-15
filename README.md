@@ -4,6 +4,15 @@
 
 项目基于 [AuR3L1US07/sweetfrog](https://github.com/AuR3L1US07/sweetfrog) 改编，已向原作者确认本项目可以使用其代码。上游署名和字体许可保留；素材见 [ASSETS.md](ASSETS.md)。
 
+## Stellafolk 入场与账号入口
+
+启动本地服务后，从首页点击开启音乐，再点 **Find your place in the sky!**。
+土星镜头停稳后，会在同一画面上显示 **Sign up / Log in**。选中后进入原有注册或登录表单；
+注册成功进入行星伙伴引导，登录成功进入游戏大厅。本地测试请使用临时账号。
+
+入口图层在 index.html、welcome.html，土星场景在 assets/landing/saturn-cinematic.js；
+原有账号菜单、表单和行星伙伴引导在 auth.html。独立实验原型只保留在本地，不参与构建。
+
 ## 八大行星 3D 预览
 
 八颗同屏，可独立旋转和触发专属动作。请看[本地试玩说明](planet-gallery/README.md)，也可双击仓库里的 `planet-gallery/Planet-Gallery.html`。

@@ -6,7 +6,13 @@
   <meta name="theme-color" content="#010616">
   <meta name="description" content="Sign up or log in to Stellafolk.">
   <title>Stellafolk · Sign up or log in</title>
-  <script>if(new URLSearchParams(location.search).has("embedded")) document.documentElement.classList.add("auth-embedded");</script>
+  <script>
+    const authParams = new URLSearchParams(location.search);
+    if (authParams.has('embedded')) document.documentElement.classList.add('auth-embedded');
+    if (window.parent !== window && authParams.get('backdrop') === 'saturn') {
+      document.documentElement.classList.add('saturn-menu-backdrop');
+    }
+  </script>
   <link rel="icon" href="assets/visitor-avatar.svg" type="image/svg+xml">
   <style>
     @font-face {
@@ -420,6 +426,12 @@
       from { transform: translate3d(-1%, 1%, 0) scale(1); opacity: 0.72; }
       to { transform: translate3d(2%, -1%, 0) scale(1.08); opacity: 1; }
     }
+    html.saturn-menu-backdrop,
+    html.saturn-menu-backdrop body,
+    html.saturn-menu-backdrop .auth-scene {background:transparent;}
+    html.saturn-menu-backdrop .auth-scene::before,
+    html.saturn-menu-backdrop .auth-scene::after {display:none;}
+
     html.auth-embedded .auth-button {
       animation: none;
       opacity: 0;
@@ -558,6 +570,10 @@
       window.setTimeout(() => {
         current.hidden = true;
         current.classList.remove('is-leaving');
+        if (name !== 'menu' && document.documentElement.classList.contains('saturn-menu-backdrop')) {
+          document.documentElement.classList.remove('saturn-menu-backdrop');
+          window.parent.postMessage({type:'stellafolk:auth-form'}, location.origin);
+        }
         if (name === 'login') resetFeedback(loginStatus, null);
         if (name === 'register') resetFeedback(registerStatus, null);
         target.hidden = false;
@@ -898,8 +914,11 @@
     });
 
     window.addEventListener('message', (event) => {
-      if (event.origin !== location.origin || event.data?.type !== 'stellafolk:auth-show') return;
+      if (event.source !== window.parent || event.origin !== location.origin || event.data?.type !== 'stellafolk:auth-show') return;
       document.documentElement.classList.add('auth-ready');
+      window.setTimeout(() => {
+        if (activeView === 'menu' && !switching) views.menu.querySelector('button')?.focus({preventScroll:true});
+      }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 20 : 320);
     });
   </script>
 </body>

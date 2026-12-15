@@ -8,16 +8,17 @@
 .landing-overlay iframe{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;background:#01040f;transition:opacity 680ms cubic-bezier(.4,0,.2,1),transform 900ms cubic-bezier(.2,.72,.2,1);will-change:opacity,transform}
 .landing-overlay iframe[hidden]{display:none!important}
 #welcome-frame{z-index:1;opacity:1;transform:scale(1)}
-#auth-frame{z-index:2;opacity:0;pointer-events:none;transform:scale(1.018)}
-.landing-overlay.is-auth #welcome-frame{opacity:0;pointer-events:none;transform:scale(.985)}
+#auth-frame{z-index:2;opacity:0;pointer-events:none;background:transparent;transform:scale(1)}
+.landing-overlay.is-auth #welcome-frame{pointer-events:none}
+.landing-overlay.is-auth-form #welcome-frame{visibility:hidden;opacity:0}
 .landing-overlay.is-auth #auth-frame{opacity:1;pointer-events:auto;transform:scale(1)}
 body.landing-active{overflow:hidden}
 </style>
 </head>
 <body class="landing-active">
 <div class="landing-overlay" id="landing-overlay">
-  <iframe id="welcome-frame" src="./welcome.html" title="Stellafolk welcome" allow="autoplay"></iframe>
-  <iframe id="auth-frame" src="./auth.html?embedded=1" title="Stellafolk sign up or log in" allow="autoplay" aria-hidden="true" inert></iframe>
+  <iframe id="welcome-frame" data-src="./welcome.html" title="Stellafolk welcome" allow="autoplay"></iframe>
+  <iframe id="auth-frame" data-src="./auth.html?embedded=1&amp;backdrop=saturn" title="Stellafolk sign up or log in" allow="autoplay" aria-hidden="true" inert></iframe>
 </div>
 
 <script>
@@ -44,10 +45,8 @@ body.landing-active{overflow:hidden}
       authFrame.removeAttribute('inert');
       authFrame.setAttribute('aria-hidden', 'false');
       overlay.classList.add('is-auth');
-      window.setTimeout(() => {
-        welcomeFrame.setAttribute('aria-hidden', 'true');
-        welcomeFrame.inert = true;
-      }, 860);
+      welcomeFrame.setAttribute('aria-hidden', 'true');
+      welcomeFrame.inert = true;
     }
     post(authFrame, 'stellafolk:auth-show');
   }
@@ -55,14 +54,18 @@ body.landing-active{overflow:hidden}
   function showAuth() {
     if (authVisible) return;
     authVisible = true;
-    history.replaceState(null, '', './auth.html');
-    revealAuth();
+    if (authLoaded) revealAuth();
   }
 
   window.addEventListener('message', (event) => {
+    if (event.origin !== location.origin) return;
     if (event.source === welcomeFrame.contentWindow && event.data?.type === 'stellafolk:auth') {
       showAuth();
       return;
+    }
+    if (event.source === authFrame.contentWindow && event.data?.type === 'stellafolk:auth-form') {
+      overlay.classList.add('is-auth-form');
+      post(welcomeFrame, 'stellafolk:visual-pause');
     }
     if (event.source === authFrame.contentWindow && event.data?.type === 'stellafolk:registration-complete') {
       post(welcomeFrame, 'stellafolk:fade-music');
@@ -73,6 +76,9 @@ body.landing-active{overflow:hidden}
   if (location.hash === '#lobby' || params.get('enter') === '1' || location.pathname.endsWith('/auth.html')) {
     overlay.hidden = true;
     document.body.classList.remove('landing-active');
+  } else {
+    authFrame.src = authFrame.dataset.src;
+    welcomeFrame.src = welcomeFrame.dataset.src;
   }
 })();
 </script>

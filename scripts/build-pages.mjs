@@ -16,11 +16,17 @@ const assets = [
   'landing/PublicSans-Regular.woff2', 'landing/PublicSans-Bold.woff2',
   'landing/icons/spark.svg', 'landing/icons/twinkle.svg', 'landing/icons/note-star.svg',
   'landing/jazz.mp3',
+  'landing/saturn-cinematic.js', 'landing/saturn-cinematic.css', 'landing/saturn-still.jpg',
 ];
 for (const asset of assets) {
   const target = join(out, 'assets', asset);
   await mkdir(dirname(target), { recursive:true });
   await copyFile(join(root, 'assets', asset), target);
+}
+const vendorDir = join(out, 'planet-gallery', 'vendor');
+await mkdir(vendorDir, { recursive:true });
+for (const module of ['three.module.min.js', 'three.core.min.js', 'LICENSE']) {
+  await copyFile(join(root,'planet-gallery','vendor',module),join(vendorDir,module));
 }
 console.log(`Built static Pages site in ${out}`);
 
