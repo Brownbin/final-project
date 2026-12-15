@@ -17,6 +17,7 @@ const assets = [
   'landing/icons/spark.svg', 'landing/icons/twinkle.svg', 'landing/icons/note-star.svg',
   'landing/jazz.mp3',
   'landing/saturn-cinematic.js', 'landing/saturn-cinematic.css', 'landing/saturn-still.jpg',
+  'landing/planet-companion.js',
 ];
 for (const asset of assets) {
   const target = join(out, 'assets', asset);
@@ -25,8 +26,15 @@ for (const asset of assets) {
 }
 const vendorDir = join(out, 'planet-gallery', 'vendor');
 await mkdir(vendorDir, { recursive:true });
-for (const module of ['three.module.min.js', 'three.core.min.js', 'LICENSE']) {
+for (const module of ['three.module.min.js', 'three.core.min.js', 'BufferGeometryUtils.js', 'GLTFLoader.js', 'LICENSE']) {
   await copyFile(join(root,'planet-gallery','vendor',module),join(vendorDir,module));
+}
+const modelDir = join(out, 'planet-gallery', 'models');
+await mkdir(modelDir, { recursive:true });
+for (const planet of ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']) {
+  for (const ext of ['glb', 'png']) {
+    await copyFile(join(root, 'planet-gallery', 'models', `${planet}.${ext}`), join(modelDir, `${planet}.${ext}`));
+  }
 }
 console.log(`Built static Pages site in ${out}`);
 

@@ -5,7 +5,7 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const links = [...document.querySelectorAll('[data-auth-link]')];
   const framed = window.parent !== window;
-  let shot = 0, progress = 0, start = 0, arrived = false, visualPaused = false;
+  let shot = 0, progress = 0, start = 0, arrived = false;
   let frame = () => {};
   const duration = 3650;
 
@@ -23,13 +23,8 @@
   }
   links.forEach(link => link.addEventListener('click', enter));
 
-  if (framed) window.addEventListener('message', event => {
-    if (event.source === window.parent && event.origin === location.origin &&
-        event.data?.type === 'stellafolk:visual-pause') visualPaused = true;
-  });
-
   function animate(now) {
-    if (!visualPaused) requestAnimationFrame(animate);
+    requestAnimationFrame(animate);
     if (shot) progress = reduce.matches ? 1 : Math.min(1, Math.max(0,(now-start)/duration));
     frame(now);
     if (shot && progress === 1 && !arrived) {
@@ -381,7 +376,7 @@
     const started = performance.now();
     let layout;
     frame = now => {
-      if (document.hidden || visualPaused) return;
+      if (document.hidden) return;
       const box = stage.getBoundingClientRect();
       const w = stage.clientWidth, h = stage.clientHeight;
       if (!w || !h) return;
@@ -405,7 +400,7 @@
       layout.cx = (vw/2-box.left)/w;
       layout.cy = (vh/2-box.top)/h;
       pose(progress,layout);
-      uniforms.uTime.value = reduce.matches ? 0 : (now-started)*.001;
+      uniforms.uTime.value = (now-started)*.001;
       skyU.rays.value.extractRotation(camera.matrixWorld).multiply(camera.projectionMatrixInverse);
       renderer.clear();
       renderer.render(skyScene,skyCamera);

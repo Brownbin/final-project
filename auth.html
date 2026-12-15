@@ -78,6 +78,16 @@
       filter: blur(44px);
       animation: nebulaDrift 12s ease-in-out infinite alternate;
     }
+    .auth-shade {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 46%, rgba(0, 0, 0, 0.38) 0%, rgba(0, 0, 0, 0.50) 58%, rgba(0, 0, 0, 0.62) 100%);
+      opacity: 0;
+      transition: opacity 4200ms cubic-bezier(0.37, 0, 0.63, 1);
+    }
+    .auth-scene.is-dimming .auth-shade { opacity: 1; }
     .auth-actions {
       position: relative;
       z-index: 2;
@@ -410,6 +420,528 @@
       color: #d9ebff;
     }
     .draw-button.is-drawing .draw-button__star { animation: drawStarSpin 900ms ease-in-out; }
+    .draw-blackout {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1500ms cubic-bezier(0.37, 0, 0.63, 1);
+    }
+    .planet-scene.is-blackout .draw-blackout {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .companion-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(41, 115, 226, 0.34), transparent 34%),
+        radial-gradient(circle at 16% 78%, rgba(55, 65, 177, 0.28), transparent 34%),
+        radial-gradient(circle at 84% 18%, rgba(24, 111, 173, 0.24), transparent 30%),
+        linear-gradient(145deg, #01040f 0%, #04122f 48%, #071b45 72%, #010616 100%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1700ms cubic-bezier(0.2, 0.72, 0.2, 1);
+    }
+    .companion-stage::before,
+    .companion-stage::after {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .companion-stage::before {
+      inset: -20%;
+      background-image:
+        radial-gradient(circle, rgba(255,255,255,0.94) 0 1.2px, transparent 1.9px),
+        radial-gradient(circle, rgba(183,222,255,0.8) 0 1.7px, transparent 2.4px),
+        radial-gradient(circle, rgba(255,231,165,0.74) 0 2px, transparent 2.8px);
+      background-size: 173px 191px, 271px 293px, 431px 467px;
+      opacity: 0.72;
+      animation: companionStars 28s linear infinite alternate;
+    }
+    .companion-stage::after {
+      inset: -15%;
+      background:
+        radial-gradient(ellipse at 25% 38%, rgba(50, 111, 231, 0.20), transparent 32%),
+        radial-gradient(ellipse at 78% 66%, rgba(103, 74, 208, 0.18), transparent 34%);
+      filter: blur(42px);
+      animation: companionNebula 10s ease-in-out infinite alternate;
+    }
+    .companion-stage[hidden] { display: none !important; }
+    .companion-stage.is-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .companion-glow {
+      position: absolute;
+      z-index: 1;
+      width: min(82vmin, 84vw, 80vh);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--planet-glow, rgba(130, 170, 255, 0.22)) 0%, rgba(0, 0, 0, 0) 67%);
+      filter: blur(18px);
+      opacity: 0;
+      transform: scale(0.82);
+      transition: opacity 1200ms ease, transform 1500ms cubic-bezier(0.2, 0.72, 0.2, 1);
+      pointer-events: none;
+    }
+    .companion-stage.is-visible .companion-glow {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .companion-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: block;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: grab;
+      touch-action: none;
+      transition: opacity 1000ms ease;
+      outline: none;
+      pointer-events: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .companion-stage.is-visible .companion-canvas {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .companion-canvas:active { cursor: grabbing; }
+    .companion-canvas:focus-visible {
+      outline: 2px solid rgba(255, 229, 163, 0.72);
+      outline-offset: -8px;
+    }
+    .companion-fallback {
+      position: relative;
+      z-index: 2;
+      width: min(64vmin, 66vw, 60vh);
+      height: auto;
+      opacity: 0;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: opacity 1000ms ease, transform 420ms cubic-bezier(0.2, 0.72, 0.2, 1);
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+    .companion-stage.is-visible .companion-fallback { opacity: 1; }
+    .companion-stage.is-greeting .companion-fallback { transform: translateY(-14px); }
+    .companion-fallback[hidden] { display: none !important; }
+    .companion-fallback.is-playing { animation: companionBounce 700ms cubic-bezier(0.2, 0.72, 0.2, 1); }
+    .companion-meta {
+      position: absolute;
+      left: 50%;
+      bottom: clamp(20px, 4.8vh, 48px);
+      z-index: 3;
+      width: min(90vw, 760px);
+      text-align: center;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, 16px);
+      transition: opacity 900ms ease 220ms, transform 1000ms cubic-bezier(0.2, 0.72, 0.2, 1) 220ms;
+    }
+    .companion-stage.is-visible .companion-meta {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+    .companion-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: #ffd488;
+      font-size: clamp(0.68rem, 1.1vw, 0.82rem);
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      text-shadow: 0 0 18px rgba(255, 212, 136, 0.32);
+    }
+    .companion-kicker::before,
+    .companion-kicker::after {
+      content: "";
+      width: 38px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 218, 140, 0.85));
+    }
+    .companion-kicker::after { transform: rotate(180deg); }
+    .companion-name {
+      margin: clamp(6px, 1vh, 12px) 0 2px;
+      color: #fff;
+      font-size: clamp(2rem, min(5vw, 6.2vh), 4rem);
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      text-shadow: 0 0 34px rgba(126, 169, 255, 0.38), 0 6px 30px rgba(0, 0, 0, 0.75);
+    }
+    .companion-role {
+      margin: 0;
+      color: #dfe9ff;
+      font-size: clamp(0.92rem, 1.35vw, 1.16rem);
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+    }
+    .companion-hint {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px 10px;
+      margin: clamp(10px, 1.6vh, 16px) 0 0;
+      color: rgba(206, 224, 255, 0.62);
+      font-size: clamp(0.72rem, 1vw, 0.84rem);
+      letter-spacing: 0.06em;
+    }
+    .companion-hint__try {
+      color: #ffe5a3;
+      font-size: clamp(0.82rem, 1.08vw, 0.94rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 18px rgba(255, 213, 131, 0.42);
+      animation: hintPulse 2.8s ease-in-out infinite;
+    }
+    .companion-hint__drag::before {
+      content: "·";
+      margin-right: 10px;
+      color: rgba(206, 224, 255, 0.38);
+    }
+    .companion-bubble {
+      position: absolute;
+      z-index: 5;
+      left: min(76%, calc(50% + 310px));
+      top: 24%;
+      width: min(285px, 23vw);
+      padding: 16px 18px;
+      border: 1px solid rgba(191, 220, 255, 0.34);
+      border-radius: 22px 22px 22px 8px;
+      background: rgba(6, 20, 52, 0.9);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.42), 0 0 30px rgba(101, 168, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: #eef5ff;
+      font-size: clamp(0.86rem, 1.04vw, 1rem);
+      font-weight: 700;
+      line-height: 1.4;
+      text-align: left;
+      opacity: 0;
+      transform: translate(-10px, 10px) scale(0.92);
+      transform-origin: left center;
+      pointer-events: none;
+      transition: opacity 280ms ease, transform 380ms cubic-bezier(0.2, 0.72, 0.2, 1);
+    }
+    .companion-bubble::before {
+      content: "";
+      position: absolute;
+      left: -10px;
+      top: 24px;
+      width: 0;
+      height: 0;
+      border-top: 9px solid transparent;
+      border-bottom: 9px solid transparent;
+      border-right: 10px solid rgba(6, 20, 52, 0.9);
+      filter: drop-shadow(-1px 0 0 rgba(191, 220, 255, 0.32));
+    }
+    .companion-bubble.is-visible {
+      opacity: 1;
+      transform: translate(0, 0) scale(1);
+    }
+    .unlock-rail {
+      position: absolute;
+      left: clamp(12px, 2.2vw, 30px);
+      top: 50%;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: clamp(44px, 4.6vw, 66px);
+      opacity: 0;
+      transform: translate(-14px, -50%);
+      transition: opacity 900ms ease 300ms, transform 1000ms cubic-bezier(0.2, 0.72, 0.2, 1) 300ms;
+      pointer-events: none;
+    }
+    .companion-stage.is-visible .unlock-rail {
+      opacity: 1;
+      transform: translate(0, -50%);
+    }
+    .unlock-rail__head {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      text-align: center;
+    }
+    .unlock-rail__label {
+      color: rgba(205, 226, 255, 0.72);
+      font-size: clamp(0.48rem, 0.72vw, 0.6rem);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+    .unlock-rail__count {
+      color: #ffd488;
+      font-size: clamp(0.68rem, 0.95vw, 0.8rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 14px rgba(255, 212, 136, 0.3);
+    }
+    .unlock-rail.is-complete .unlock-rail__label,
+    .unlock-rail.is-complete .unlock-rail__count {
+      color: #fff2bd;
+      text-shadow: 0 0 16px rgba(255, 226, 151, 0.65);
+    }
+    .unlock-list {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(5px, 0.85vh, 9px);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .unlock-list::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 8px;
+      bottom: 8px;
+      width: 1px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, transparent, rgba(145, 179, 255, 0.24) 12%, rgba(145, 179, 255, 0.24) 88%, transparent);
+      z-index: 0;
+    }
+    .unlock-slot {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      place-items: center;
+      width: clamp(32px, 3.4vw, 46px);
+      aspect-ratio: 1;
+      border: 1px solid rgba(153, 184, 255, 0.16);
+      border-radius: 50%;
+      background: rgba(4, 14, 36, 0.72);
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.4);
+      transition: transform 220ms ease, border-color 260ms ease, background-color 260ms ease, box-shadow 300ms ease;
+      pointer-events: none;
+    }
+    .unlock-slot img {
+      width: 88%;
+      height: 88%;
+      object-fit: contain;
+      border-radius: 50%;
+      opacity: 0.26;
+      filter: grayscale(1) brightness(0.7);
+      transition: opacity 360ms ease, filter 360ms ease, transform 360ms ease;
+      pointer-events: none;
+    }
+    .unlock-slot__dot {
+      position: absolute;
+      right: 0;
+      bottom: 2px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(177, 194, 230, 0.32);
+      box-shadow: 0 0 0 2px rgba(4, 14, 36, 0.9);
+      transition: background-color 260ms ease, box-shadow 260ms ease;
+    }
+    .unlock-slot.is-unlocked {
+      border-color: rgba(255, 224, 153, 0.62);
+      background: rgba(12, 30, 66, 0.8);
+      box-shadow: 0 0 16px rgba(255, 216, 131, 0.34), inset 0 0 14px rgba(255, 255, 255, 0.06);
+    }
+    .unlock-slot.is-unlocked img {
+      opacity: 1;
+      filter: none;
+      transform: scale(1.03);
+    }
+    .unlock-slot.is-unlocked .unlock-slot__dot {
+      background: #ffe29a;
+      box-shadow: 0 0 8px rgba(255, 216, 131, 0.85), 0 0 0 2px rgba(4, 14, 36, 0.9);
+    }
+    .unlock-slot.is-new { animation: unlockPop 760ms cubic-bezier(0.2, 0.72, 0.2, 1); }
+    @keyframes unlockPop {
+      0% { transform: scale(0.72); }
+      55% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    @keyframes hintPulse {
+      0%, 100% { opacity: 0.82; }
+      50% { opacity: 1; }
+    }
+    .companion-stage.is-switching .companion-canvas,
+    .companion-stage.is-switching .companion-fallback,
+    .companion-stage.is-switching .companion-glow,
+    .companion-stage.is-switching .companion-meta,
+    .companion-stage.is-switching .companion-actions {
+      opacity: 0;
+      transition-duration: 320ms;
+      transition-delay: 0ms;
+    }
+    .companion-stage.is-switching .companion-canvas,
+    .companion-stage.is-switching .companion-fallback { pointer-events: none; }
+    .companion-stage.is-switching .companion-meta { transform: translate(-50%, 10px); }
+    .companion-stage.is-switching .companion-glow { transform: scale(0.92); }
+    .companion-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: clamp(14px, 2vh, 20px);
+      pointer-events: none;
+    }
+    .companion-stage.is-visible:not(.is-switching) .companion-actions { pointer-events: auto; }
+    .companion-action {
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 999px;
+      font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(0.82rem, 1.05vw, 0.94rem);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+    }
+    .companion-action:hover { transform: translateY(-2px); }
+    .companion-action:focus-visible { outline: 3px solid #ffe5a3; outline-offset: 4px; }
+    .companion-action:disabled { opacity: 0.55; cursor: wait; transform: none; }
+    .companion-action--secondary {
+      border: 1px solid rgba(255, 224, 153, 0.78);
+      background: linear-gradient(135deg, rgba(38, 77, 154, 0.88), rgba(54, 38, 115, 0.88));
+      color: #fff4d6;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 10px 28px rgba(0, 0, 0, 0.34), 0 0 22px rgba(255, 209, 125, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .companion-action--secondary::before {
+      content: "↻";
+      margin-right: 7px;
+      font-size: 1.08em;
+      color: #ffe5a3;
+    }
+    .companion-action--secondary:hover {
+      border-color: #fff1c2;
+      background: linear-gradient(135deg, rgba(63, 108, 198, 0.96), rgba(86, 58, 168, 0.96));
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), 0 0 30px rgba(255, 209, 125, 0.38);
+    }
+    .companion-action--primary {
+      border: 0;
+      background: #fff;
+      color: #071632;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34), 0 0 28px rgba(95, 163, 255, 0.18);
+    }
+    .companion-action--primary:hover {
+      background: #eaf4ff;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4), 0 0 34px rgba(95, 163, 255, 0.26);
+    }
+    .friend-dialog {
+      position: absolute;
+      inset: 0;
+      z-index: 12;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(1, 4, 13, 0.66);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      transition: opacity 260ms ease;
+    }
+    .friend-dialog[hidden] { display: none !important; }
+    .friend-dialog.is-visible { opacity: 1; }
+    .friend-dialog__card {
+      position: relative;
+      width: min(520px, calc(100vw - 36px));
+      padding: clamp(28px, 5vw, 44px) clamp(24px, 5vw, 48px) clamp(24px, 4vw, 36px);
+      overflow: hidden;
+      border: 1px solid rgba(190, 220, 255, 0.26);
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(106, 163, 255, 0.24), transparent 48%),
+        rgba(4, 14, 38, 0.94);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.62), 0 0 70px rgba(91, 142, 255, 0.14), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      color: #fff;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      transition: opacity 300ms ease, transform 380ms cubic-bezier(0.2, 0.72, 0.2, 1);
+    }
+    .friend-dialog.is-visible .friend-dialog__card {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .friend-dialog__spark {
+      color: #fff2bd;
+      font-size: 2rem;
+      line-height: 1;
+      text-shadow: 0 0 22px rgba(255, 226, 151, 0.8);
+      animation: friendSpark 2.2s ease-in-out infinite;
+    }
+    .friend-dialog__kicker {
+      margin: 10px 0;
+      color: #ffd488;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+    .friend-dialog__message {
+      margin: 0;
+      color: #fff;
+      font-size: clamp(1.7rem, min(5.5vw, 6vh), 2.8rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      text-shadow: 0 0 34px rgba(126, 169, 255, 0.26);
+    }
+    .friend-dialog__note {
+      margin: 14px 0 0;
+      color: #cfdcf8;
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .friend-dialog__button {
+      min-width: 150px;
+      min-height: 48px;
+      margin-top: 26px;
+      padding: 0 26px;
+      border: 0;
+      border-radius: 999px;
+      background: #fff;
+      color: #071632;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3);
+      transition: transform 180ms ease, background-color 180ms ease;
+    }
+    .friend-dialog__button:hover { background: #eaf4ff; transform: translateY(-2px); }
+    .friend-dialog__button:focus-visible { outline: 3px solid #ffe5a3; outline-offset: 4px; }
+    @keyframes companionStars {
+      from { transform: translate3d(-2%, -1%, 0); }
+      to { transform: translate3d(2%, 2%, 0); }
+    }
+    @keyframes companionNebula {
+      from { transform: translate3d(-1%, 1%, 0) scale(1); opacity: 0.7; }
+      to { transform: translate3d(2%, -1%, 0) scale(1.08); opacity: 1; }
+    }
+    @keyframes friendSpark {
+      0%, 100% { transform: scale(1); opacity: 0.9; }
+      50% { transform: scale(1.14); opacity: 1; }
+    }
+    @keyframes companionBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-14px) scale(1.04); }
+      62% { transform: translateY(3px) scale(0.98); }
+    }
     @keyframes cursorBlink { 0%, 48% { opacity: 1; } 49%, 100% { opacity: 0; } }
     @keyframes borderFlow { to { transform: rotate(360deg); } }
     @keyframes drawStarPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
@@ -431,6 +963,17 @@
     html.saturn-menu-backdrop .auth-scene {background:transparent;}
     html.saturn-menu-backdrop .auth-scene::before,
     html.saturn-menu-backdrop .auth-scene::after {display:none;}
+    html.saturn-menu-backdrop .auth-card {
+      background: rgba(3, 12, 32, 0.64);
+      backdrop-filter: blur(18px) saturate(1.08);
+      -webkit-backdrop-filter: blur(18px) saturate(1.08);
+    }
+    html.saturn-menu-backdrop .planet-scene::before {
+      background: radial-gradient(circle at 50% 46%, rgba(0, 0, 0, 0.06) 0%, rgba(0, 0, 0, 0.18) 60%, rgba(0, 0, 0, 0.32) 100%);
+    }
+    html.saturn-menu-backdrop .typewriter-copy {
+      text-shadow: 0 6px 34px rgba(0, 0, 0, 0.68), 0 0 28px rgba(101, 168, 255, 0.14);
+    }
 
     html.auth-embedded .auth-button {
       animation: none;
@@ -444,10 +987,43 @@
     html.auth-embedded.auth-ready .auth-button--login {
       animation: buttonReveal 820ms cubic-bezier(0.2, 0.72, 0.2, 1) 220ms forwards;
     }
+    @media (max-width: 720px) {
+      .unlock-rail { left: 8px; width: 38px; gap: 6px; }
+      .unlock-rail__label { display: none; }
+      .unlock-slot { width: 30px; }
+      .unlock-list { gap: 5px; }
+      .unlock-slot__dot { width: 6px; height: 6px; }
+      .companion-bubble {
+        left: 50%;
+        top: 13%;
+        width: min(78vw, 280px);
+        text-align: center;
+        border-radius: 20px;
+        transform: translate(-50%, 10px) scale(0.94);
+        transform-origin: center bottom;
+      }
+      .companion-bubble::before {
+        left: 50%;
+        top: auto;
+        bottom: -9px;
+        border-top: 10px solid rgba(6, 20, 52, 0.9);
+        border-right: 9px solid transparent;
+        border-left: 9px solid transparent;
+        border-bottom: 0;
+        transform: translateX(-50%);
+        filter: drop-shadow(0 1px 0 rgba(191, 220, 255, 0.32));
+      }
+      .companion-bubble.is-visible { transform: translate(-50%, 0) scale(1); }
+    }
     @media (max-width: 520px) {
       .auth-card { padding: 24px 20px; border-radius: 24px; }
       .auth-field input { min-height: 50px; }
       .auth-submit { min-height: 54px; }
+      .companion-kicker::before, .companion-kicker::after { width: 20px; }
+      .companion-meta { bottom: 22px; }
+      .companion-actions { gap: 8px; }
+      .companion-action { min-height: 42px; padding: 0 16px; font-size: 0.8rem; }
+      .friend-dialog__card { padding: 28px 22px 24px; border-radius: 24px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .auth-scene::before, .auth-scene::after { animation: none; }
@@ -458,6 +1034,7 @@
 </head>
 <body>
   <main class="auth-scene" aria-label="Stellafolk account access">
+    <div class="auth-shade" id="auth-shade" aria-hidden="true"></div>
     <h1 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;">Join Stellafolk</h1>
 
     <section class="auth-actions auth-panel" id="auth-menu" aria-label="Choose account action">
@@ -505,6 +1082,42 @@
         <span class="draw-button__star" aria-hidden="true">✦</span>
         <span class="draw-button__label">Draw</span>
       </button>
+      <div class="draw-blackout" id="draw-blackout" aria-hidden="true"></div>
+      <section class="companion-stage" id="companion-stage" aria-label="Your planet companion" hidden>
+        <div class="companion-glow" id="companion-glow" aria-hidden="true"></div>
+        <canvas class="companion-canvas" id="companion-canvas" tabindex="0" aria-label="Drag to rotate your planet companion. Click or press Enter to play."></canvas>
+        <img class="companion-fallback" id="companion-fallback" alt="" hidden>
+        <aside class="unlock-rail" id="unlock-rail" aria-label="Planet companion collection">
+          <div class="unlock-rail__head">
+            <span class="unlock-rail__label" id="unlock-label">Collection</span>
+            <strong class="unlock-rail__count" id="unlock-count" aria-live="polite">0 / 8</strong>
+          </div>
+          <ol class="unlock-list" id="unlock-list"></ol>
+        </aside>
+        <div class="companion-bubble" id="companion-bubble" role="status" aria-live="polite"></div>
+        <div class="companion-meta">
+          <span class="companion-kicker">Your Planet Companion</span>
+          <h2 class="companion-name" id="companion-name"></h2>
+          <p class="companion-role" id="companion-role"></p>
+          <p class="companion-hint">
+            <span class="companion-hint__try" id="companion-hint">Try clicking me!</span>
+            <span class="companion-hint__drag">Drag to rotate</span>
+          </p>
+          <div class="companion-actions">
+            <button class="companion-action companion-action--secondary" id="companion-switch" type="button">Try Another</button>
+            <button class="companion-action companion-action--primary" id="companion-choose" type="button">Choose as My Friend</button>
+          </div>
+        </div>
+      </section>
+      <div class="friend-dialog" id="friend-dialog" hidden>
+        <div class="friend-dialog__card" role="dialog" aria-modal="true" aria-labelledby="friend-dialog-message" aria-describedby="friend-dialog-note">
+          <div class="friend-dialog__spark" aria-hidden="true">✦</div>
+          <p class="friend-dialog__kicker">A New Friend</p>
+          <h2 class="friend-dialog__message" id="friend-dialog-message">I'm so happy to be your friend!</h2>
+          <p class="friend-dialog__note" id="friend-dialog-note"></p>
+          <button class="friend-dialog__button" id="friend-dialog-close" type="button">Yay!</button>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -526,6 +1139,44 @@
     const typedText = document.getElementById('typed-text');
     const typeCursor = document.getElementById('type-cursor');
     const drawButton = document.getElementById('draw-button');
+    const companionStage = document.getElementById('companion-stage');
+    const companionCanvas = document.getElementById('companion-canvas');
+    const companionFallback = document.getElementById('companion-fallback');
+    const companionGlow = document.getElementById('companion-glow');
+    const companionName = document.getElementById('companion-name');
+    const companionRole = document.getElementById('companion-role');
+    const companionHint = document.getElementById('companion-hint');
+    const companionBubble = document.getElementById('companion-bubble');
+    const companionSwitch = document.getElementById('companion-switch');
+    const companionChoose = document.getElementById('companion-choose');
+    const friendDialog = document.getElementById('friend-dialog');
+    const friendDialogNote = document.getElementById('friend-dialog-note');
+    const friendDialogClose = document.getElementById('friend-dialog-close');
+    const unlockRail = document.getElementById('unlock-rail');
+    const unlockList = document.getElementById('unlock-list');
+    const unlockCount = document.getElementById('unlock-count');
+    const unlockLabel = document.getElementById('unlock-label');
+    const authScene = document.querySelector('.auth-scene');
+    const PLANET_COMPANIONS = [
+      { key: 'mercury', name: 'Mercury', role: 'The Speedy Errand Runner', action: 'Rush', glow: 'rgba(224, 212, 196, 0.22)', greeting: "Hi! I'm Mercury—ready to race into fun together?" },
+      { key: 'venus', name: 'Venus', role: 'The Glamour Star', action: 'Wink', glow: 'rgba(255, 205, 122, 0.24)', greeting: "Hi, friend! Venus here—let's shine together!" },
+      { key: 'earth', name: 'Earth', role: 'The Foodie', action: 'Feast', glow: 'rgba(88, 177, 255, 0.24)', greeting: "Hi! Earth here—let's share snacks and stories!" },
+      { key: 'mars', name: 'Mars', role: 'The Little Engineer', action: 'Repair', glow: 'rgba(255, 108, 77, 0.23)', greeting: "Hey! Mars here—need a hand? I'm your engineer!" },
+      { key: 'jupiter', name: 'Jupiter', role: 'The Popcorn King', action: 'Pop', glow: 'rgba(255, 171, 98, 0.24)', greeting: "Pop! Jupiter here—let's throw a party!" },
+      { key: 'saturn', name: 'Saturn', role: 'The Interstellar Guitarist', action: 'Strum', glow: 'rgba(255, 222, 150, 0.24)', greeting: "Hey! Saturn here—I'll play a song just for you!" },
+      { key: 'uranus', name: 'Uranus', role: 'The Aurora Magician', action: 'Magic', glow: 'rgba(122, 229, 240, 0.22)', greeting: "Hi! Uranus here—want to make a little magic?" },
+      { key: 'neptune', name: 'Neptune', role: 'The Stargazer', action: 'Discover', glow: 'rgba(100, 136, 255, 0.24)', greeting: "Hello, stargazer! Neptune here—let's explore together!" }
+    ];
+    const UNLOCK_STORAGE_KEY = 'stellafolk-companion-collection-v1';
+    const unlockedCompanions = new Set();
+    try {
+      const storedCollection = JSON.parse(localStorage.getItem(UNLOCK_STORAGE_KEY) || '[]');
+      if (Array.isArray(storedCollection)) {
+        storedCollection.forEach((key) => {
+          if (PLANET_COMPANIONS.some((planet) => planet.key === key)) unlockedCompanions.add(key);
+        });
+      }
+    } catch {}
     let activeView = 'menu';
     let drawingPlanet = false;
     let typeTimer = 0;
@@ -538,6 +1189,14 @@
     let typingAudio = null;
     let typingMasterGain = null;
     let typingNoiseBuffer = null;
+    let companionController = null;
+    let companionModulePromise = null;
+    let currentCompanion = null;
+    let companionDeck = [];
+    let lastCompanionKey = '';
+    let companionSwitching = false;
+    let friendDialogTimer = 0;
+    let greetingTimer = 0;
 
     function resetFeedback(status, switchButton) {
       status.hidden = true;
@@ -570,10 +1229,6 @@
       window.setTimeout(() => {
         current.hidden = true;
         current.classList.remove('is-leaving');
-        if (name !== 'menu' && document.documentElement.classList.contains('saturn-menu-backdrop')) {
-          document.documentElement.classList.remove('saturn-menu-backdrop');
-          window.parent.postMessage({type:'stellafolk:auth-form'}, location.origin);
-        }
         if (name === 'login') resetFeedback(loginStatus, null);
         if (name === 'register') resetFeedback(registerStatus, null);
         target.hidden = false;
@@ -619,6 +1274,8 @@
     }
 
     function enterPlanetScene(data) {
+      const typingDelay = document.documentElement.classList.contains('saturn-menu-backdrop') ? 2600 : 620;
+      authScene.classList.add('is-dimming');
       try { localStorage.setItem('sweetfrog-session', data.token); } catch {}
       typeCursor.classList.add('is-hidden');
       if (window.parent !== window) window.parent.postMessage({ type: 'stellafolk:registration-complete' }, '*');
@@ -630,9 +1287,10 @@
           registerView.classList.remove('is-leaving');
           planetScene.hidden = false;
           activeView = 'planet';
+          loadCompanionModule().catch(() => { companionModulePromise = null; });
           requestAnimationFrame(() => {
             planetScene.classList.add('is-active');
-            window.setTimeout(startTypewriter, 620);
+            window.setTimeout(startTypewriter, typingDelay);
           });
         }, 430);
       }, 520);
@@ -645,7 +1303,7 @@
           if (!AudioCtx) return null;
           typingAudio = new AudioCtx();
           typingMasterGain = typingAudio.createGain();
-          typingMasterGain.gain.value = 0.42;
+          typingMasterGain.gain.value = 0.72;
           typingMasterGain.connect(typingAudio.destination);
           const length = Math.floor(typingAudio.sampleRate * 0.07);
           typingNoiseBuffer = typingAudio.createBuffer(1, length, typingAudio.sampleRate);
@@ -663,7 +1321,11 @@
 
     function playTypingSound(char) {
       const ctx = typingAudio;
-      if (!ctx || ctx.state !== 'running' || !typingNoiseBuffer || !typingMasterGain) return;
+      if (!ctx || ctx.state === 'closed' || !typingNoiseBuffer || !typingMasterGain) return;
+      if (ctx.state !== 'running') {
+        ctx.resume().catch(() => {});
+        return;
+      }
       const now = ctx.currentTime + 0.002;
       const isSpace = /\s/.test(char);
       const isPunctuation = /[,.]/.test(char);
@@ -671,16 +1333,16 @@
 
       const noise = ctx.createBufferSource();
       noise.buffer = typingNoiseBuffer;
-      noise.playbackRate.value = (isSpace ? 0.72 : isPunctuation ? 1.1 : 1) * variation;
+      noise.playbackRate.value = (isSpace ? 0.82 : isPunctuation ? 1.14 : 1) * variation;
       const filter = ctx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.value = isSpace ? 760 : (1420 + Math.random() * 760) * (isPunctuation ? 1.16 : 1);
-      filter.Q.value = isSpace ? 0.9 : 1.35;
+      filter.frequency.value = isSpace ? 720 : (1750 + Math.random() * 850) * (isPunctuation ? 1.12 : 1);
+      filter.Q.value = isSpace ? 0.85 : 1.15;
       const strike = ctx.createGain();
-      const peak = isSpace ? 0.18 : isPunctuation ? 0.24 : 0.22 + Math.random() * 0.04;
+      const peak = isSpace ? 0.30 : isPunctuation ? 0.42 : 0.38 + Math.random() * 0.06;
       strike.gain.setValueAtTime(0.0001, now);
       strike.gain.exponentialRampToValueAtTime(peak, now + 0.0025);
-      strike.gain.exponentialRampToValueAtTime(0.0001, now + (isSpace ? 0.03 : 0.043));
+      strike.gain.exponentialRampToValueAtTime(0.0001, now + (isSpace ? 0.032 : 0.04));
       noise.connect(filter).connect(strike).connect(typingMasterGain);
       noise.start(now);
       noise.stop(now + 0.06);
@@ -688,16 +1350,400 @@
       if (!isSpace) {
         const thunk = ctx.createOscillator();
         thunk.type = 'triangle';
-        thunk.frequency.setValueAtTime((172 + Math.random() * 34) * variation, now);
-        thunk.frequency.exponentialRampToValueAtTime(76, now + 0.028);
+        thunk.frequency.setValueAtTime((162 + Math.random() * 38) * variation, now);
+        thunk.frequency.exponentialRampToValueAtTime(68, now + 0.028);
         const body = ctx.createGain();
         body.gain.setValueAtTime(0.0001, now);
-        body.gain.exponentialRampToValueAtTime(0.055, now + 0.002);
-        body.gain.exponentialRampToValueAtTime(0.0001, now + 0.038);
+        body.gain.exponentialRampToValueAtTime(0.105, now + 0.002);
+        body.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
         thunk.connect(body).connect(typingMasterGain);
         thunk.start(now);
         thunk.stop(now + 0.045);
       }
+    }
+
+    function loadCompanionModule() {
+      if (!companionModulePromise) companionModulePromise = import('./assets/landing/planet-companion.js');
+      return companionModulePromise;
+    }
+
+    function randomIndex(max) {
+      const buffer = new Uint32Array(1);
+      if (window.crypto?.getRandomValues) crypto.getRandomValues(buffer);
+      else buffer[0] = Math.floor(Math.random() * 0xffffffff);
+      return buffer[0] % max;
+    }
+
+    function nextCompanion() {
+      if (!companionDeck.length) {
+        companionDeck = PLANET_COMPANIONS.map((_, index) => index);
+        for (let i = companionDeck.length - 1; i > 0; i -= 1) {
+          const j = randomIndex(i + 1);
+          [companionDeck[i], companionDeck[j]] = [companionDeck[j], companionDeck[i]];
+        }
+        if (companionDeck.length > 1 && PLANET_COMPANIONS[companionDeck[0]].key === lastCompanionKey) {
+          [companionDeck[0], companionDeck[1]] = [companionDeck[1], companionDeck[0]];
+        }
+      }
+      const planet = PLANET_COMPANIONS[companionDeck.shift()];
+      lastCompanionKey = planet.key;
+      return planet;
+    }
+
+    function renderUnlockRail(newKey = '') {
+      for (const item of unlockList.children) {
+        const key = item.dataset.planet;
+        const planet = PLANET_COMPANIONS.find((entry) => entry.key === key);
+        const unlocked = unlockedCompanions.has(key);
+        item.classList.toggle('is-unlocked', unlocked);
+        item.title = unlocked ? `${planet.name} — unlocked` : `${planet.name} — locked`;
+        item.setAttribute('aria-label', unlocked ? `${planet.name}: unlocked` : `${planet.name}: locked`);
+        if (unlocked && key === newKey) {
+          item.classList.remove('is-new');
+          void item.offsetWidth;
+          item.classList.add('is-new');
+          window.setTimeout(() => item.classList.remove('is-new'), 780);
+        }
+      }
+      const total = PLANET_COMPANIONS.length;
+      const found = unlockedCompanions.size;
+      unlockCount.textContent = `${found} / ${total}`;
+      const complete = found === total;
+      unlockRail.classList.toggle('is-complete', complete);
+      unlockLabel.textContent = complete ? 'All Found' : 'Collection';
+    }
+
+    function buildUnlockRail() {
+      unlockList.textContent = '';
+      PLANET_COMPANIONS.forEach((planet) => {
+        const item = document.createElement('li');
+        item.className = 'unlock-slot';
+        item.dataset.planet = planet.key;
+        const image = document.createElement('img');
+        image.src = new URL(`./planet-gallery/models/${planet.key}.png`, location.href).href;
+        image.alt = '';
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        const dot = document.createElement('span');
+        dot.className = 'unlock-slot__dot';
+        dot.setAttribute('aria-hidden', 'true');
+        item.append(image, dot);
+        unlockList.append(item);
+      });
+      renderUnlockRail();
+    }
+
+    function unlockCompanion(planet) {
+      const isNew = !unlockedCompanions.has(planet.key);
+      if (isNew) {
+        unlockedCompanions.add(planet.key);
+        try {
+          localStorage.setItem(UNLOCK_STORAGE_KEY, JSON.stringify([...unlockedCompanions]));
+        } catch {}
+      }
+      renderUnlockRail(isNew ? planet.key : '');
+    }
+
+    buildUnlockRail();
+
+    function playCompanionActionSound(key) {
+      const ctx = primeTypingAudio();
+      if (!ctx) return;
+      const start = () => {
+        const now = ctx.currentTime + 0.012;
+        const tone = (frequency, startAt, duration, options = {}) => {
+          const at = now + startAt;
+          const oscillator = ctx.createOscillator();
+          oscillator.type = options.type || 'sine';
+          oscillator.frequency.setValueAtTime(frequency, at);
+          if (options.endFrequency) oscillator.frequency.exponentialRampToValueAtTime(options.endFrequency, at + duration);
+          const gainNode = ctx.createGain();
+          gainNode.gain.setValueAtTime(0.0001, at);
+          gainNode.gain.exponentialRampToValueAtTime(options.gain ?? 0.13, at + (options.attack ?? 0.008));
+          gainNode.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+          let output = oscillator;
+          if (options.filterFrequency) {
+            const filter = ctx.createBiquadFilter();
+            filter.type = options.filterType || 'lowpass';
+            filter.frequency.value = options.filterFrequency;
+            filter.Q.value = options.q ?? 0.9;
+            oscillator.connect(filter);
+            output = filter;
+          }
+          output.connect(gainNode).connect(ctx.destination);
+          oscillator.start(at);
+          oscillator.stop(at + duration + 0.03);
+        };
+        const hiss = (startAt, duration, options = {}) => {
+          const at = now + startAt;
+          const length = Math.max(1, Math.floor(ctx.sampleRate * duration));
+          const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < length; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          const filter = ctx.createBiquadFilter();
+          filter.type = options.type || 'bandpass';
+          filter.frequency.value = options.frequency ?? 1600;
+          filter.Q.value = options.q ?? 1.1;
+          const gainNode = ctx.createGain();
+          gainNode.gain.setValueAtTime(options.gain ?? 0.11, at);
+          gainNode.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+          source.connect(filter).connect(gainNode).connect(ctx.destination);
+          source.start(at);
+          source.stop(at + duration + 0.03);
+        };
+        switch (key) {
+          case 'mercury':
+            tone(680, 0, 0.26, { type: 'triangle', endFrequency: 2600, gain: 0.15 });
+            hiss(0, 0.1, { type: 'highpass', frequency: 1800, gain: 0.065 });
+            break;
+          case 'venus':
+            tone(1318.5, 0, 0.55, { type: 'sine', gain: 0.13 });
+            tone(1760, 0.11, 0.62, { type: 'sine', gain: 0.11 });
+            tone(2637, 0.11, 0.34, { type: 'triangle', gain: 0.04 });
+            break;
+          case 'earth':
+            tone(250, 0, 0.14, { type: 'triangle', endFrequency: 170, gain: 0.16 });
+            tone(232, 0.17, 0.14, { type: 'triangle', endFrequency: 158, gain: 0.14 });
+            hiss(0.16, 0.12, { frequency: 900, gain: 0.05 });
+            break;
+          case 'mars':
+            hiss(0, 0.045, { frequency: 2100, q: 2.2, gain: 0.14 });
+            hiss(0.085, 0.045, { frequency: 1850, q: 2.2, gain: 0.12 });
+            hiss(0.17, 0.055, { frequency: 1600, q: 2.2, gain: 0.13 });
+            tone(180, 0.17, 0.16, { type: 'square', endFrequency: 120, gain: 0.045, filterType: 'lowpass', filterFrequency: 700 });
+            break;
+          case 'jupiter':
+            tone(170, 0, 0.16, { type: 'sine', endFrequency: 820, gain: 0.18 });
+            hiss(0, 0.07, { frequency: 1300, gain: 0.12 });
+            tone(220, 0.15, 0.12, { type: 'sine', endFrequency: 900, gain: 0.11 });
+            break;
+          case 'saturn':
+            [329.63, 392, 493.88, 659.25].forEach((frequency, index) => {
+              tone(frequency, index * 0.075, 0.62 - index * 0.04, { type: 'triangle', gain: 0.105, filterFrequency: 2300 });
+            });
+            break;
+          case 'uranus':
+            tone(980, 0, 0.38, { type: 'sine', endFrequency: 2450, gain: 0.13 });
+            [2093, 2637, 3136].forEach((frequency, index) => {
+              tone(frequency, 0.16 + index * 0.09, 0.28, { type: 'triangle', gain: 0.045 });
+            });
+            break;
+          case 'neptune':
+            tone(440, 0, 0.95, { type: 'sine', gain: 0.14 });
+            tone(440, 0.3, 0.8, { type: 'sine', gain: 0.065 });
+            tone(440, 0.6, 0.65, { type: 'sine', gain: 0.03 });
+            tone(110, 0, 0.85, { type: 'sine', gain: 0.045 });
+            break;
+          default:
+            tone(660, 0, 0.25, { gain: 0.1 });
+        }
+      };
+      if (ctx.state === 'suspended') ctx.resume().then(start).catch(() => {});
+      else if (ctx.state === 'running') start();
+    }
+
+    function resetGreeting() {
+      window.clearTimeout(greetingTimer);
+      greetingTimer = 0;
+      companionBubble.classList.remove('is-visible');
+      companionStage.classList.remove('is-greeting');
+      if (companionController) companionController.setLifted(false);
+    }
+
+    function greetCompanion() {
+      if (!currentCompanion) return;
+      window.clearTimeout(greetingTimer);
+      companionBubble.textContent = currentCompanion.greeting;
+      companionBubble.classList.remove('is-visible');
+      void companionBubble.offsetWidth;
+      requestAnimationFrame(() => companionBubble.classList.add('is-visible'));
+      companionStage.classList.add('is-greeting');
+      if (companionController) companionController.setLifted(true);
+      greetingTimer = window.setTimeout(resetGreeting, 5000);
+    }
+
+    function handleCompanionAction() {
+      if (!currentCompanion) return;
+      playCompanionActionSound(currentCompanion.key);
+      greetCompanion();
+    }
+
+    function playCompanionRevealSound() {
+      const ctx = primeTypingAudio();
+      if (!ctx) return;
+      const start = () => {
+        const now = ctx.currentTime + 0.03;
+
+        const length = Math.floor(ctx.sampleRate * 1.55);
+        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+        const samples = buffer.getChannelData(0);
+        for (let i = 0; i < length; i += 1) {
+          const envelope = Math.min(1, i / (ctx.sampleRate * 0.14)) * Math.max(0, 1 - i / length);
+          samples[i] = (Math.random() * 2 - 1) * envelope;
+        }
+        const whoosh = ctx.createBufferSource();
+        whoosh.buffer = buffer;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.Q.value = 0.85;
+        filter.frequency.setValueAtTime(900, now);
+        filter.frequency.exponentialRampToValueAtTime(130, now + 1.35);
+        const whooshGain = ctx.createGain();
+        whooshGain.gain.setValueAtTime(0.0001, now);
+        whooshGain.gain.exponentialRampToValueAtTime(0.14, now + 0.22);
+        whooshGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.48);
+        whoosh.connect(filter).connect(whooshGain).connect(ctx.destination);
+        whoosh.start(now);
+        whoosh.stop(now + 1.52);
+
+        const sub = ctx.createOscillator();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(58, now);
+        sub.frequency.exponentialRampToValueAtTime(36, now + 1.25);
+        const subGain = ctx.createGain();
+        subGain.gain.setValueAtTime(0.0001, now);
+        subGain.gain.exponentialRampToValueAtTime(0.12, now + 0.25);
+        subGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.36);
+        sub.connect(subGain).connect(ctx.destination);
+        sub.start(now);
+        sub.stop(now + 1.4);
+
+        const chimeMaster = ctx.createGain();
+        chimeMaster.gain.value = 0.86;
+        chimeMaster.connect(ctx.destination);
+        const notes = [392.0, 587.33, 783.99, 1174.66];
+        notes.forEach((frequency, index) => {
+          const t = now + 0.92 + index * 0.14;
+          const tone = ctx.createOscillator();
+          tone.type = 'sine';
+          tone.frequency.value = frequency;
+          const toneGain = ctx.createGain();
+          toneGain.gain.setValueAtTime(0.0001, t);
+          toneGain.gain.exponentialRampToValueAtTime(0.16 / (1 + index * 0.18), t + 0.012);
+          toneGain.gain.exponentialRampToValueAtTime(0.0001, t + 1.75 - index * 0.12);
+          tone.connect(toneGain).connect(chimeMaster);
+          tone.start(t);
+          tone.stop(t + 1.86);
+
+          const shimmer = ctx.createOscillator();
+          shimmer.type = 'triangle';
+          shimmer.frequency.value = frequency * 2.004;
+          const shimmerGain = ctx.createGain();
+          shimmerGain.gain.setValueAtTime(0.0001, t);
+          shimmerGain.gain.exponentialRampToValueAtTime(0.032, t + 0.01);
+          shimmerGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.72);
+          shimmer.connect(shimmerGain).connect(chimeMaster);
+          shimmer.start(t);
+          shimmer.stop(t + 0.8);
+        });
+      };
+      if (ctx.state === 'suspended') ctx.resume().then(start).catch(() => {});
+      else if (ctx.state === 'running') start();
+    }
+
+    function applyCompanionMeta(planet) {
+      companionName.textContent = planet.name;
+      companionRole.textContent = planet.role;
+      companionHint.textContent = 'Try clicking me!';
+      companionGlow.style.setProperty('--planet-glow', planet.glow);
+      companionCanvas.setAttribute('aria-label', `${planet.name}, ${planet.role}. Try clicking me to play ${planet.action}. Drag to rotate.`);
+      companionFallback.src = new URL(`./planet-gallery/models/${planet.key}.png`, location.href).href;
+      companionFallback.alt = `${planet.name} · ${planet.role}`;
+      companionStage.dataset.planet = planet.key;
+    }
+
+    async function revealCompanion(planet) {
+      currentCompanion = planet;
+      resetGreeting();
+      applyCompanionMeta(planet);
+      companionFallback.hidden = true;
+      companionCanvas.hidden = false;
+      companionStage.hidden = false;
+      companionSwitch.disabled = true;
+      companionChoose.disabled = true;
+      try {
+        const module = await loadCompanionModule();
+        const modelUrl = new URL(`./planet-gallery/models/${planet.key}.glb`, location.href).href;
+        const [controller] = await Promise.all([
+          module.mountPlanetCompanion({ canvas: companionCanvas, modelUrl, onAction: handleCompanionAction }),
+          new Promise((resolve) => window.setTimeout(resolve, 1500))
+        ]);
+        companionController = controller;
+        controller.resize();
+      } catch (error) {
+        console.warn('Planet companion 3D unavailable, using still image', error);
+        companionController = null;
+        companionCanvas.hidden = true;
+        companionFallback.hidden = false;
+      }
+      drawButton.hidden = true;
+      drawButton.classList.remove('is-drawing');
+      companionSwitch.disabled = false;
+      companionChoose.disabled = false;
+      requestAnimationFrame(() => {
+        companionStage.classList.add('is-visible');
+        window.setTimeout(() => unlockCompanion(planet), 650);
+      });
+    }
+
+    async function switchCompanion() {
+      if (companionSwitching || !currentCompanion) return;
+      companionSwitching = true;
+      companionSwitch.disabled = true;
+      companionChoose.disabled = true;
+      resetGreeting();
+      companionStage.classList.add('is-switching');
+      await new Promise((resolve) => window.setTimeout(resolve, 320));
+      const previous = currentCompanion;
+      const planet = nextCompanion();
+      const modelUrl = new URL(`./planet-gallery/models/${planet.key}.glb`, location.href).href;
+      let switched = false;
+      try {
+        if (companionController) {
+          await companionController.switchModel(modelUrl);
+          companionController.resize();
+          companionCanvas.hidden = false;
+          companionFallback.hidden = true;
+        } else {
+          companionFallback.hidden = false;
+          companionCanvas.hidden = true;
+        }
+        currentCompanion = planet;
+        switched = true;
+        applyCompanionMeta(planet);
+      } catch (error) {
+        console.warn('Unable to switch planet companion', error);
+        currentCompanion = previous;
+        applyCompanionMeta(previous);
+      }
+      requestAnimationFrame(() => companionStage.classList.remove('is-switching'));
+      if (switched) window.setTimeout(() => unlockCompanion(planet), 280);
+      companionSwitching = false;
+      companionSwitch.disabled = false;
+      companionChoose.disabled = false;
+    }
+
+    function openFriendDialog() {
+      if (!currentCompanion) return;
+      resetGreeting();
+      window.clearTimeout(friendDialogTimer);
+      friendDialogNote.textContent = `${currentCompanion.name} · ${currentCompanion.role}`;
+      friendDialog.hidden = false;
+      requestAnimationFrame(() => {
+        friendDialog.classList.add('is-visible');
+        friendDialogClose.focus({ preventScroll: true });
+      });
+    }
+
+    function closeFriendDialog() {
+      if (friendDialog.hidden) return;
+      friendDialog.classList.remove('is-visible');
+      friendDialogTimer = window.setTimeout(() => {
+        friendDialog.hidden = true;
+        companionChoose.focus({ preventScroll: true });
+      }, 260);
     }
 
     function buildTypewriterLines(lines) {
@@ -762,6 +1808,7 @@
     }
 
     function startTypewriter() {
+      primeTypingAudio();
       const lines = ['Click the button,', 'to randomly draw', 'your own planet', 'companion.'];
       const totalChars = lines.reduce((sum, line) => sum + Array.from(line).length, 0);
       const pauseIndex = Array.from(lines[0]).length;
@@ -826,19 +1873,43 @@
     }
 
     window.addEventListener('pointerdown', primeTypingAudio, { capture: true, passive: true });
+    window.addEventListener('click', primeTypingAudio, { capture: true, passive: true });
     window.addEventListener('keydown', primeTypingAudio, { capture: true });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && typingAudio?.state === 'suspended') typingAudio.resume().catch(() => {});
+    });
     window.addEventListener('resize', () => {
       if (!typewriterChars.length || planetScene.hidden) return;
       fitTypewriter();
     });
-    drawButton.addEventListener('click', () => {
+    companionFallback.addEventListener('click', () => {
+      companionFallback.classList.remove('is-playing');
+      void companionFallback.offsetWidth;
+      companionFallback.classList.add('is-playing');
+      window.setTimeout(() => companionFallback.classList.remove('is-playing'), 760);
+      handleCompanionAction();
+    });
+    companionSwitch.addEventListener('click', switchCompanion);
+    companionChoose.addEventListener('click', openFriendDialog);
+    friendDialogClose.addEventListener('click', closeFriendDialog);
+    friendDialog.addEventListener('click', (event) => {
+      if (event.target === friendDialog) closeFriendDialog();
+    });
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !friendDialog.hidden) {
+        event.preventDefault();
+        closeFriendDialog();
+      }
+    });
+    drawButton.addEventListener('click', async () => {
       if (drawingPlanet) return;
       drawingPlanet = true;
+      drawButton.disabled = true;
       drawButton.classList.add('is-drawing');
-      window.setTimeout(() => {
-        drawButton.classList.remove('is-drawing');
-        drawingPlanet = false;
-      }, 960);
+      planetScene.classList.add('is-blackout');
+      playCompanionRevealSound();
+      const planet = nextCompanion();
+      await revealCompanion(planet);
     });
     document.querySelectorAll('[data-open-view]').forEach((button) => {
       button.addEventListener('click', () => showView(button.dataset.openView));

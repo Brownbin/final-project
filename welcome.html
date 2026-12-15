@@ -676,7 +676,7 @@
       if (!paused && jazzAudio && jazzAudio.paused) playJazz();
     }
     let jazzFadeFrame = 0;
-    function fadeOutJazz(duration = 1700) {
+    function fadeOutJazz(duration = 4200) {
       if (!jazzAudio) return;
       entryUnlocked = false;
       window.cancelAnimationFrame(jazzFadeFrame);
@@ -684,7 +684,8 @@
       const startedAt = performance.now();
       const step = (now) => {
         const ratio = Math.min(1, (now - startedAt) / duration);
-        jazzAudio.volume = Math.max(0, startVolume * (1 - ratio));
+        const eased = ratio * ratio * (3 - 2 * ratio);
+        jazzAudio.volume = Math.max(0, startVolume * (1 - eased));
         if (ratio < 1) {
           jazzFadeFrame = requestAnimationFrame(step);
         } else {

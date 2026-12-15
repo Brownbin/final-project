@@ -10,7 +10,6 @@
 #welcome-frame{z-index:1;opacity:1;transform:scale(1)}
 #auth-frame{z-index:2;opacity:0;pointer-events:none;background:transparent;transform:scale(1)}
 .landing-overlay.is-auth #welcome-frame{pointer-events:none}
-.landing-overlay.is-auth-form #welcome-frame{visibility:hidden;opacity:0}
 .landing-overlay.is-auth #auth-frame{opacity:1;pointer-events:auto;transform:scale(1)}
 body.landing-active{overflow:hidden}
 </style>
@@ -62,10 +61,6 @@ body.landing-active{overflow:hidden}
     if (event.source === welcomeFrame.contentWindow && event.data?.type === 'stellafolk:auth') {
       showAuth();
       return;
-    }
-    if (event.source === authFrame.contentWindow && event.data?.type === 'stellafolk:auth-form') {
-      overlay.classList.add('is-auth-form');
-      post(welcomeFrame, 'stellafolk:visual-pause');
     }
     if (event.source === authFrame.contentWindow && event.data?.type === 'stellafolk:registration-complete') {
       post(welcomeFrame, 'stellafolk:fade-music');

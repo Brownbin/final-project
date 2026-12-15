@@ -37,7 +37,7 @@ if (adminName && adminPassword) {
 }
 
 const allowedOrigins = new Set((process.env.SWEETFROG_ORIGINS || 'http://127.0.0.1:4175,http://localhost:4175').split(','));
-const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.png':'image/png', '.ttf':'font/ttf', '.woff2':'font/woff2', '.mp3':'audio/mpeg' };
+const mime = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.png':'image/png', '.glb':'model/gltf-binary', '.ttf':'font/ttf', '.woff2':'font/woff2', '.mp3':'audio/mpeg' };
 function json(res, code, value) { res.writeHead(code, { 'content-type':'application/json; charset=utf-8', 'cache-control':'no-store' }); res.end(JSON.stringify(value)); }
 function fail(res, code, message) { json(res, code, { error: message }); }
 async function body(req,max=5000) { let raw='';for await(const chunk of req){raw+=chunk;if(raw.length>max)throw Error('内容过长');}try{return JSON.parse(raw||'{}');}catch{throw Error('请求格式有误');} }
