@@ -366,6 +366,20 @@ export async function handleApi(request, env) {
       requireUser();
       if (method==='GET') return json({profile:await first('SELECT id,public_id AS publicId,username,role,title_key AS titleKey,created_at AS createdAt FROM users WHERE id=?',user.id)});
     }
+    if (path === '/api/companion') {
+      requireUser();
+      if (method === 'GET') {
+        try { const row = await first('SELECT companion FROM users WHERE id=?', user.id); return json({companion: row?.companion || null}); }
+        catch { return json({companion: null}); }
+      }
+      if (method === 'POST') {
+        const data = await body(request);
+        if (typeof data.companion !== 'string' || !['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'].includes(data.companion)) fail(400, '请选择有效的星球伙伴');
+        try { await run('UPDATE users SET companion=? WHERE id=?', data.companion, user.id); return json({ok:true, companion:data.companion}); }
+        catch { return json({ok:false, error:'伙伴设置暂不可用'}, 503); }
+      }
+      fail(405, '请求方法不支持');
+    }
     if(path==='/api/match/stats'&&method==='GET'){requireUser();return json({stats:await matchStats(user.id)});}
     if(path==='/api/match/history'&&method==='GET'){
       requireUser();await finalizeMatches();

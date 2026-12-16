@@ -36,6 +36,13 @@ for (const planet of ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 
     await copyFile(join(root, 'planet-gallery', 'models', `${planet}.${ext}`), join(modelDir, `${planet}.${ext}`));
   }
 }
+const voiceDir = join(out, 'assets', 'landing', 'voices');
+await mkdir(voiceDir, { recursive:true });
+for (const planet of ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']) {
+  for (let line = 1; line <= 3; line += 1) {
+    await copyFile(join(root, 'assets', 'landing', 'voices', `${planet}-${line}.mp3`), join(voiceDir, `${planet}-${line}.mp3`));
+  }
+}
 console.log(`Built static Pages site in ${out}`);
 
 await copyFile(join(root,'cloudflare','_routes.json'),join(out,'_routes.json'));

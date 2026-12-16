@@ -22,6 +22,7 @@ CREATE INDEX IF NOT EXISTS idx_scores_game_score ON scores(game,score DESC);`);
 if (!db.prepare('PRAGMA table_info(users)').all().some(column => column.name === 'role')) db.exec("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'player'");
 if (!db.prepare('PRAGMA table_info(users)').all().some(column => column.name === 'banned')) db.exec('ALTER TABLE users ADD COLUMN banned INTEGER NOT NULL DEFAULT 0');
 if (!db.prepare('PRAGMA table_info(users)').all().some(column => column.name === 'avatar_data')) db.exec('ALTER TABLE users ADD COLUMN avatar_data TEXT');
+if (!db.prepare('PRAGMA table_info(users)').all().some(column => column.name === 'companion')) db.exec('ALTER TABLE users ADD COLUMN companion TEXT');
 if (!db.prepare('PRAGMA table_info(users)').all().some(column => column.name === 'public_id')) db.exec('ALTER TABLE users ADD COLUMN public_id INTEGER CHECK(public_id BETWEEN 10000 AND 99999)');
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_public_id ON users(public_id)');
 function randomPlayerId(){return 10000+randomBytes(4).readUInt32BE(0)%90000;}
@@ -72,6 +73,11 @@ async function api(req,res,url) {
     return session(res,account);
   }
   if(method==='POST'&&url.pathname==='/api/logout') { const token=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization||'')?.[1];if(token)db.prepare('DELETE FROM sessions WHERE token_hash=?').run(tokenHash(token));return json(res,200,{ok:true}); }
+  if(url.pathname==='/api/companion') {
+    if(!user)return fail(res,401,'请先登录');
+    if(method==='GET'){const row=db.prepare('SELECT companion FROM users WHERE id=?').get(user.id);return json(res,200,{companion:row?.companion||null});}
+    if(method==='POST'){const data=await body(req);if(typeof data.companion!=='string'||!['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'].includes(data.companion))return fail(res,400,'请选择有效的星球伙伴');db.prepare('UPDATE users SET companion=? WHERE id=?').run(data.companion,user.id);return json(res,200,{ok:true,companion:data.companion});}
+  }
   if(url.pathname==='/api/profile') {
     if(!user)return fail(res,401,'请先登录');
     if(method==='GET'){const profile=db.prepare('SELECT id,public_id AS publicId,username,role,created_at AS createdAt FROM users WHERE id=?').get(user.id);return json(res,200,{profile});}

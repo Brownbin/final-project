@@ -588,29 +588,58 @@
       letter-spacing: 0.03em;
       text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
     }
-    .companion-hint {
+    .companion-cue {
+      position: absolute;
+      top: clamp(64px, 9vh, 100px);
+      left: 50%;
+      z-index: 4;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 6px 10px;
-      margin: clamp(10px, 1.6vh, 16px) 0 0;
-      color: rgba(206, 224, 255, 0.62);
-      font-size: clamp(0.72rem, 1vw, 0.84rem);
-      letter-spacing: 0.06em;
+      gap: 5px;
+      padding: 9px 18px 10px;
+      border: 1px solid rgba(255, 226, 160, 0.32);
+      border-radius: 999px;
+      background: rgba(5, 16, 42, 0.62);
+      box-shadow: 0 0 26px rgba(255, 212, 136, 0.12), inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transform: translate(-50%, 0);
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity 300ms ease, transform 350ms ease;
     }
-    .companion-hint__try {
+    .companion-cue__text {
       color: #ffe5a3;
-      font-size: clamp(0.82rem, 1.08vw, 0.94rem);
+      font-size: clamp(0.84rem, 1.08vw, 0.96rem);
       font-weight: 700;
       letter-spacing: 0.04em;
-      text-shadow: 0 0 18px rgba(255, 213, 131, 0.42);
+      text-shadow: 0 0 18px rgba(255, 213, 131, 0.45);
       animation: hintPulse 2.8s ease-in-out infinite;
     }
-    .companion-hint__drag::before {
-      content: "·";
-      margin-right: 10px;
-      color: rgba(206, 224, 255, 0.38);
+    .companion-cue__arrow {
+      width: 9px;
+      height: 9px;
+      margin-top: -2px;
+      border-right: 2px solid rgba(255, 229, 163, 0.86);
+      border-bottom: 2px solid rgba(255, 229, 163, 0.86);
+      transform: rotate(45deg);
+      animation: cueBounce 1.7s ease-in-out infinite;
+    }
+    .companion-stage.is-greeting .companion-cue,
+    .companion-stage.is-switching .companion-cue {
+      opacity: 0;
+      transform: translate(-50%, -6px);
+    }
+    .companion-drag-hint {
+      margin: 8px 0 0;
+      color: rgba(206, 224, 255, 0.58);
+      font-size: clamp(0.7rem, 0.95vw, 0.8rem);
+      letter-spacing: 0.06em;
+    }
+    @keyframes cueBounce {
+      0%, 100% { transform: translateY(0) rotate(45deg); }
+      50% { transform: translateY(4px) rotate(45deg); }
     }
     .companion-bubble {
       position: absolute;
@@ -925,6 +954,138 @@
     }
     .friend-dialog__button:hover { background: #eaf4ff; transform: translateY(-2px); }
     .friend-dialog__button:focus-visible { outline: 3px solid #ffe5a3; outline-offset: 4px; }
+    .partner-view {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      opacity: 0;
+      transform: translateY(16px) scale(0.985);
+      filter: blur(5px);
+      pointer-events: none;
+      transition: opacity 360ms ease, transform 520ms cubic-bezier(0.2, 0.72, 0.2, 1), filter 360ms ease;
+      overflow-y: auto;
+    }
+    .partner-view[hidden] { display: none !important; }
+    .partner-view.is-active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      filter: blur(0);
+      pointer-events: auto;
+    }
+    .partner-view.is-leaving {
+      opacity: 0;
+      transform: translateY(-14px) scale(0.985);
+      filter: blur(4px);
+      pointer-events: none;
+    }
+    .partner-card {
+      width: min(720px, calc(100vw - 36px));
+      max-height: calc(100svh - 32px);
+      overflow: auto;
+      padding: clamp(24px, 3.8vw, 44px) clamp(22px, 4vw, 48px);
+      border: 1px solid rgba(190, 220, 255, 0.24);
+      border-radius: 32px;
+      background: rgba(3, 12, 32, 0.68);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      color: #fff;
+      text-align: center;
+    }
+    .partner-kicker {
+      color: #ffd488;
+      font-size: clamp(0.62rem, 0.85vw, 0.74rem);
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+    }
+    .partner-title {
+      margin: 10px 0 8px;
+      color: #fff;
+      font-size: clamp(1.6rem, min(4.2vw, 5.2vh), 2.7rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      text-shadow: 0 0 30px rgba(126, 169, 255, 0.22);
+    }
+    .partner-title span { color: #ffe5a3; }
+    .partner-question {
+      margin: 0;
+      color: #d9e6ff;
+      font-size: clamp(0.9rem, 1.25vw, 1.08rem);
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .partner-showcase {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: min(360px, 48vh, 68vw);
+      aspect-ratio: 1;
+      margin: 14px auto 2px;
+    }
+    .partner-showcase[hidden] { display: none !important; }
+    .partner-glow {
+      position: absolute;
+      inset: -10%;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--planet-glow, rgba(130, 170, 255, 0.22)) 0%, transparent 68%);
+      filter: blur(16px);
+      pointer-events: none;
+    }
+    .partner-image {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 22px 32px rgba(0, 0, 0, 0.4));
+    }
+    .partner-role {
+      margin: 2px 0 0;
+      color: #dfe9ff;
+      font-size: clamp(0.88rem, 1.2vw, 1.02rem);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .partner-role[hidden] { display: none !important; }
+    .partner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .partner-action {
+      min-height: 46px;
+      padding: 0 24px;
+      border-radius: 999px;
+      font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(0.84rem, 1.08vw, 0.96rem);
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+    }
+    .partner-action:hover { transform: translateY(-2px); }
+    .partner-action:focus-visible { outline: 3px solid #ffe5a3; outline-offset: 4px; }
+    .partner-action[hidden] { display: none !important; }
+    .partner-action--primary {
+      border: 0;
+      background: #fff;
+      color: #071632;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34), 0 0 28px rgba(95, 163, 255, 0.18);
+    }
+    .partner-action--primary:hover { background: #eaf4ff; box-shadow: 0 16px 38px rgba(0, 0, 0, 0.4), 0 0 34px rgba(95, 163, 255, 0.26); }
+    .partner-action--secondary {
+      border: 1px solid rgba(255, 224, 153, 0.78);
+      background: linear-gradient(135deg, rgba(38, 77, 154, 0.88), rgba(54, 38, 115, 0.88));
+      color: #fff4d6;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 10px 28px rgba(0, 0, 0, 0.34), 0 0 22px rgba(255, 209, 125, 0.22);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .partner-action--secondary:hover { border-color: #fff1c2; background: linear-gradient(135deg, rgba(63, 108, 198, 0.96), rgba(86, 58, 168, 0.96)); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38), 0 0 30px rgba(255, 209, 125, 0.38); }
     @keyframes companionStars {
       from { transform: translate3d(-2%, -1%, 0); }
       to { transform: translate3d(2%, 2%, 0); }
@@ -1024,6 +1185,8 @@
       .companion-actions { gap: 8px; }
       .companion-action { min-height: 42px; padding: 0 16px; font-size: 0.8rem; }
       .friend-dialog__card { padding: 28px 22px 24px; border-radius: 24px; }
+      .partner-card { padding: 26px 20px; border-radius: 24px; }
+      .partner-showcase { width: min(56vw, 240px); margin-top: 10px; }
     }
     @media (prefers-reduced-motion: reduce) {
       .auth-scene::before, .auth-scene::after { animation: none; }
@@ -1073,6 +1236,22 @@
         <button class="auth-switch is-visible" id="go-login" type="button">Already have an account? Log in</button>
       </form>
     </section>
+    <section class="partner-view" id="partner-view" aria-label="Your planet companion" hidden>
+      <div class="partner-card">
+        <span class="partner-kicker">Welcome Back</span>
+        <h2 class="partner-title" id="partner-title"></h2>
+        <p class="partner-question" id="partner-question"></p>
+        <div class="partner-showcase" id="partner-showcase">
+          <div class="partner-glow" id="partner-glow" aria-hidden="true"></div>
+          <img class="partner-image" id="partner-image" alt="">
+        </div>
+        <p class="partner-role" id="partner-role"></p>
+        <div class="partner-actions">
+          <button class="partner-action partner-action--secondary" id="partner-switch" type="button">Switch Companion</button>
+          <button class="partner-action partner-action--primary" id="partner-enter" type="button">Keep &amp; Enter Lobby</button>
+        </div>
+      </div>
+    </section>
     <section class="planet-scene" id="planet-scene" aria-label="Random planet companion draw" hidden>
       <div class="typewriter-copy" id="typewriter-copy" aria-label="Click the button, to randomly draw your own planet companion.">
         <div class="typed-text" id="typed-text"></div>
@@ -1094,15 +1273,16 @@
           </div>
           <ol class="unlock-list" id="unlock-list"></ol>
         </aside>
+        <div class="companion-cue" aria-hidden="true">
+          <span class="companion-cue__text" id="companion-hint">Try clicking me!</span>
+          <span class="companion-cue__arrow"></span>
+        </div>
         <div class="companion-bubble" id="companion-bubble" role="status" aria-live="polite"></div>
         <div class="companion-meta">
           <span class="companion-kicker">Your Planet Companion</span>
           <h2 class="companion-name" id="companion-name"></h2>
           <p class="companion-role" id="companion-role"></p>
-          <p class="companion-hint">
-            <span class="companion-hint__try" id="companion-hint">Try clicking me!</span>
-            <span class="companion-hint__drag">Drag to rotate</span>
-          </p>
+          <p class="companion-drag-hint">Drag to rotate</p>
           <div class="companion-actions">
             <button class="companion-action companion-action--secondary" id="companion-switch" type="button">Try Another</button>
             <button class="companion-action companion-action--primary" id="companion-choose" type="button">Choose as My Friend</button>
@@ -1115,7 +1295,7 @@
           <p class="friend-dialog__kicker">A New Friend</p>
           <h2 class="friend-dialog__message" id="friend-dialog-message">I'm so happy to be your friend!</h2>
           <p class="friend-dialog__note" id="friend-dialog-note"></p>
-          <button class="friend-dialog__button" id="friend-dialog-close" type="button">Yay!</button>
+          <button class="friend-dialog__button" id="friend-dialog-close" type="button">Yay! Let's Go</button>
         </div>
       </div>
     </section>
@@ -1125,7 +1305,8 @@
     const views = {
       menu: document.getElementById('auth-menu'),
       login: document.getElementById('login-view'),
-      register: document.getElementById('register-view')
+      register: document.getElementById('register-view'),
+      partner: document.getElementById('partner-view')
     };
     const loginForm = document.getElementById('login-form');
     const registerForm = document.getElementById('register-form');
@@ -1152,20 +1333,29 @@
     const friendDialog = document.getElementById('friend-dialog');
     const friendDialogNote = document.getElementById('friend-dialog-note');
     const friendDialogClose = document.getElementById('friend-dialog-close');
+    const partnerView = document.getElementById('partner-view');
+    const partnerTitle = document.getElementById('partner-title');
+    const partnerQuestion = document.getElementById('partner-question');
+    const partnerShowcase = document.getElementById('partner-showcase');
+    const partnerImage = document.getElementById('partner-image');
+    const partnerRole = document.getElementById('partner-role');
+    const partnerGlow = document.getElementById('partner-glow');
+    const partnerSwitch = document.getElementById('partner-switch');
+    const partnerEnter = document.getElementById('partner-enter');
     const unlockRail = document.getElementById('unlock-rail');
     const unlockList = document.getElementById('unlock-list');
     const unlockCount = document.getElementById('unlock-count');
     const unlockLabel = document.getElementById('unlock-label');
     const authScene = document.querySelector('.auth-scene');
     const PLANET_COMPANIONS = [
-      { key: 'mercury', name: 'Mercury', role: 'The Speedy Errand Runner', action: 'Rush', glow: 'rgba(224, 212, 196, 0.22)', greeting: "Hi! I'm Mercury—ready to race into fun together?" },
-      { key: 'venus', name: 'Venus', role: 'The Glamour Star', action: 'Wink', glow: 'rgba(255, 205, 122, 0.24)', greeting: "Hi, friend! Venus here—let's shine together!" },
-      { key: 'earth', name: 'Earth', role: 'The Foodie', action: 'Feast', glow: 'rgba(88, 177, 255, 0.24)', greeting: "Hi! Earth here—let's share snacks and stories!" },
-      { key: 'mars', name: 'Mars', role: 'The Little Engineer', action: 'Repair', glow: 'rgba(255, 108, 77, 0.23)', greeting: "Hey! Mars here—need a hand? I'm your engineer!" },
-      { key: 'jupiter', name: 'Jupiter', role: 'The Popcorn King', action: 'Pop', glow: 'rgba(255, 171, 98, 0.24)', greeting: "Pop! Jupiter here—let's throw a party!" },
-      { key: 'saturn', name: 'Saturn', role: 'The Interstellar Guitarist', action: 'Strum', glow: 'rgba(255, 222, 150, 0.24)', greeting: "Hey! Saturn here—I'll play a song just for you!" },
-      { key: 'uranus', name: 'Uranus', role: 'The Aurora Magician', action: 'Magic', glow: 'rgba(122, 229, 240, 0.22)', greeting: "Hi! Uranus here—want to make a little magic?" },
-      { key: 'neptune', name: 'Neptune', role: 'The Stargazer', action: 'Discover', glow: 'rgba(100, 136, 255, 0.24)', greeting: "Hello, stargazer! Neptune here—let's explore together!" }
+      { key: 'mercury', name: 'Mercury', role: 'The Speedy Errand Runner', action: 'Rush', glow: 'rgba(224, 212, 196, 0.22)', greetings: ["Zoom! Mercury here—bet I can beat you to the fun!", "Ready, set, go? I was born ready!", "Whoa, a new friend! Got a race for me?"] },
+      { key: 'venus', name: 'Venus', role: 'The Glamour Star', action: 'Wink', glow: 'rgba(255, 205, 122, 0.24)', greetings: ["Oh, hello gorgeous! Venus here—ready to shine together?", "A little sparkle makes everything better.", "Tell me—what makes you feel beautiful today?"] },
+      { key: 'earth', name: 'Earth', role: 'The Foodie', action: 'Feast', glow: 'rgba(88, 177, 255, 0.24)', greetings: ["Snack time! Earth here—what's your favorite treat? Let's share!", "Come sit with me—I brought stories and treats!", "Have you eaten yet? Everything's better with a bite!"] },
+      { key: 'mars', name: 'Mars', role: 'The Little Engineer', action: 'Repair', glow: 'rgba(255, 108, 77, 0.23)', greetings: ["Got a problem? Mars here—I can fix that!", "All aboard! Let's build something awesome.", "Pass me a wrench—and maybe a snack?"] },
+      { key: 'jupiter', name: 'Jupiter', role: 'The Popcorn King', action: 'Pop', glow: 'rgba(255, 171, 98, 0.24)', greetings: ["Pop-pop! Jupiter's here—grab some popcorn!", "Make some noise! This party just started!", "Now this is my kind of celebration!"] },
+      { key: 'saturn', name: 'Saturn', role: 'The Interstellar Guitarist', action: 'Strum', glow: 'rgba(255, 222, 150, 0.24)', greetings: ["What song should I play for you? Saturn's ready to strum!", "Pull up a seat—the stars are our audience tonight.", "Nice to meet you! Let's find a rhythm together."] },
+      { key: 'uranus', name: 'Uranus', role: 'The Aurora Magician', action: 'Magic', glow: 'rgba(122, 229, 240, 0.22)', greetings: ["Ta-da! Uranus here—care to see a little magic?", "Wish upon a star—I might just grant it!", "Ooh, want to see something impossible?"] },
+      { key: 'neptune', name: 'Neptune', role: 'The Stargazer', action: 'Discover', glow: 'rgba(100, 136, 255, 0.24)', greetings: ["Look up, stargazer—Neptune's here to wander the stars with you.", "There's a whole universe waiting—shall we explore?", "What's your favorite star? Let's find it together."] }
     ];
     const UNLOCK_STORAGE_KEY = 'stellafolk-companion-collection-v1';
     const unlockedCompanions = new Set();
@@ -1197,6 +1387,11 @@
     let companionSwitching = false;
     let friendDialogTimer = 0;
     let greetingTimer = 0;
+    let currentUser = null;
+    const greetingDecks = new Map();
+    const lastGreetingIndex = new Map();
+    const companionVoiceCache = new Map();
+    let companionVoiceAudio = null;
 
     function resetFeedback(status, switchButton) {
       status.hidden = true;
@@ -1266,15 +1461,22 @@
       return data;
     }
 
-    function enterLobby(data) {
-      try { localStorage.setItem('sweetfrog-session', data.token); } catch {}
+    function openLobby() {
       const target = new URL('./index.html?enter=1#lobby', location.href).href;
       if (window.top !== window) window.top.location.href = target;
       else location.href = target;
     }
 
+    function enterLobby(data) {
+      if (data?.token) {
+        try { localStorage.setItem('sweetfrog-session', data.token); } catch {}
+      }
+      openLobby();
+    }
+
     function enterPlanetScene(data) {
       const typingDelay = document.documentElement.classList.contains('saturn-menu-backdrop') ? 2600 : 620;
+      currentUser = data.user || currentUser;
       authScene.classList.add('is-dimming');
       try { localStorage.setItem('sweetfrog-session', data.token); } catch {}
       typeCursor.classList.add('is-hidden');
@@ -1362,6 +1564,102 @@
       }
     }
 
+    function companionStorageKey(user) {
+      return `stellafolk-companion:${user?.id ?? user?.username ?? 'guest'}`;
+    }
+
+    async function saveCompanionSelection(key) {
+      if (!key || !PLANET_COMPANIONS.some((planet) => planet.key === key)) return;
+      try { localStorage.setItem(companionStorageKey(currentUser), key); } catch {}
+      let token = null;
+      try { token = localStorage.getItem('sweetfrog-session'); } catch {}
+      if (!token) return;
+      try {
+        await fetch('/api/companion', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ companion: key })
+        });
+      } catch {}
+    }
+
+    async function loadSavedCompanion(user) {
+      let localKey = null;
+      try { localKey = localStorage.getItem(companionStorageKey(user)); } catch {}
+      let saved = PLANET_COMPANIONS.some((planet) => planet.key === localKey) ? localKey : null;
+      let token = null;
+      try { token = localStorage.getItem('sweetfrog-session'); } catch {}
+      if (token) {
+        try {
+          const response = await fetch('/api/companion', { headers: { Authorization: `Bearer ${token}` } });
+          if (response.ok) {
+            const data = await response.json();
+            if (PLANET_COMPANIONS.some((planet) => planet.key === data.companion)) {
+              try { localStorage.setItem(companionStorageKey(user), data.companion); } catch {}
+              return data.companion;
+            }
+          }
+        } catch {}
+      }
+      return saved;
+    }
+
+    function populatePartnerView(key) {
+      const planet = PLANET_COMPANIONS.find((entry) => entry.key === key) || null;
+      partnerView.dataset.companion = planet ? planet.key : '';
+      partnerShowcase.hidden = !planet;
+      partnerRole.hidden = !planet;
+      partnerSwitch.hidden = !planet;
+      if (planet) {
+        partnerTitle.innerHTML = `Your companion is <span>${planet.name}</span>.`;
+        partnerQuestion.textContent = 'Would you like to switch companions today?';
+        partnerImage.src = new URL(`./planet-gallery/models/${planet.key}.png`, location.href).href;
+        partnerImage.alt = `${planet.name} · ${planet.role}`;
+        partnerRole.textContent = `${planet.name} · ${planet.role}`;
+        partnerGlow.style.setProperty('--planet-glow', planet.glow);
+        partnerEnter.textContent = 'Keep & Enter Lobby';
+      } else {
+        partnerTitle.textContent = 'You have not chosen a planet companion yet.';
+        partnerQuestion.textContent = 'Would you like to choose one before entering the lobby?';
+        partnerImage.removeAttribute('src');
+        partnerRole.textContent = '';
+        partnerEnter.textContent = 'Choose Companion';
+      }
+    }
+
+    function openCompanionPicker() {
+      const current = views[activeView];
+      if (current) {
+        current.classList.remove('is-active');
+        current.classList.add('is-leaving');
+      }
+      window.setTimeout(() => {
+        if (current) {
+          current.hidden = true;
+          current.classList.remove('is-leaving');
+        }
+        companionStage.hidden = true;
+        companionStage.classList.remove('is-visible', 'is-switching');
+        typewriterCopy.hidden = true;
+        planetScene.hidden = false;
+        planetScene.classList.add('is-picker');
+        planetScene.classList.remove('is-blackout', 'is-finishing');
+        drawButton.hidden = false;
+        drawButton.disabled = false;
+        drawButton.classList.remove('is-drawing');
+        drawButton.classList.add('is-active');
+        drawingPlanet = false;
+        activeView = 'planet';
+        requestAnimationFrame(() => planetScene.classList.add('is-active'));
+      }, 320);
+    }
+
+    async function confirmFriendAndEnter() {
+      if (!currentCompanion) return;
+      await saveCompanionSelection(currentCompanion.key);
+      openLobby();
+    }
+
     function loadCompanionModule() {
       if (!companionModulePromise) companionModulePromise = import('./assets/landing/planet-companion.js');
       return companionModulePromise;
@@ -1446,127 +1744,90 @@
 
     buildUnlockRail();
 
-    function playCompanionActionSound(key) {
-      const ctx = primeTypingAudio();
-      if (!ctx) return;
-      const start = () => {
-        const now = ctx.currentTime + 0.012;
-        const tone = (frequency, startAt, duration, options = {}) => {
-          const at = now + startAt;
-          const oscillator = ctx.createOscillator();
-          oscillator.type = options.type || 'sine';
-          oscillator.frequency.setValueAtTime(frequency, at);
-          if (options.endFrequency) oscillator.frequency.exponentialRampToValueAtTime(options.endFrequency, at + duration);
-          const gainNode = ctx.createGain();
-          gainNode.gain.setValueAtTime(0.0001, at);
-          gainNode.gain.exponentialRampToValueAtTime(options.gain ?? 0.13, at + (options.attack ?? 0.008));
-          gainNode.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-          let output = oscillator;
-          if (options.filterFrequency) {
-            const filter = ctx.createBiquadFilter();
-            filter.type = options.filterType || 'lowpass';
-            filter.frequency.value = options.filterFrequency;
-            filter.Q.value = options.q ?? 0.9;
-            oscillator.connect(filter);
-            output = filter;
-          }
-          output.connect(gainNode).connect(ctx.destination);
-          oscillator.start(at);
-          oscillator.stop(at + duration + 0.03);
-        };
-        const hiss = (startAt, duration, options = {}) => {
-          const at = now + startAt;
-          const length = Math.max(1, Math.floor(ctx.sampleRate * duration));
-          const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-          const data = buffer.getChannelData(0);
-          for (let i = 0; i < length; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / length);
-          const source = ctx.createBufferSource();
-          source.buffer = buffer;
-          const filter = ctx.createBiquadFilter();
-          filter.type = options.type || 'bandpass';
-          filter.frequency.value = options.frequency ?? 1600;
-          filter.Q.value = options.q ?? 1.1;
-          const gainNode = ctx.createGain();
-          gainNode.gain.setValueAtTime(options.gain ?? 0.11, at);
-          gainNode.gain.exponentialRampToValueAtTime(0.0001, at + duration);
-          source.connect(filter).connect(gainNode).connect(ctx.destination);
-          source.start(at);
-          source.stop(at + duration + 0.03);
-        };
-        switch (key) {
-          case 'mercury':
-            tone(680, 0, 0.26, { type: 'triangle', endFrequency: 2600, gain: 0.15 });
-            hiss(0, 0.1, { type: 'highpass', frequency: 1800, gain: 0.065 });
-            break;
-          case 'venus':
-            tone(1318.5, 0, 0.55, { type: 'sine', gain: 0.13 });
-            tone(1760, 0.11, 0.62, { type: 'sine', gain: 0.11 });
-            tone(2637, 0.11, 0.34, { type: 'triangle', gain: 0.04 });
-            break;
-          case 'earth':
-            tone(250, 0, 0.14, { type: 'triangle', endFrequency: 170, gain: 0.16 });
-            tone(232, 0.17, 0.14, { type: 'triangle', endFrequency: 158, gain: 0.14 });
-            hiss(0.16, 0.12, { frequency: 900, gain: 0.05 });
-            break;
-          case 'mars':
-            hiss(0, 0.045, { frequency: 2100, q: 2.2, gain: 0.14 });
-            hiss(0.085, 0.045, { frequency: 1850, q: 2.2, gain: 0.12 });
-            hiss(0.17, 0.055, { frequency: 1600, q: 2.2, gain: 0.13 });
-            tone(180, 0.17, 0.16, { type: 'square', endFrequency: 120, gain: 0.045, filterType: 'lowpass', filterFrequency: 700 });
-            break;
-          case 'jupiter':
-            tone(170, 0, 0.16, { type: 'sine', endFrequency: 820, gain: 0.18 });
-            hiss(0, 0.07, { frequency: 1300, gain: 0.12 });
-            tone(220, 0.15, 0.12, { type: 'sine', endFrequency: 900, gain: 0.11 });
-            break;
-          case 'saturn':
-            [329.63, 392, 493.88, 659.25].forEach((frequency, index) => {
-              tone(frequency, index * 0.075, 0.62 - index * 0.04, { type: 'triangle', gain: 0.105, filterFrequency: 2300 });
-            });
-            break;
-          case 'uranus':
-            tone(980, 0, 0.38, { type: 'sine', endFrequency: 2450, gain: 0.13 });
-            [2093, 2637, 3136].forEach((frequency, index) => {
-              tone(frequency, 0.16 + index * 0.09, 0.28, { type: 'triangle', gain: 0.045 });
-            });
-            break;
-          case 'neptune':
-            tone(440, 0, 0.95, { type: 'sine', gain: 0.14 });
-            tone(440, 0.3, 0.8, { type: 'sine', gain: 0.065 });
-            tone(440, 0.6, 0.65, { type: 'sine', gain: 0.03 });
-            tone(110, 0, 0.85, { type: 'sine', gain: 0.045 });
-            break;
-          default:
-            tone(660, 0, 0.25, { gain: 0.1 });
-        }
+    function getCompanionVoice(key, lineNumber) {
+      const id = `${key}-${lineNumber}`;
+      if (!companionVoiceCache.has(id)) {
+        const audio = new Audio(new URL(`./assets/landing/voices/${id}.mp3`, location.href).href);
+        audio.preload = 'auto';
+        companionVoiceCache.set(id, audio);
+      }
+      return companionVoiceCache.get(id);
+    }
+
+    function preloadCompanionVoices(key) {
+      for (let line = 1; line <= 3; line += 1) getCompanionVoice(key, line);
+    }
+
+    function stopCompanionVoice() {
+      if (!companionVoiceAudio) return;
+      companionVoiceAudio.onended = null;
+      companionVoiceAudio.pause();
+      try { companionVoiceAudio.currentTime = 0; } catch {}
+      companionVoiceAudio = null;
+    }
+
+    function playCompanionVoice(key, lineNumber) {
+      stopCompanionVoice();
+      const audio = getCompanionVoice(key, lineNumber);
+      companionVoiceAudio = audio;
+      audio.onended = () => {
+        if (companionVoiceAudio !== audio) return;
+        window.clearTimeout(greetingTimer);
+        greetingTimer = window.setTimeout(resetGreeting, 900);
       };
-      if (ctx.state === 'suspended') ctx.resume().then(start).catch(() => {});
-      else if (ctx.state === 'running') start();
+      try { audio.currentTime = 0; } catch {}
+      const playback = audio.play();
+      if (playback && typeof playback.catch === 'function') {
+        playback.catch(() => {
+          if (companionVoiceAudio !== audio) return;
+          window.clearTimeout(greetingTimer);
+          greetingTimer = window.setTimeout(resetGreeting, 5000);
+        });
+      }
     }
 
     function resetGreeting() {
       window.clearTimeout(greetingTimer);
       greetingTimer = 0;
+      stopCompanionVoice();
       companionBubble.classList.remove('is-visible');
       companionStage.classList.remove('is-greeting');
       if (companionController) companionController.setLifted(false);
     }
 
+    function nextGreeting(planet) {
+      let deck = greetingDecks.get(planet.key);
+      if (!deck || !deck.length) {
+        deck = planet.greetings.map((_, index) => index);
+        for (let i = deck.length - 1; i > 0; i -= 1) {
+          const j = randomIndex(i + 1);
+          [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        const last = lastGreetingIndex.get(planet.key);
+        if (deck.length > 1 && deck[0] === last) [deck[0], deck[1]] = [deck[1], deck[0]];
+        greetingDecks.set(planet.key, deck);
+      }
+      const index = deck.shift();
+      lastGreetingIndex.set(planet.key, index);
+      return index;
+    }
+
     function greetCompanion() {
       if (!currentCompanion) return;
       window.clearTimeout(greetingTimer);
-      companionBubble.textContent = currentCompanion.greeting;
+      const greetingIndex = nextGreeting(currentCompanion);
+      companionBubble.textContent = currentCompanion.greetings[greetingIndex];
       companionBubble.classList.remove('is-visible');
       void companionBubble.offsetWidth;
       requestAnimationFrame(() => companionBubble.classList.add('is-visible'));
       companionStage.classList.add('is-greeting');
       if (companionController) companionController.setLifted(true);
-      greetingTimer = window.setTimeout(resetGreeting, 5000);
+      greetingTimer = window.setTimeout(resetGreeting, 9000);
+      playCompanionVoice(currentCompanion.key, greetingIndex + 1);
     }
 
     function handleCompanionAction() {
       if (!currentCompanion) return;
-      playCompanionActionSound(currentCompanion.key);
       greetCompanion();
     }
 
@@ -1652,6 +1913,7 @@
       companionFallback.src = new URL(`./planet-gallery/models/${planet.key}.png`, location.href).href;
       companionFallback.alt = `${planet.name} · ${planet.role}`;
       companionStage.dataset.planet = planet.key;
+      preloadCompanionVoices(planet.key);
     }
 
     async function revealCompanion(planet) {
@@ -1891,7 +2153,12 @@
     });
     companionSwitch.addEventListener('click', switchCompanion);
     companionChoose.addEventListener('click', openFriendDialog);
-    friendDialogClose.addEventListener('click', closeFriendDialog);
+    friendDialogClose.addEventListener('click', confirmFriendAndEnter);
+    partnerSwitch.addEventListener('click', openCompanionPicker);
+    partnerEnter.addEventListener('click', () => {
+      if (partnerView.dataset.companion) openLobby();
+      else openCompanionPicker();
+    });
     friendDialog.addEventListener('click', (event) => {
       if (event.target === friendDialog) closeFriendDialog();
     });
@@ -1932,8 +2199,12 @@
       button.textContent = 'Logging in…';
       try {
         const data = await postJson('/api/login', { username, password });
-        showStatus(loginStatus, 'Logged in. Entering Stellafolk…', 'success');
-        enterLobby(data);
+        try { localStorage.setItem('sweetfrog-session', data.token); } catch {}
+        currentUser = data.user;
+        showStatus(loginStatus, 'Logged in. Loading your companion…', 'success');
+        const savedCompanion = await loadSavedCompanion(data.user);
+        populatePartnerView(savedCompanion);
+        showView('partner');
       } catch {
         showStatus(loginStatus, 'User does not exist');
         revealSwitch(goSignup);
