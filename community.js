@@ -2,22 +2,20 @@ import { communityRequest } from './community-transport.js';
 import { iconSvg } from './icons.js';
 import { beijingTime } from './beijing-time.js';
 
-const games = { tap:'逮住大青蛙', merge:'合成大青蛙', flap:'青蛙起飞', puzzle:'青蛙2048', aim:'青蛙定位练习' };
+const games = { tap:'星港速点', merge:'星云合成', flap:'星翼穿梭', puzzle:'星海2048', aim:'星际定位练习' };
 const routes = new Set(['suggestions','discussion','leaderboard','notifications','account','profile','history','achievements']);
-const titleNames={apprentice:'青蛙学徒',first_win:'小试牛刀',three_wins:'连胜高手',sharp_eye:'百步穿杨',ten_wins:'常胜青蛙',fifty_wins:'池塘霸主',five_matches:'越战越勇',all_games:'五项全能',first_post:'初次发声',ideas_five:'灵感达人',friend_three:'广结蛙友'};
-const titleDescriptions={apprentice:'加入青蛙游戏厅即可获得',first_win:'快速匹配赢得第一场',three_wins:'快速匹配连续赢得 3 场',sharp_eye:'单人定位练习命中至少 10 次，命中率达 90%',ten_wins:'累计赢得 10 场快速匹配',fifty_wins:'累计赢得 50 场快速匹配',five_matches:'完成 5 场快速匹配',all_games:'五款游戏都提交过成绩',first_post:'在玩家社区发表第一篇帖子',ideas_five:'你的建议累计获得 5 次他人点赞',friend_three:'拥有 3 位好友'};
+const titleNames={apprentice:'星际新手',first_win:'小试牛刀',three_wins:'连胜高手',sharp_eye:'百步穿杨',ten_wins:'常胜玩家',fifty_wins:'星际霸主',five_matches:'越战越勇',all_games:'五项全能',first_post:'初次发声',ideas_five:'灵感达人',friend_three:'广结好友'};
+const titleDescriptions={apprentice:'加入 Stellafolk 即可获得',first_win:'快速匹配赢得第一场',three_wins:'快速匹配连续赢得 3 场',sharp_eye:'单人定位练习命中至少 10 次，命中率达 90%',ten_wins:'累计赢得 10 场快速匹配',fifty_wins:'累计赢得 50 场快速匹配',five_matches:'完成 5 场快速匹配',all_games:'五款游戏都提交过成绩',first_post:'在玩家社区发表第一篇帖子',ideas_five:'你的建议累计获得 5 次他人点赞',friend_three:'拥有 3 位好友'};
 const $ = selector => document.querySelector(selector);
 const el = (tag,className,text) => { const node=document.createElement(tag);if(className)node.className=className;if(text!==undefined)node.textContent=text;return node; };
 const makeButton = (label,onClick,className='') => { const node=el('button',className,label);node.type='button';node.addEventListener('click',onClick);return node; };
 const page = el('main','club-page'); page.id='club-page';page.hidden=true;
 page.innerHTML=`<nav class="club-breadcrumb" aria-label="当前位置"><a href="#games">← 游戏大厅</a><span id="club-location"></span></nav><div id="club-content"></div>`;
 $('#game-screen').before(page);
-const nav=$('.site-header nav');
-for(const [route,label] of [['suggestions','意见留言'],['discussion','玩家社区'],['leaderboard','排行榜']]){const link=el('a','club-nav-link',label);link.href='#'+route;link.dataset.clubNav=route;nav.insertBefore(link,$('#sound-toggle'));}
-const notificationLink=el('a','club-nav-link','通知');notificationLink.href='#notifications';notificationLink.dataset.clubNav='notifications';const notificationBadge=el('span','nav-badge');notificationBadge.hidden=true;notificationLink.append(notificationBadge);nav.insertBefore(notificationLink,$('#sound-toggle'));
+const notificationLink=$('#notification-link');const notificationBadge=$('#notification-badge');
 const rankLink=el('a','game-rank-link','查看本游戏排行榜 ↗');rankLink.href='#leaderboard';$('#game-screen .play-footer').before(rankLink);
 let token='';try{token=localStorage.getItem('sweetfrog-session')||'';}catch{}
-let user=null,rankGame='match',accountMode='login',returnTo='games',accountMessage='',avatarVersion=0;
+let user=null,rankGame='match',returnTo='games',avatarVersion=0;
 window.addEventListener('sweetfrog:login-return',event=>{if(typeof event.detail==='string'&&/^pk(?:\/[A-HJ-NP-Z2-9]{6})?$/.test(event.detail))returnTo=event.detail;});
 const friendlyError=error=>error.message||'暂时连接不上服务器，请稍后重试。';
 async function request(path,options={}){
@@ -26,24 +24,24 @@ async function request(path,options={}){
 async function refreshSession(){if(!token){user=null;return;}try{user=(await request('/api/session')).user;if(!user)clearSession();}catch{user=null;}}
 function clearSession(){token='';user=null;try{localStorage.removeItem('sweetfrog-session');}catch{}}
 function avatarUrl(id){return id?`/api/avatars/${id}${user?.id===id?`?v=${avatarVersion}`:''}`:'./assets/player-avatar.svg';}
-function memberAvatar(id,name,className='club-avatar'){const img=el('img',className);img.src=avatarUrl(id);img.alt=name?`${name}的头像`:'卡通青蛙头像';img.loading='lazy';img.onerror=()=>{img.onerror=null;img.src='./assets/player-avatar.svg';};return img;}
-function syncAdminLink(){let link=$('#admin-nav-link');if(user?.role==='admin'&&!link){link=el('a','club-nav-link','管理后台');link.id='admin-nav-link';link.href='./admin.html';$('#sound-toggle').before(link);}else if(user?.role!=='admin')link?.remove();const chip=$('#account-chip');chip.href=user?'#profile':'#account';if(user)chip.replaceChildren(memberAvatar(user.id,'','account-chip-avatar'),el('span','account-chip-name',user.username),el('small','account-chip-title',titleNames[user.titleKey]||titleNames.apprentice));else{const symbol=el('span','account-chip-symbol');symbol.innerHTML=iconSvg('user');chip.replaceChildren(symbol,el('span','account-chip-name','登录'));}chip.classList.toggle('signed-in',Boolean(user));chip.setAttribute('aria-label',user?`个人信息：${user.username}，称号${titleNames[user.titleKey]||titleNames.apprentice}`:'登录或注册');const popover=$('#account-popover');if(popover)popover.hidden=!user;const admin=$('.account-admin-link');if(admin)admin.hidden=user?.role!=='admin';if(!user)setNotificationBadge(0);}
-function setNotificationBadge(count){notificationBadge.hidden=!count;notificationBadge.textContent=count>99?'99+':String(count);notificationLink.setAttribute('aria-label',count?`通知，${count} 条未读`:'通知');}
+function memberAvatar(id,name,className='club-avatar'){const img=el('img',className);img.src=avatarUrl(id);img.alt=name?`${name}的头像`:'玩家头像';img.loading='lazy';img.onerror=()=>{img.onerror=null;img.src='./assets/player-avatar.svg';};return img;}
+function syncAdminLink(){const chip=$('#account-chip');if(!chip)return;chip.href='#profile';const name=$('#account-menu-name');if(user){chip.replaceChildren(memberAvatar(user.id,'','account-chip-avatar'),el('span','sf-sr-only',user.username));chip.classList.add('signed-in');chip.setAttribute('aria-label',`Account menu: ${user.username}`);if(name)name.textContent=user.username;}else{const symbol=el('span','account-chip-symbol');symbol.innerHTML=iconSvg('user');chip.replaceChildren(symbol);chip.classList.remove('signed-in');chip.setAttribute('aria-label','Log in');if(name)name.textContent='Guest';}const admin=$('.account-admin-link');if(admin)admin.hidden=user?.role!=='admin';if(!user)setNotificationBadge(0);}
+function setNotificationBadge(count){if(notificationBadge){notificationBadge.hidden=!count;notificationBadge.textContent=count>99?'99+':String(count);}if(notificationLink)notificationLink.setAttribute('aria-label',count?`Notifications, ${count} unread`:'Notifications');}
 async function refreshNotifications(){if(!user){setNotificationBadge(0);return;}try{const data=await request('/api/notifications');setNotificationBadge(data.unread);}catch{}}
 setInterval(()=>{if(!document.hidden)refreshNotifications();},15000);
-async function logoutAccount(){try{await request('/api/logout',{method:'POST'});}catch{}clearSession();syncAdminLink();location.hash='account';renderCurrent();}
+async function logoutAccount(){try{await request('/api/logout',{method:'POST'});}catch{}clearSession();syncAdminLink();window.location.href='./index.html';}
 window.addEventListener('sweetfrog:logout',logoutAccount);
 function saveSession(data){token=data.token;user=data.user;try{localStorage.setItem('sweetfrog-session',token);}catch{}syncAdminLink();refreshNotifications();}
 function heading(eyebrow,title,description){const wrap=el('div','club-heading');wrap.innerHTML=`<span class="eyebrow"></span><h1></h1><p></p>`;wrap.querySelector('.eyebrow').textContent=eyebrow;wrap.querySelector('h1').textContent=title;wrap.querySelector('p').textContent=description;return wrap;}
 function notice(message){return el('p','club-notice',message);}
 function time(value){return beijingTime(value);}
-function gate(message){const wrap=el('div','club-gate');wrap.append(el('p','',message));const link=el('a','club-action','登录 / 注册 ↗');link.href='#account';link.addEventListener('click',()=>{returnTo=location.hash.slice(1)||'games';});wrap.append(link);return wrap;}
+function gate(message){const wrap=el('div','club-gate');wrap.append(el('p','',message));const link=el('a','club-action','前往 Stellafolk 登录 ↗');link.href='./index.html';wrap.append(link);return wrap;}
 function form(label,max,submit,after){const node=el('form','club-form');node.innerHTML=`<label>标题<input name="title" required></label><label>内容<textarea name="body" required rows="4"></textarea></label><button type="submit"></button><p class="club-form-status" role="status"></p>`;node.querySelector('[name=title]').maxLength=80;node.querySelector('[name=body]').maxLength=max;node.querySelector('button').textContent=label;node.addEventListener('submit',async event=>{event.preventDefault();const button=node.querySelector('button'),status=node.querySelector('[role=status]');button.disabled=true;status.textContent='正在发布…';try{const result=await submit({title:node.elements.title.value.trim(),body:node.elements.body.value.trim()});node.reset();status.textContent='发布成功！';if(after)after(result);else await renderCurrent();}catch(error){status.textContent=friendlyError(error);}finally{button.disabled=false;}});return node;}
 function cardHead(item){const head=el('div','club-card-head');head.append(memberAvatar(item.userId,item.username),el('strong','',item.username),el('time','',time(item.createdAt)));return head;}
 function postMeta(item){const meta=el('div','forum-meta');meta.append(memberAvatar(item.userId,item.username),el('strong','',item.username),el('time','',time(item.createdAt)));return meta;}
 function sectionTop(content,type){
   const isIdea=type==='suggestions';
-  content.append(heading(isIdea?'IDEA BOARD':'FROG FORUM',isIdea?'意见留言':'玩家社区',isIdea?'喜欢的建议，点个赞让它排到前面。':'聊游戏、晒成绩，或者发起一场新讨论。'));
+  content.append(heading(isIdea?'IDEA BOARD':'STAR FORUM',isIdea?'意见留言':'玩家社区',isIdea?'喜欢的建议，点个赞让它排到前面。':'聊游戏、晒成绩，或者发起一场新讨论。'));
 }
 function compose(content,type){
   const isIdea=type==='suggestions';
@@ -70,7 +68,7 @@ function listAction(type){
 }
 function voteButton(item){
   const vote=makeButton(`▲ ${item.votes}`,async()=>{
-    if(!user){returnTo=location.hash.slice(1);location.hash='account';return;}
+    if(!user){window.location.href='./index.html';return;}
     vote.disabled=true;
     try{const data=await request(`/api/suggestions/${item.id}/vote`,{method:'POST'});if(data.added){item.votes++;item.voted=1;vote.textContent=`▲ ${item.votes}`;vote.title='你已经点过赞';}else vote.title='你已经点过赞';}
     catch(error){vote.disabled=false;vote.title=friendlyError(error);return;}
@@ -137,7 +135,7 @@ async function prepareAvatar(file){
   }finally{URL.revokeObjectURL(url);}
 }
 async function notifications(content){
-  content.append(heading('FROG MAIL','消息通知','帖子回复、建议点赞和好友申请都在这里。'));
+  content.append(heading('STAR MAIL','消息通知','帖子回复、建议点赞和好友申请都在这里。'));
   if(!user){content.append(gate('登录后可以查看消息通知。'));return;}
   const list=el('div','notification-list');content.append(list);
   try{
@@ -161,7 +159,7 @@ async function historySection(content,preview=false){
   await load();if(preview){const link=el('a','profile-more-link','查看全部对局 →');link.href='#history';panel.append(link);}else panel.append(more);
 }
 async function titlesSection(content,preview=false){
-  const panel=el('section','profile-panel profile-achievements');panel.append(el('span','profile-section-kicker','FROG TITLES'),el('h2','',preview?'成就与称号':'全部成就与称号'),el('p','profile-section-copy','完成挑战后解锁称号，选中的称号会显示在头像旁。'));
+  const panel=el('section','profile-panel profile-achievements');panel.append(el('span','profile-section-kicker','STAR TITLES'),el('h2','',preview?'成就与称号':'全部成就与称号'),el('p','profile-section-copy','完成挑战后解锁称号，选中的称号会显示在头像旁。'));
   const list=el('div','profile-title-list');panel.append(list);content.append(panel);
   try{const data=await request('/api/profile/titles');let entries=Object.entries(titleNames);if(preview)entries=entries.sort(([a],[b])=>Number(b===data.selected)-Number(a===data.selected)||Number(data.unlocked[b])-Number(data.unlocked[a])).slice(0,2);
     for(const [key,label] of entries){const unlocked=data.unlocked[key],card=el('div','profile-title-card'+(unlocked?'':' is-locked'));const copy=el('div','');copy.append(el('strong','',label),el('span','',titleDescriptions[key]));const button=makeButton(key===data.selected?'佩戴中':unlocked?'佩戴称号':'未解锁',async()=>{button.disabled=true;button.classList.add('is-loading');try{const result=await request('/api/profile/titles',{method:'POST',body:JSON.stringify({key})});user.titleKey=result.titleKey;syncAdminLink();const current=$('.profile-current-title');if(current)current.textContent=label;list.querySelectorAll('button').forEach(item=>{item.textContent=item.dataset.unlocked==='true'?'佩戴称号':'未解锁';item.disabled=item.dataset.unlocked!=='true';});button.textContent='佩戴中';button.disabled=true;}catch(error){panel.append(notice(friendlyError(error)));button.disabled=false;}finally{button.classList.remove('is-loading');}},'profile-title-button');button.dataset.unlocked=String(unlocked);button.disabled=!unlocked||key===data.selected;card.append(copy,button);list.append(card);}
@@ -170,7 +168,7 @@ async function titlesSection(content,preview=false){
 }
 async function collectionPage(content,type){profileBack(content);if(!user){content.append(gate('登录后可查看自己的记录与成就。'));return;}if(type==='history')await historySection(content);else await titlesSection(content);}
 async function profile(content){
-  content.append(heading('MY FROG ID','个人信息','查看账号资料，修改昵称或密码。'));
+  content.append(heading('PLAYER PROFILE','个人信息管理','查看账号资料，修改头像、昵称或密码。'));
   if(!user){content.append(gate('请先登录后查看个人信息。'));return;}
   const overview=el('section','profile-overview account-card');
   overview.append(el('span','profile-eyebrow','PLAYER CARD'),el('h2','',user.username),el('span','profile-current-title',titleNames[user.titleKey]||titleNames.apprentice));
@@ -210,24 +208,31 @@ async function profile(content){
   nameForm.elements.username.value=user.username;
   nameForm.addEventListener('submit',async event=>{event.preventDefault();const button=nameForm.querySelector('button'),status=nameForm.querySelector('[role=status]');button.disabled=true;status.textContent='正在保存…';try{const result=await request('/api/profile/username',{method:'POST',body:JSON.stringify({username:nameForm.elements.username.value.trim(),currentPassword:nameForm.elements.currentPassword.value})});user=result.user;nameForm.elements.currentPassword.value='';overview.querySelector('h2').textContent=user.username;syncAdminLink();status.textContent='用户名已更新。';}catch(error){status.textContent=friendlyError(error);}finally{button.disabled=false;}});nameForm.id='profile-name-panel';nameForm.setAttribute('role','tabpanel');grid.append(nameForm);
   const passForm=el('form','profile-panel profile-password-panel');passForm.innerHTML=`<h2>修改密码</h2><label>当前密码<input name="currentPassword" type="password" autocomplete="current-password" required></label><label>新密码<input name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><label>确认新密码<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><button type="submit">更新密码</button><p role="status"></p>`;
-  passForm.addEventListener('submit',async event=>{event.preventDefault();const button=passForm.querySelector('button'),status=passForm.querySelector('[role=status]');if(passForm.elements.newPassword.value!==passForm.elements.confirmPassword.value){status.textContent='两次输入的新密码不一致。';return;}button.disabled=true;status.textContent='正在更新…';try{await request('/api/profile/password',{method:'POST',body:JSON.stringify({currentPassword:passForm.elements.currentPassword.value,newPassword:passForm.elements.newPassword.value})});clearSession();syncAdminLink();accountMode='login';accountMessage='密码已更新，请用新密码重新登录。';location.hash='account';}catch(error){status.textContent=friendlyError(error);button.disabled=false;}});passForm.id='profile-password-panel';passForm.setAttribute('role','tabpanel');grid.append(passForm);
+  passForm.addEventListener('submit',async event=>{event.preventDefault();const button=passForm.querySelector('button'),status=passForm.querySelector('[role=status]');if(passForm.elements.newPassword.value!==passForm.elements.confirmPassword.value){status.textContent='两次输入的新密码不一致。';return;}button.disabled=true;status.textContent='正在更新…';try{await request('/api/profile/password',{method:'POST',body:JSON.stringify({currentPassword:passForm.elements.currentPassword.value,newPassword:passForm.elements.newPassword.value})});clearSession();syncAdminLink();window.location.href='./index.html';}catch(error){status.textContent=friendlyError(error);button.disabled=false;}});passForm.id='profile-password-panel';passForm.setAttribute('role','tabpanel');grid.append(passForm);
   const tabButtons=[['用户名',nameForm],['密码',passForm]].map(([label,panel],index)=>{const button=makeButton(label,()=>selectTab(index),'profile-settings-tab');button.id=`profile-settings-tab-${index}`;button.setAttribute('role','tab');button.setAttribute('aria-controls',panel.id);panel.setAttribute('aria-labelledby',button.id);tabs.append(button);return button;});
   function selectTab(index){tabButtons.forEach((button,i)=>{const selected=i===index;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;[nameForm,passForm][i].hidden=!selected;});}
   tabs.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const current=tabButtons.indexOf(document.activeElement);const next=event.key==='Home'?0:event.key==='End'?tabButtons.length-1:(current+(event.key==='ArrowRight'?1:-1)+tabButtons.length)%tabButtons.length;selectTab(next);tabButtons[next].focus();});
   selectTab(0);
-  content.append(makeButton('退出登录',async()=>{try{await request('/api/logout',{method:'POST'});}catch{}clearSession();syncAdminLink();location.hash='account';},'profile-logout'));
+  content.append(makeButton('退出登录',async()=>{try{await request('/api/logout',{method:'POST'});}catch{}clearSession();syncAdminLink();window.location.href='./index.html';},'profile-logout'));
 }
-function account(content){
-  content.append(heading('JOIN THE CLUB','玩家身份','注册后可以提议、点赞、讨论和上榜；也可以先以游客身份逛逛。'));
-  if(user){const card=el('div','account-card');card.append(el('h2','',`欢迎回来，${user.username}`),el('p','','你已登录，完成游戏后会自动记录最高分。'));if(user.role==='admin'){const link=el('a','club-action','进入管理后台 ↗');link.href='./admin.html';card.append(link);}card.append(makeButton('退出登录',async()=>{try{await request('/api/logout',{method:'POST'});}catch{}clearSession();syncAdminLink();renderCurrent();},'club-action'));content.append(card);return;}
-  if(accountMessage){content.append(el('p','club-success',accountMessage));accountMessage='';}
-  const tabs=el('div','club-tabs');for(const [mode,label] of [['login','登录'],['register','注册']]){const tab=makeButton(label,()=>{accountMode=mode;renderCurrent();},'club-tab');tab.classList.toggle('selected',accountMode===mode);tabs.append(tab);}content.append(tabs);
-  const formNode=el('form','account-card account-form');formNode.innerHTML=`<label>玩家昵称<input name="username" autocomplete="username" minlength="3" maxlength="20" required></label><label>密码<input name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required></label><button type="submit"></button><p role="status"></p>`;
-  formNode.querySelector('button').textContent=accountMode==='register'?'创建账号 ↗':'登录 ↗';formNode.querySelector('[name=password]').autocomplete=accountMode==='register'?'new-password':'current-password';
-  formNode.addEventListener('submit',async event=>{event.preventDefault();const button=formNode.querySelector('button'),status=formNode.querySelector('[role=status]');button.disabled=true;status.textContent='正在处理…';try{const data=await request('/api/'+accountMode,{method:'POST',body:JSON.stringify({username:formNode.elements.username.value.trim(),password:formNode.elements.password.value})});saveSession(data);location.hash=returnTo;returnTo='games';}catch(error){status.textContent=friendlyError(error);}finally{button.disabled=false;}});
-  content.append(formNode);const guest=el('a','guest-link','游客登录 · 先逛逛 →');guest.href='#games';content.append(guest);
+async function renderCurrent(){
+  const route=location.hash.slice(1),detail=/^(suggestions|discussion)\/(new|\d+)$/.exec(route),base=detail?.[1]||route,visible=routes.has(base);
+  page.hidden=!visible;
+  if(!visible)return;
+  if(base==='account'){location.hash='profile';return;}
+  $('#lobby').hidden=true;$('#game-screen').hidden=true;
+  const content=el('div');content.id='club-content';$('#club-content').replaceWith(content);
+  const labels={suggestions:'意见留言',discussion:'玩家社区',leaderboard:'排行榜',notifications:'消息通知',account:'个人信息管理',profile:'个人信息管理',history:'对局记录',achievements:'成就称号'};
+  $('#club-location').textContent=labels[base];
+  document.querySelectorAll('[data-club-nav]').forEach(link=>link.classList.toggle('active',link.dataset.clubNav===base));
+  if(detail){if(detail[2]==='new')composePage(content,base);else if(base==='suggestions')await suggestionDetail(content,detail[2]);else await topicDetail(content,detail[2]);}
+  else if(base==='suggestions')await suggestions(content);
+  else if(base==='discussion')await discussion(content);
+  else if(base==='leaderboard')await leaderboard(content);
+  else if(base==='notifications')await notifications(content);
+  else if(base==='profile')await profile(content);
+  else if(base==='history'||base==='achievements')await collectionPage(content,base);
 }
-async function renderCurrent(){const route=location.hash.slice(1),detail=/^(suggestions|discussion)\/(new|\d+)$/.exec(route),base=detail?.[1]||route,visible=routes.has(base);page.hidden=!visible;if(!visible)return;if(base==='account'&&user){location.hash='profile';return;}$('#lobby').hidden=true;$('#game-screen').hidden=true;const content=el('div');content.id='club-content';$('#club-content').replaceWith(content);$('#club-location').textContent={suggestions:'意见留言',discussion:'玩家社区',leaderboard:'排行榜',notifications:'消息通知',account:'登录 / 注册',profile:'个人信息',history:'对局记录',achievements:'成就称号'}[base];document.querySelectorAll('[data-club-nav]').forEach(link=>link.classList.toggle('active',link.dataset.clubNav===base));if(detail){if(detail[2]==='new')composePage(content,base);else if(base==='suggestions')await suggestionDetail(content,detail[2]);else await topicDetail(content,detail[2]);}else if(base==='suggestions')await suggestions(content);else if(base==='discussion')await discussion(content);else if(base==='leaderboard')await leaderboard(content);else if(base==='notifications')await notifications(content);else if(base==='profile')await profile(content);else if(base==='history'||base==='achievements')await collectionPage(content,base);else account(content);}
 window.addEventListener('hashchange',renderCurrent);
 window.addEventListener('sweetfrog:finished',async event=>{if(!user)return;const {game,score,hits,shots}=event.detail;if(!games[game])return;try{await request(`/api/leaderboards/${game}`,{method:'POST',body:JSON.stringify({score,...(game==='aim'?{hits,shots}:{})})});}catch(error){console.warn('成绩提交失败:',friendlyError(error));}});
 await refreshSession();syncAdminLink();refreshNotifications();renderCurrent();

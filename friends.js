@@ -15,13 +15,13 @@ async function api(path,options={}){
   const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'连接失败，请稍后再试');return data;
 }
 function avatar(id){const img=make('img','friend-avatar');img.alt='';img.src=`/api/avatars/${id}`;img.loading='lazy';img.onerror=()=>{img.onerror=null;img.src='./assets/player-avatar.svg';};return img;}
-function setBadge(count){badge.hidden=!count;badge.textContent=count>99?'99+':String(count);const profileBadge=document.querySelector('#profile-friends-badge');if(profileBadge){profileBadge.hidden=!count;profileBadge.textContent=`${count} 条消息 / 申请`;}}
+function setBadge(count){badge.hidden=!count;badge.textContent=count>99?'99+':String(count);const headerBadge=document.querySelector('#messages-badge');if(headerBadge){headerBadge.hidden=!count;headerBadge.textContent=count>99?'99+':String(count);}const messagesLink=document.querySelector('#messages-link');if(messagesLink)messagesLink.setAttribute('aria-label',count?`Messages, ${count} unread`:'Messages');const profileBadge=document.querySelector('#profile-friends-badge');if(profileBadge){profileBadge.hidden=!count;profileBadge.textContent=`${count} 条消息 / 申请`;}}
 async function refreshSummary(){
   if(summaryBusy)return;if(!token()){setBadge(0);return;}summaryBusy=true;
   try{const [friends,invites]=await Promise.all([api('friends'),api('pk/invites')]);setBadge(friends.unread+friends.incoming.length+invites.incoming.length);}
   catch{setBadge(0);}finally{summaryBusy=false;}
 }
-function heading(title,copy){const wrap=make('div','club-heading');wrap.innerHTML='<span class="eyebrow">FROG FRIENDS</span><h1></h1><p></p>';wrap.querySelector('h1').textContent=title;wrap.querySelector('p').textContent=copy;return wrap;}
+function heading(title,copy){const wrap=make('div','club-heading');wrap.innerHTML='<span class="eyebrow">STAR FRIENDS</span><h1></h1><p></p>';wrap.querySelector('h1').textContent=title;wrap.querySelector('p').textContent=copy;return wrap;}
 function notice(text){return make('p','friends-notice',text);}
 function action(label,fn,className='friend-action'){const button=make('button',className,label);button.type='button';button.addEventListener('click',()=>fn(button));return button;}
 function removeFriend(card,person,trigger){
@@ -60,7 +60,7 @@ function renderInvites(target,invites){
   target.replaceChildren();if(!invites.length){target.parentElement.hidden=true;return;}target.parentElement.hidden=false;
   for(const invite of invites){
     const card=make('div','friend-row');card.append(avatar(invite.fromUser));
-    const copy=make('div','friend-row-copy');copy.append(make('strong','',invite.username),make('small','',`邀请你玩 ${({tap:'逮住大青蛙',merge:'合成大青蛙',flap:'青蛙起飞',puzzle:'青蛙2048',aim:'青蛙定位练习'})[invite.game]||'好友 PK'} · 房间 ${invite.roomCode}`));card.append(copy);
+    const copy=make('div','friend-row-copy');copy.append(make('strong','',invite.username),make('small','',`邀请你玩 ${({tap:'星港速点',merge:'星云合成',flap:'星翼穿梭',puzzle:'星海2048',aim:'星际定位练习'})[invite.game]||'好友 PK'} · 房间 ${invite.roomCode}`));card.append(copy);
     card.append(action('接受并进入',button=>mutate(button,`pk/invites/${invite.id}`,{decision:'accept'},data=>{location.hash='pk/'+data.roomCode;})));
     card.append(action('婉拒',button=>mutate(button,`pk/invites/${invite.id}`,{decision:'decline'},refreshDashboard),'friend-quiet'));
     target.append(card);
@@ -87,8 +87,8 @@ async function renderDashboard(id){
   content.replaceChildren(heading('好友与私信','搜索昵称或 ID，和朋友保持联系。'));
   const refresh=action('刷新好友与邀请',()=>refreshDashboard(true),'friend-quiet friends-refresh');content.append(refresh);
   const searchPanel=make('section','friends-panel');searchPanel.append(make('h2','','寻找好友'));
-  const form=make('form','friend-search');form.innerHTML='<label for="friend-query">玩家昵称或 ID</label><div><input id="friend-query" name="query" maxlength="20" autocomplete="off" placeholder="例如：大青蛙 或 123"><button type="submit">搜索玩家</button></div>';
-  form.querySelector('input').placeholder='例如：大青蛙 或 58321';form.addEventListener('submit',event=>{event.preventDefault();search(form);});searchPanel.append(form);
+  const form=make('form','friend-search');form.innerHTML='<label for="friend-query">玩家昵称或 ID</label><div><input id="friend-query" name="query" maxlength="20" autocomplete="off" placeholder="例如：星友 或 123"><button type="submit">搜索玩家</button></div>';
+  form.querySelector('input').placeholder='例如：星友 或 58321';form.addEventListener('submit',event=>{event.preventDefault();search(form);});searchPanel.append(form);
   const results=make('div','friend-search-results');results.id='friend-search-results';searchPanel.append(results);content.append(searchPanel);
   const invitePanel=make('section','friends-panel');invitePanel.append(make('h2','','对战邀请'));const inviteList=make('div','friend-list');invitePanel.append(inviteList);content.append(invitePanel);
   const pendingPanel=make('section','friends-panel');pendingPanel.append(make('h2','','收到的申请'));const incoming=make('div','friend-list');pendingPanel.append(incoming);content.append(pendingPanel);

@@ -6,7 +6,7 @@ const el = (tag,className,text) => { const node=document.createElement(tag);if(c
 const token=localStorage.getItem('sweetfrog-session')||'';
 const request=(path,options={})=>communityRequest(path,options,token);
 const sections={overview:'总览',suggestions:'意见留言',topics:'玩家社区',leaderboards:'排行榜',users:'玩家账号'};
-const games={tap:'逮住大青蛙',merge:'合成大青蛙',flap:'青蛙起飞',puzzle:'青蛙2048',aim:'青蛙定位练习'};
+const games={tap:'星港速点',merge:'星云合成',flap:'星翼穿梭',puzzle:'星海2048',aim:'星际定位练习'};
 let section='overview',game='tap';
 function button(label,click,className=''){const node=el('button',className,label);node.type='button';node.addEventListener('click',click);return node;}
 function status(message){$('#admin-status').textContent=message;}

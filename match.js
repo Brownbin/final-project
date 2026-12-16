@@ -1,6 +1,6 @@
 import { iconSvg } from './icons.js';
 
-const names={tap:'逮住大青蛙',merge:'合成大青蛙',flap:'青蛙起飞',puzzle:'青蛙2048',aim:'青蛙定位练习'};
+const names={tap:'星港速点',merge:'星云合成',flap:'星翼穿梭',puzzle:'星海2048',aim:'星际定位练习'};
 const choices={random:'随机匹配',...names};
 const page=document.createElement('main');page.id='match-page';page.hidden=true;
 page.innerHTML='<nav class="club-breadcrumb" aria-label="当前位置"><a href="#games">← 游戏大厅</a><span>快速匹配</span></nav><div id="match-content"></div>';
@@ -8,7 +8,6 @@ document.querySelector('#game-screen').before(page);
 const onlinePage=document.createElement('main');onlinePage.id='online-page';onlinePage.hidden=true;
 onlinePage.innerHTML='<nav class="club-breadcrumb" aria-label="当前位置"><a href="#games">← 游戏大厅</a><span>在线玩家</span></nav><div id="online-content"></div>';
 page.after(onlinePage);
-const nav=document.createElement('a');nav.href='#match';nav.className='club-nav-link';nav.textContent='快速匹配';document.querySelector('.club-nav-link')?.after(nav);
 const content=page.querySelector('#match-content');
 const onlineContent=onlinePage.querySelector('#online-content');
 const make=(tag,className,text)=>{const node=document.createElement(tag);node.className=className;if(text!==undefined)node.textContent=text;return node;};
@@ -126,12 +125,12 @@ function render(){
   const modes=make('div','match-modes');modes.id='match-modes';
   for(const [game,name] of Object.entries(choices)){
     const button=make('button','match-mode');button.type='button';button.dataset.matchGame=game;
-    button.innerHTML=game==='random'?`<span class="match-mode-icon">${iconSvg('stars')}</span><strong>${name}</strong><span class="match-mode-online">优先加入已有玩家等待的游戏</span><span class="match-mode-waiting">无人等待时随机选一款开局</span>`:`<span class="match-mode-icon">${iconSvg(game==='aim'?'target':game==='tap'?'frog':game==='merge'?'add':game==='flap'?'stars':'match')}</span><strong>${name}</strong><span class="match-mode-online"><i></i><strong>0</strong> 人在此模式</span><span class="match-mode-waiting"><strong>0</strong> 人正在匹配</span>`;
+    button.innerHTML=game==='random'?`<span class="match-mode-icon">${iconSvg('stars')}</span><strong>${name}</strong><span class="match-mode-online">优先加入已有玩家等待的游戏</span><span class="match-mode-waiting">无人等待时随机选一款开局</span>`:`<span class="match-mode-icon">${iconSvg(game==='aim'?'target':game==='tap'?'stars':game==='merge'?'add':game==='flap'?'stars':'match')}</span><strong>${name}</strong><span class="match-mode-online"><i></i><strong>0</strong> 人在此模式</span><span class="match-mode-waiting"><strong>0</strong> 人正在匹配</span>`;
     if(game==='random')button.classList.add('match-mode-random');
     button.addEventListener('click',()=>choose(game));modes.append(button);
   }
   const searching=make('section','match-searching');searching.id='match-searching';searching.hidden=true;
-  searching.innerHTML=`<div class="match-orbit"><span>${iconSvg('frog')}</span><i></i><i></i></div><h2 class="match-search-title"></h2><p class="match-search-sub"></p><div class="match-wait-status"><strong class="match-wait-time">已等待 0 秒</strong><span class="match-wait-estimate">正在查看等待情况…</span></div>`;
+  searching.innerHTML=`<div class="match-orbit"><span>${iconSvg('stars')}</span><i></i><i></i></div><h2 class="match-search-title"></h2><p class="match-search-sub"></p><div class="match-wait-status"><strong class="match-wait-time">已等待 0 秒</strong><span class="match-wait-estimate">正在查看等待情况…</span></div>`;
   const switchButton=make('button','match-switch-random','等得有点久？试试随机匹配 →');switchButton.type='button';switchButton.hidden=true;switchButton.addEventListener('click',switchToRandom);searching.append(switchButton);
   const cancelButton=make('button','match-cancel','取消匹配');cancelButton.type='button';cancelButton.addEventListener('click',cancel);searching.append(cancelButton);
   const found=make('section','match-found');found.id='match-found';found.hidden=true;
@@ -147,9 +146,9 @@ async function route(){
   if(!active){
     clearInterval(queueTimer);clearInterval(countsTimer);clearTimeout(successTimer);queueTimer=countsTimer=0;
     if(queue&&queue.status!=='matching')api('match/queue',{method:'DELETE',body:{ack:true}}).catch(()=>{});
-    queue=null;shownRoom='';page.hidden=true;nav.classList.remove('active');presence();return;
+    queue=null;shownRoom='';page.hidden=true;presence();return;
   }
-  page.hidden=false;nav.classList.add('active');document.querySelector('#lobby').hidden=true;document.querySelector('#game-screen').hidden=true;document.querySelector('#club-page').hidden=true;
+  page.hidden=false;document.querySelector('#lobby').hidden=true;document.querySelector('#game-screen').hidden=true;document.querySelector('#club-page').hidden=true;
   content.replaceChildren(make('p','club-notice','正在打开匹配大厅…'));
   try{
     await ensureGuestSession();
@@ -163,7 +162,7 @@ async function route(){
 window.addEventListener('hashchange',route);
 function renderOnlineShell(){
   onlineContent.replaceChildren();
-  const head=make('div','club-heading');head.innerHTML='<span class="eyebrow">WHO IS HERE</span><h1>在线玩家</h1><p>看看此刻谁也在青蛙游戏厅。</p>';
+  const head=make('div','club-heading');head.innerHTML='<span class="eyebrow">WHO IS HERE</span><h1>在线玩家</h1><p>看看此刻谁也在 Stellafolk。</p>';
   const summary=make('section','online-summary');summary.innerHTML=`<span class="online-summary-icon">${iconSvg('people')}</span><div><strong id="online-page-total">—</strong><span>人在线</span><p id="online-page-breakdown">正在读取…</p></div><a href="#match">去快速匹配 →</a>`;
   const title=make('div','online-list-heading');title.append(make('h2','','正在这里的玩家'));
   const refresh=make('button','online-refresh','刷新名单');refresh.type='button';refresh.addEventListener('click',()=>refreshOnline());title.append(refresh);

@@ -1,19 +1,14 @@
 import { PK_DURATION_MS, pkRows } from './pk-core.js';
-import { launchPkGame, stopPkGame } from './app.js?v=afterclass-art-1';
+import { launchPkGame, stopPkGame } from './app.js?v=20261216-cosmos';
 import { iconSvg } from './icons.js';
 
-const games={tap:'逮住大青蛙',merge:'合成大青蛙',flap:'青蛙起飞',puzzle:'青蛙2048',aim:'青蛙定位练习'};
+const games={tap:'星港速点',merge:'星云合成',flap:'星翼穿梭',puzzle:'星海2048',aim:'星际定位练习'};
 
 const page = document.createElement('main');
 page.id = 'pk-page';
 page.hidden = true;
 page.innerHTML = '<nav class="club-breadcrumb" aria-label="当前位置"><a href="#games">← 游戏大厅</a><span>好友 PK</span></nav><div id="pk-content"></div>';
 document.querySelector('#game-screen').before(page);
-const nav = document.createElement('a');
-nav.className = 'club-nav-link';
-nav.href = '#pk';
-nav.textContent = '好友 PK';
-document.querySelector('.site-header nav a[href="#games"]').after(nav);
 
 const content = page.querySelector('#pk-content');
 const make = (tag, className, text) => { const node = document.createElement(tag);node.className = className;if(text!==undefined)node.textContent=text;return node; };
@@ -291,7 +286,7 @@ function hit(col) {
 }
 async function route() {
   const match=/^pk(?:\/([A-HJ-NP-Z2-9]{6}))?$/.exec(location.hash.slice(1).toUpperCase().replace(/^PK/,'pk'));
-  const id=++routeId;heldPkKeys.clear();lastTapAttempt=0;stopTimers();stopPkGame();room=null;viewCode='';page.hidden=!match;nav.classList.toggle('active',Boolean(match));
+  const id=++routeId;heldPkKeys.clear();lastTapAttempt=0;stopTimers();stopPkGame();room=null;viewCode='';page.hidden=!match;
   if(!match)return;
   document.querySelector('#lobby').hidden=true;document.querySelector('#game-screen').hidden=true;
   document.querySelector('#club-page').hidden=true;

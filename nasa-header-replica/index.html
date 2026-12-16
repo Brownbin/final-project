@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Clean standalone replica of the NASA main header and multimedia directory bar for learning and UI reuse.">
+  <title>NASA Header &amp; Directory Replica</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- ============================================================
+       NASA HEADER
+       Desktop structure adapted from the NASA DOM:
+       .usa-nav-container > left / center logo / primary navigation
+       WordPress and layout utility classes were removed.
+       ============================================================ -->
+  <header class="nasa-site-header">
+    <div class="nasa-header__inner">
+      <div class="nasa-header__left">
+        <button
+          id="global-navigation-trigger"
+          class="nasa-explore-trigger"
+          type="button"
+          aria-expanded="false"
+          aria-controls="global-navigation"
+          data-menu-trigger
+        >
+          <span>Explore</span>
+          <span class="nasa-explore-icon" aria-hidden="true">
+            <svg viewBox="0 0 20 20" width="20" height="20" fill="none">
+              <circle cx="10" cy="10" r="8.4" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M6.5 8.45 10 11.95l3.5-3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        </button>
+
+        <form class="nasa-search" role="search" action="#" method="get">
+          <label class="sr-only" for="search-field-en-small--desktop">Search</label>
+          <input
+            id="search-field-en-small--desktop"
+            class="nasa-search__input"
+            type="search"
+            name="search"
+            placeholder="Search"
+            maxlength="100"
+            autocomplete="off"
+          >
+          <button class="sr-only" type="submit">Search</button>
+        </form>
+
+        <button class="nasa-icon-button nasa-mobile-search-toggle" type="button" aria-label="Open search" aria-expanded="false" aria-controls="nasa-mobile-search">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"/>
+            <path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <a id="header-logo" class="nasa-logo" href="#" aria-label="NASA home">
+        <img src="assets/nasa-logo.svg" width="60" height="51" alt="NASA Logo">
+      </a>
+
+      <nav aria-label="Primary navigation" class="nasa-primary-nav">
+        <ul class="nasa-primary-nav__list">
+          <li class="nasa-primary-nav__item has-menu">
+            <button class="nasa-primary-nav__link" type="button" aria-expanded="false" aria-controls="menu-news" data-menu-trigger>
+              <span>News &amp; Events</span>
+              <svg class="nasa-chevron" viewBox="0 0 14 8" width="12" height="7" fill="none" aria-hidden="true">
+                <path d="m1 1 6 6 6-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div id="menu-news" class="nasa-dropdown" hidden>
+              <a href="#">All News</a>
+              <a href="#">Press Releases</a>
+              <a href="#">Events</a>
+              <a href="#">Media Resources</a>
+            </div>
+          </li>
+
+          <li class="nasa-primary-nav__item has-menu">
+            <button class="nasa-primary-nav__link" type="button" aria-expanded="false" aria-controls="menu-multimedia" data-menu-trigger>
+              <span>Multimedia</span>
+              <svg class="nasa-chevron" viewBox="0 0 14 8" width="12" height="7" fill="none" aria-hidden="true">
+                <path d="m1 1 6 6 6-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div id="menu-multimedia" class="nasa-dropdown" hidden>
+              <a href="#">Images</a>
+              <a href="#">NASA+</a>
+              <a href="#">Podcasts</a>
+              <a href="#">e-Books</a>
+            </div>
+          </li>
+
+          <li class="nasa-primary-nav__item">
+            <a class="nasa-primary-nav__link nasa-live-link" href="#">
+              <span>NASA+</span>
+              <span class="nasa-live-badge">LIVE</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="nasa-icon-button nasa-mobile-menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="nasa-mobile-drawer">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile search drawer -->
+    <div id="nasa-mobile-search" class="nasa-mobile-search" hidden>
+      <label class="sr-only" for="nasa-mobile-search-input">Search</label>
+      <input id="nasa-mobile-search-input" class="nasa-mobile-search__input" type="search" name="search" placeholder="Search the universe" maxlength="100">
+      <button class="nasa-mobile-search__submit" type="submit" aria-label="Search">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+          <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"/>
+          <path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile primary navigation drawer -->
+    <nav id="nasa-mobile-drawer" class="nasa-mobile-drawer" aria-label="Mobile navigation" hidden>
+      <details>
+        <summary>News &amp; Events</summary>
+        <a href="#">All News</a>
+        <a href="#">Press Releases</a>
+        <a href="#">Events</a>
+      </details>
+      <details>
+        <summary>Multimedia</summary>
+        <a href="#">Images</a>
+        <a href="#">NASA+</a>
+        <a href="#">Podcasts</a>
+        <a href="#">e-Books</a>
+      </details>
+      <a class="nasa-mobile-drawer__live" href="#">NASA+ <span class="nasa-live-badge">LIVE</span></a>
+    </nav>
+
+    <!-- Desktop Explore mega menu, toggled by #global-navigation-trigger -->
+    <div id="global-navigation" class="nasa-mega-menu" hidden>
+      <div class="nasa-mega-menu__inner">
+        <div class="nasa-mega-menu__intro">
+          <span class="nasa-eyebrow">Explore</span>
+          <h2>Discover more of NASA</h2>
+          <p>Missions, discoveries, people, and places across the universe.</p>
+        </div>
+        <div class="nasa-mega-menu__columns">
+          <section>
+            <h3>Missions</h3>
+            <a href="#">Artemis</a>
+            <a href="#">Mars Exploration</a>
+            <a href="#">James Webb Space Telescope</a>
+            <a href="#">International Space Station</a>
+          </section>
+          <section>
+            <h3>Discover</h3>
+            <a href="#">Science</a>
+            <a href="#">Aeronautics</a>
+            <a href="#">Space Technology</a>
+            <a href="#">Earth &amp; Climate</a>
+          </section>
+          <section>
+            <h3>Connect</h3>
+            <a href="#">For Educators</a>
+            <a href="#">For Students</a>
+            <a href="#">Get Involved</a>
+            <a href="#">People of NASA</a>
+          </section>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       NASA SECONDARY / DIRECTORY NAVIGATION
+       In the original DOM this starts at:
+       .wp-block-nasa-blocks-secondary-navigation
+       Only the semantic toolbar, toggle, track, nav and list are kept.
+       ============================================================ -->
+  <section class="nasa-directory" aria-label="Multimedia directory">
+    <button
+      class="nasa-directory__mobile-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="hds-secondary-nav-track"
+    >
+      <span>Multimedia</span>
+      <svg class="nasa-chevron" viewBox="0 0 14 8" width="13" height="8" fill="none" aria-hidden="true">
+        <path d="m1 1 7 6 7-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </button>
+
+    <div id="hds-secondary-nav-track" class="nasa-directory__track">
+      <nav aria-label="Multimedia">
+        <ul class="nasa-directory__list">
+          <li class="nasa-directory__item"><a class="nasa-directory__link" href="#">Images</a></li>
+          <li class="nasa-directory__item"><a class="nasa-directory__link" href="#">NASA+</a></li>
+          <li class="nasa-directory__item"><a class="nasa-directory__link" href="#">Podcasts</a></li>
+          <li class="nasa-directory__item"><a class="nasa-directory__link" href="#">e-Books</a></li>
+          <li class="nasa-directory__item"><a class="nasa-directory__link" href="#">Games and Interactives</a></li>
+          <li class="nasa-directory__item"><a class="nasa-directory__link" href="#">Mobile &amp; Desktop Apps</a></li>
+          <li class="nasa-directory__item has-menu">
+            <button class="nasa-directory__link" type="button" aria-expanded="false" aria-controls="directory-more" data-menu-trigger>
+              <span>More</span>
+              <svg class="nasa-chevron" viewBox="0 0 14 8" width="13" height="8" fill="none" aria-hidden="true">
+                <path d="m1 1 7 6 7-6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <div id="directory-more" class="nasa-dropdown nasa-dropdown--directory" hidden>
+              <a href="#">All Topics</a>
+              <a href="#">Downloads</a>
+              <a href="#">Publications</a>
+              <a href="#">About NASA</a>
+            </div>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  <!-- Replace this placeholder with your own page content. -->
+  <main id="main-content" class="nasa-demo-main">
+    <p class="sr-only">Page content placeholder.</p>
+  </main>
+</body>
+</html>

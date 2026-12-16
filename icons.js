@@ -1,7 +1,9 @@
 const paths={
-  frog:'<path d="M4.6 9.2a7.9 7.9 0 0 1 14.8 0 8 8 0 1 1-14.8 0Z"/><circle cx="7.2" cy="6.2" r="2.1"/><circle cx="16.8" cy="6.2" r="2.1"/><circle cx="8.1" cy="12" r=".7" fill="currentColor" stroke="none"/><circle cx="15.9" cy="12" r=".7" fill="currentColor" stroke="none"/><path d="M8.7 15.1c1.9 2 4.7 2 6.6 0"/>',
   sparkle:'<path d="M12 2.5c.8 5.6 2.1 7 9.5 9.5-7.4 2.5-8.7 3.9-9.5 9.5-.8-5.6-2.1-7-9.5-9.5C9.9 9.5 11.2 8.1 12 2.5Z"/>',
   stars:'<path d="M9 2.5c.7 4.1 1.7 5.2 5.5 6.5C10.7 10.3 9.7 11.4 9 15.5 8.3 11.4 7.3 10.3 3.5 9 7.3 7.7 8.3 6.6 9 2.5Z"/><path d="M18 13.5c.5 2.5 1.1 3.1 3.5 3.5-2.4.4-3 1-3.5 3.5-.5-2.5-1.1-3.1-3.5-3.5 2.4-.4 3-1 3.5-3.5Z"/>',
+  search:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/>',
+  bell:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Z"/><path d="M10 21h4"/>',
+  message:'<path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 9h8M8 12h5"/>',
   add:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 7v10M7 12h10"/>',
   join:'<path d="M13 4h4a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3h-4"/><path d="M3 12h12m-4-4 4 4-4 4"/>',
   match:'<circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="16" r="2.5"/><path d="M10.5 8h3a4 4 0 0 1 4 4v1.5M13.5 16h-3a4 4 0 0 1-4-4v-1.5"/>',

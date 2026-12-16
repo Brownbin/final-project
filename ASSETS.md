@@ -1,17 +1,16 @@
 # 素材记录
 
-## 课后游戏厅现用素材
+## Stellafolk 现用素材
 
 | 资源 | 原创插图内容与用途 |
 | --- | --- |
-| `portrait-1.jpg` | 橙帽青蛙，游戏素材序号 1 |
+| `portrait-1.jpg` | 抱爆米花的木星伙伴，游戏素材序号 1 |
 | `portrait-2.jpg` | 蓝色六角恐龙，游戏素材序号 2 |
 | `portrait-3.jpg` | 橙色小熊猫，游戏素材序号 3 |
 | `portrait-4.jpg` | 蓝帽黄鸭，游戏素材序号 4 |
 | `portrait-5.jpg` | 蓝绿小乌龟，游戏素材序号 5 |
-| `arcade-mascot.png` | 握掌机的小青蛙，供大厅和定位练习复用 |
 | `arcade-icon.svg` | 游戏手柄站点图标 |
-| `player-avatar.svg`、`visitor-avatar.svg` | 耳机青蛙和蓝帽青蛙，分别用于玩家和游客 |
+| `player-avatar.svg`、`visitor-avatar.svg` | 星环星球和蓝色彗星，分别用于玩家和游客 |
 
 这些插图为改版新制，未使用原照片作为参考输入。Nunito 和站酷快乐体及随附 OFL 许可文本沿用上游。上游作者归属见 README。
 

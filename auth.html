@@ -1462,7 +1462,7 @@
     }
 
     function openLobby() {
-      const target = new URL('./index.html?enter=1#lobby', location.href).href;
+      const target = new URL('./index.html?enter=1', location.href).href;
       if (window.top !== window) window.top.location.href = target;
       else location.href = target;
     }
