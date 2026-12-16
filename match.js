@@ -10,6 +10,8 @@ onlinePage.innerHTML='<nav class="club-breadcrumb" aria-label="当前位置"><a 
 page.after(onlinePage);
 const content=page.querySelector('#match-content');
 const onlineContent=onlinePage.querySelector('#online-content');
+page.classList.add('compete-scope');onlinePage.classList.add('compete-scope');
+content.classList.add('compete-panel');onlineContent.classList.add('compete-panel');
 const make=(tag,className,text)=>{const node=document.createElement(tag);node.className=className;if(text!==undefined)node.textContent=text;return node;};
 const token=()=>{try{return localStorage.getItem('sweetfrog-session')||localStorage.getItem('sweetfrog-guest-session')||'';}catch{return '';}};
 let visitorId;try{visitorId=localStorage.getItem('sweetfrog-visitor-id');if(!/^[a-f0-9]{32}$/.test(visitorId||'')){visitorId=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('sweetfrog-visitor-id',visitorId);}}catch{visitorId=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');}

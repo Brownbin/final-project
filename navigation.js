@@ -77,7 +77,7 @@ const toolDirectories = {
   }
 };
 
-const pageSelectors = ['#lobby', '#game-screen', '#club-page', '#pk-page', '#match-page', '#online-page', '#friends-page'];
+const pageSelectors = ['#lobby', '#game-screen', '#club-page', '#pk-page', '#match-page', '#online-page', '#friends-page', '#daily-briefing-page', '#sky-calendar-page'];
 const placeholder = document.querySelector('#route-placeholder');
 const directoryList = document.querySelector('#sf-directory-list');
 const directoryLabel = document.querySelector('#sf-directory-label');
@@ -123,11 +123,11 @@ function resolveRoute(route) {
   if (clean === 'star-map/modeling') return { ...sectionResult('star-map', '#star-map/modeling'), placeholder: true };
   if (clean.startsWith('star-map/')) return blank('star-map', 'Star Map', null);
 
-  if (clean === 'news') return { ...sectionResult('news', '#news'), placeholder: true };
-  if (clean === 'sky-calendar') return { ...sectionResult('news', '#sky-calendar'), placeholder: true };
+  if (clean === 'news' || clean === 'daily-briefing') return sectionResult('news', '#news');
+  if (clean === 'sky-calendar') return sectionResult('news', '#sky-calendar');
 
-  if (clean === 'community/q-a') return { ...sectionResult('community', '#community/q-a'), placeholder: true };
-  if (clean === 'community/rules') return { ...sectionResult('community', '#community/rules'), placeholder: true };
+  if (clean === 'community/q-a' || clean.startsWith('community/q-a/')) return sectionResult('community', '#community/q-a');
+  if (clean === 'community/rules') return sectionResult('community', '#community/rules');
   if (clean === 'discussion' || clean.startsWith('discussion/')) return sectionResult('community', '#discussion');
   if (clean === 'suggestions' || clean.startsWith('suggestions/')) return sectionResult('community', '#suggestions');
   if (clean === 'community' || clean.startsWith('community/')) return blank('community', 'Community', null);

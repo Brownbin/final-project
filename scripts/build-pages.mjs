@@ -4,12 +4,15 @@ const root = resolve(import.meta.dirname, '..');
 const out = join(root, 'dist');
 await rm(out, { recursive:true, force:true });
 await mkdir(out, { recursive:true });
-for (const file of ['index.html','welcome.html','auth.html','admin.html','styles.css','theme.css','home-layout.css','lobby-cosmos.css','cosmos-header.css','community.css','pk.css','match.css','friends.css','navigation.css','icons.css','admin.css','admin.js','app.js','pk.js','match.js','friends.js','navigation.js','icons.js','beijing-time.js','pk-core.js','aim.js','aim-core.js','core.js','community.js','community-transport.js','community-config.js','firebase-config.js','firebase-adapter.js']) {
+for (const file of ['index.html','welcome.html','auth.html','admin.html','styles.css','theme.css','home-layout.css','lobby-cosmos.css','cosmos-header.css','daily-briefing.css','sky-calendar.css','community-pages.css','compete-pages.css','community.css','pk.css','match.css','friends.css','navigation.css','icons.css','admin.css','admin.js','app.js','pk.js','match.js','friends.js','daily-briefing.js','sky-calendar.js','navigation.js','icons.js','beijing-time.js','pk-core.js','aim.js','aim-core.js','core.js','community.js','community-transport.js','community-config.js','firebase-config.js','firebase-adapter.js']) {
   await copyFile(join(root,file),join(out,file));
 }
 const assets = [
   'portrait-1.jpg', 'portrait-2.jpg', 'portrait-3.jpg', 'portrait-4.jpg', 'portrait-5.jpg',
   'arcade-icon.svg', 'player-avatar.svg', 'visitor-avatar.svg',
+  'daily/micah-jones.jpg', 'daily/hubble-sn2023ono.jpg', 'daily/apod-lbn-777.jpg',
+  'daily/aqua-punjab-fires.jpg', 'daily/jsc-interns-2026.jpg',
+  'vendor/astronomy.browser.min.js',
   'fonts/Nunito-Variable.ttf', 'fonts/OFL-Nunito.txt',
   'fonts/ZCOOLKuaiLe-Regular.ttf', 'fonts/OFL-ZCOOL-KuaiLe.txt',
   'landing/nasa-main.css', 'landing/nasa-block.css', 'landing/nasa-mag.css',

@@ -3,7 +3,7 @@ import { iconSvg } from './icons.js';
 import { beijingTime } from './beijing-time.js';
 
 const games = { tap:'星港速点', merge:'星云合成', flap:'星翼穿梭', puzzle:'星海2048', aim:'星际定位练习' };
-const routes = new Set(['suggestions','discussion','leaderboard','notifications','account','profile','history','achievements']);
+const routes = new Set(['suggestions','discussion','qa','rules','leaderboard','notifications','account','profile','history','achievements']);
 const titleNames={apprentice:'星际新手',first_win:'小试牛刀',three_wins:'连胜高手',sharp_eye:'百步穿杨',ten_wins:'常胜玩家',fifty_wins:'星际霸主',five_matches:'越战越勇',all_games:'五项全能',first_post:'初次发声',ideas_five:'灵感达人',friend_three:'广结好友'};
 const titleDescriptions={apprentice:'加入 Stellafolk 即可获得',first_win:'快速匹配赢得第一场',three_wins:'快速匹配连续赢得 3 场',sharp_eye:'单人定位练习命中至少 10 次，命中率达 90%',ten_wins:'累计赢得 10 场快速匹配',fifty_wins:'累计赢得 50 场快速匹配',five_matches:'完成 5 场快速匹配',all_games:'五款游戏都提交过成绩',first_post:'在玩家社区发表第一篇帖子',ideas_five:'你的建议累计获得 5 次他人点赞',friend_three:'拥有 3 位好友'};
 const $ = selector => document.querySelector(selector);
@@ -36,34 +36,45 @@ function heading(eyebrow,title,description){const wrap=el('div','club-heading');
 function notice(message){return el('p','club-notice',message);}
 function time(value){return beijingTime(value);}
 function gate(message){const wrap=el('div','club-gate');wrap.append(el('p','',message));const link=el('a','club-action','前往 Stellafolk 登录 ↗');link.href='./index.html';wrap.append(link);return wrap;}
-function form(label,max,submit,after){const node=el('form','club-form');node.innerHTML=`<label>标题<input name="title" required></label><label>内容<textarea name="body" required rows="4"></textarea></label><button type="submit"></button><p class="club-form-status" role="status"></p>`;node.querySelector('[name=title]').maxLength=80;node.querySelector('[name=body]').maxLength=max;node.querySelector('button').textContent=label;node.addEventListener('submit',async event=>{event.preventDefault();const button=node.querySelector('button'),status=node.querySelector('[role=status]');button.disabled=true;status.textContent='正在发布…';try{const result=await submit({title:node.elements.title.value.trim(),body:node.elements.body.value.trim()});node.reset();status.textContent='发布成功！';if(after)after(result);else await renderCurrent();}catch(error){status.textContent=friendlyError(error);}finally{button.disabled=false;}});return node;}
+function form(label,max,submit,after){const node=el('form','club-form');node.innerHTML=`<label>Title<input name="title" required></label><label>Content<textarea name="body" required rows="4"></textarea></label><button type="submit"></button><p class="club-form-status" role="status"></p>`;node.querySelector('[name=title]').maxLength=80;node.querySelector('[name=body]').maxLength=max;node.querySelector('button').textContent=label;node.addEventListener('submit',async event=>{event.preventDefault();const button=node.querySelector('button'),status=node.querySelector('[role=status]');button.disabled=true;status.textContent='正在发布…';try{const result=await submit({title:node.elements.title.value.trim(),body:node.elements.body.value.trim()});node.reset();status.textContent='发布成功！';if(after)after(result);else await renderCurrent();}catch(error){status.textContent=friendlyError(error);}finally{button.disabled=false;}});return node;}
 function cardHead(item){const head=el('div','club-card-head');head.append(memberAvatar(item.userId,item.username),el('strong','',item.username),el('time','',time(item.createdAt)));return head;}
 function postMeta(item){const meta=el('div','forum-meta');meta.append(memberAvatar(item.userId,item.username),el('strong','',item.username),el('time','',time(item.createdAt)));return meta;}
 function sectionTop(content,type){
-  const isIdea=type==='suggestions';
-  content.append(heading(isIdea?'IDEA BOARD':'STAR FORUM',isIdea?'意见留言':'玩家社区',isIdea?'喜欢的建议，点个赞让它排到前面。':'聊游戏、晒成绩，或者发起一场新讨论。'));
+  let eyebrow='STAR FORUM',title='Discussions',copy='Trade tips, share discoveries, and start a conversation with the Stellafolk community.';
+  if(type==='suggestions'){eyebrow='SITE FEEDBACK';title='Site Feedback';copy='Share ideas for improving Stellafolk and vote for the changes you want to see.';}
+  if(type==='qa'){eyebrow='COMMUNITY HELP DESK';title='Q&A';copy='Ask the community, browse quick answers, and help other stargazers.';}
+  if(type==='rules'){eyebrow='COMMUNITY GUIDELINES';title='Rules & Safety';copy='A clear, kind, and safe place for everyone exploring the universe.';}
+  content.append(heading(eyebrow,title,copy));
 }
 function compose(content,type){
-  const isIdea=type==='suggestions';
-  const action=isIdea?'发布建议':'发布帖子';
-  const back=el('a','forum-back',isIdea?'← 返回建议列表':'← 返回帖子列表');back.href='#'+type;content.append(back);
+  const isIdea=type==='suggestions',isQa=type==='qa';
+  const action=isIdea?'Post Feedback ↗':isQa?'Post Question ↗':'Post Discussion ↗';
+  const back=el('a','forum-back',isIdea?'← Back to Site Feedback':isQa?'← Back to Q&A':'← Back to Discussions');
+  back.href=isIdea?'#suggestions':isQa?'#community/q-a':'#discussion';content.append(back);
   const panel=el('section','forum-compose');
-  const top=el('div','forum-compose-head');const symbol=el('div','forum-compose-symbol');symbol.innerHTML=iconSvg(isIdea?'sparkle':'topic');top.append(symbol,el('div','forum-compose-copy'));
-  top.lastChild.append(el('strong','',isIdea?'写下你的建议':'发起一个话题'),el('p','',isIdea?'说说你希望怎样改进。':'分享一个想法，邀请大家一起聊。'));
+  const top=el('div','forum-compose-head');const symbol=el('div','forum-compose-symbol');symbol.innerHTML=iconSvg(isIdea?'sparkle':isQa?'target':'topic');top.append(symbol,el('div','forum-compose-copy'));
+  top.lastChild.append(el('strong','',isIdea?'Submit Feedback':isQa?'Ask a Question':'Start a Discussion'),el('p','',isIdea?'Tell us what could make Stellafolk better.':isQa?'Give enough detail so other stargazers can help.':'Share an idea and invite the community to respond.'));
   panel.append(top);
-  if(user){const editor=form(action+' ↗',isIdea?500:2000,data=>request(isIdea?'/api/suggestions':'/api/topics',{method:'POST',body:JSON.stringify(data)}),result=>{location.hash=(isIdea?'suggestions/':'discussion/')+result.id;});editor.querySelector('[name=title]').placeholder=isIdea?'用一句话概括建议':'给帖子起个标题';editor.querySelector('[name=body]').placeholder=isIdea?'具体希望怎样改进？':'写下你的想法…';panel.append(editor);}
-  else panel.append(gate(isIdea?'登录后可以发布建议和点赞。':'登录后可以发帖和回复。'));
+  if(user){
+    const maxLength=isIdea?500:isQa?1950:2000;
+    const editor=form(action+' ↗',maxLength,data=>{if(isQa)data={...data,body:'[[QA]]\n'+data.body};return request(isIdea?'/api/suggestions':'/api/topics',{method:'POST',body:JSON.stringify(data)});},result=>{location.hash=isIdea?'suggestions/'+result.id:isQa?'community/q-a/'+result.id:'discussion/'+result.id;});
+    editor.querySelector('[name=title]').placeholder=isIdea?'Summarize your idea':isQa?'What do you need help with?':'Give your discussion a title';
+    editor.querySelector('[name=body]').placeholder=isIdea?'What should we improve?':isQa?'Describe the question, what you tried, and what you want to know…':'Share your thoughts and invite replies…';
+    panel.append(editor);
+  }else panel.append(gate(isIdea?'Sign in to submit feedback and vote.':isQa?'Sign in to ask a question and reply.':'Sign in to start a discussion and reply.'));
   content.append(panel);
 }
 function composePage(content,type){
-  const isIdea=type==='suggestions';
-  content.append(heading(isIdea?'SHARE AN IDEA':'START A DISCUSSION',isIdea?'提出建议':'发起话题',isIdea?'让好点子被看见，也让大家一起点赞。':'想聊游戏、晒成绩，还是问问大家？'));
+  const isIdea=type==='suggestions',isQa=type==='qa';
+  if(isIdea)content.append(heading('SHARE AN IDEA','Submit Feedback','Help us make Stellafolk better, one clear idea at a time.'));
+  else if(isQa)content.append(heading('ASK THE COMMUNITY','Ask a Question','Write a clear question and invite other stargazers to help.'));
+  else content.append(heading('START A DISCUSSION','Start a Discussion','Share a discovery, ask for opinions, or open a new conversation.'));
   compose(content,type);
 }
 function listAction(type){
-  const isIdea=type==='suggestions';
-  const action=el('a','forum-create-action',isIdea?'有好点子？写下建议 ↗':'有话想聊？发起话题 ↗');
-  action.href='#'+type+'/new';
+  const isIdea=type==='suggestions',isQa=type==='qa';
+  const action=el('a','forum-create-action',isIdea?'Share Feedback ↗':isQa?'Ask a Question ↗':'Start a Discussion ↗');
+  action.href=isIdea?'#suggestions/new':isQa?'#community/q-a/new':'#discussion/new';
   return action;
 }
 function voteButton(item){
@@ -76,38 +87,103 @@ function voteButton(item){
   vote.disabled=Boolean(item.voted);vote.setAttribute('aria-label',`为“${item.title}”点赞，当前 ${item.votes} 赞`);
   if(item.voted)vote.title='你已经点过赞';return vote;
 }
+function withoutQaMarker(value){return String(value||'').replace(/^\[\[QA\]\]\s*/,'');}
 async function suggestions(content){
   sectionTop(content,'suggestions');
-  const bar=el('div','forum-list-bar');const label=el('div','forum-list-label');label.append(el('h2','','建议列表'),el('span','','按点赞排序'));bar.append(label,listAction('suggestions'));content.append(bar);
-  const list=el('div','club-list idea-list');content.append(list);list.append(notice('正在读取建议…'));
-  try{const {items}=await request('/api/suggestions');list.replaceChildren();if(!items.length)list.append(notice('还没有建议，来发布第一篇吧。'));
-    for(const item of items){const card=el('article','club-card idea-card');const body=el('div','club-card-content');const link=el('a','forum-title',item.title);link.href='#suggestions/'+item.id;body.append(postMeta(item),link,el('p','forum-excerpt',item.body));const footer=el('div','forum-row-footer');footer.append(el('span','','建议 · '+time(item.createdAt)),el('a','forum-open','查看建议 →'));footer.lastChild.href=link.href;body.append(footer);card.append(voteButton(item),body);list.append(card);}
+  const bar=el('div','forum-list-bar');const label=el('div','forum-list-label');label.append(el('h2','','Feedback Board'),el('span','','Sorted by votes'));bar.append(label,listAction('suggestions'));content.append(bar);
+  const list=el('div','club-list idea-list');content.append(list);list.append(notice('Loading feedback…'));
+  try{const {items}=await request('/api/suggestions');list.replaceChildren();if(!items.length)list.append(notice('No feedback yet. Share the first idea.'));
+    for(const item of items){const card=el('article','club-card idea-card');const body=el('div','club-card-content');const link=el('a','forum-title',item.title);link.href='#suggestions/'+item.id;body.append(postMeta(item),link,el('p','forum-excerpt',item.body));const footer=el('div','forum-row-footer');footer.append(el('span','','Feedback · '+time(item.createdAt)),el('a','forum-open','Open feedback →'));footer.lastChild.href=link.href;body.append(footer);card.append(voteButton(item),body);list.append(card);}
   }catch(error){list.replaceChildren(notice(friendlyError(error)));}
 }
 async function discussion(content){
   sectionTop(content,'discussion');
-  const bar=el('div','forum-list-bar');const label=el('div','forum-list-label');label.append(el('h2','','全部帖子'),el('span','','最新发布'));bar.append(label,listAction('discussion'));content.append(bar);
-  const list=el('div','club-list forum-list');content.append(list);list.append(notice('正在读取帖子…'));
-  try{const {items}=await request('/api/topics');list.replaceChildren();if(!items.length)list.append(notice('还没有帖子，来发第一篇吧。'));
-    for(const item of items){const card=el('article','club-card topic-card');const body=el('div','club-card-content');const link=el('a','forum-title',item.title);link.href='#discussion/'+item.id;body.append(postMeta(item),link,el('p','forum-excerpt',item.body));const footer=el('div','forum-row-footer');footer.append(el('span','forum-reply-count',`${item.replyCount} 条回复`),el('a','forum-open','进入讨论 →'));footer.lastChild.href=link.href;body.append(footer);card.append(body);list.append(card);}
+  const bar=el('div','forum-list-bar');const label=el('div','forum-list-label');label.append(el('h2','','Latest Discussions'),el('span','','Newest first'));bar.append(label,listAction('discussion'));content.append(bar);
+  const list=el('div','club-list forum-list');content.append(list);list.append(notice('Loading discussions…'));
+  try{const {items}=await request('/api/topics');const posts=items.filter(item=>!String(item.body||'').startsWith('[[QA]]'));list.replaceChildren();if(!posts.length)list.append(notice('No discussions yet. Start the first one.'));
+    for(const item of posts){const card=el('article','club-card topic-card');const body=el('div','club-card-content');const link=el('a','forum-title',item.title);link.href='#discussion/'+item.id;body.append(postMeta(item),link,el('p','forum-excerpt',withoutQaMarker(item.body)));const footer=el('div','forum-row-footer');footer.append(el('span','forum-reply-count',item.replyCount+' replies'),el('a','forum-open','Open discussion →'));footer.lastChild.href=link.href;body.append(footer);card.append(body);list.append(card);}
   }catch(error){list.replaceChildren(notice(friendlyError(error)));}
 }
 async function suggestionDetail(content,id){
-  sectionTop(content,'suggestions');const back=el('a','forum-back','← 返回建议列表');back.href='#suggestions';content.append(back);
-  const container=el('div','forum-detail-wrap');content.append(container);container.append(notice('正在读取建议…'));
+  sectionTop(content,'suggestions');const back=el('a','forum-back','← Back to Site Feedback');back.href='#suggestions';content.append(back);
+  const container=el('div','forum-detail-wrap');content.append(container);container.append(notice('Loading feedback…'));
   try{const {item}=await request('/api/suggestions/'+id);container.replaceChildren();const card=el('article','club-card forum-detail');const body=el('div','club-card-content');body.append(postMeta(item),el('h2','forum-detail-title',item.title),el('p','forum-detail-body',item.body));card.append(voteButton(item),body);container.append(card);}
   catch(error){container.replaceChildren(notice(friendlyError(error)));}
 }
 function replyRow(reply){const row=el('article','club-reply');row.append(postMeta(reply),el('p','',reply.body));return row;}
-async function topicDetail(content,id){
-  sectionTop(content,'discussion');const back=el('a','forum-back','← 返回帖子列表');back.href='#discussion';content.append(back);
-  const container=el('div','forum-detail-wrap');content.append(container);container.append(notice('正在读取帖子…'));
-  try{const {item}=await request('/api/topics/'+id);container.replaceChildren();const card=el('article','club-card forum-detail');const body=el('div','club-card-content');body.append(postMeta(item),el('h2','forum-detail-title',item.title),el('p','forum-detail-body',item.body));card.append(body);container.append(card);
-    const section=el('section','forum-replies-section');const header=el('div','forum-list-bar');const title=el('h2','',`回复 · ${item.replyCount}`);header.append(title);section.append(header);const replies=el('div','club-replies');section.append(replies);container.append(section);
-    async function reloadReplies(){replies.replaceChildren(notice('正在读取回复…'));try{const data=await request(`/api/topics/${id}/replies`);replies.replaceChildren();title.textContent=`回复 · ${data.items.length}`;if(!data.items.length)replies.append(notice('还没有回复，来说第一句吧。'));for(const reply of data.items)replies.append(replyRow(reply));}catch(error){replies.replaceChildren(notice(friendlyError(error)));}}
+async function renderTopicDetail(content,id,type='discussion'){
+  const isQa=type==='qa';
+  sectionTop(content,type);const back=el('a','forum-back',isQa?'← Back to Q&A':'← Back to Discussions');back.href=isQa?'#community/q-a':'#discussion';content.append(back);
+  const container=el('div','forum-detail-wrap');content.append(container);container.append(notice('Loading conversation…'));
+  try{const {item}=await request('/api/topics/'+id);container.replaceChildren();const card=el('article','club-card forum-detail');const body=el('div','club-card-content');body.append(postMeta(item),el('h2','forum-detail-title',item.title),el('p','forum-detail-body',withoutQaMarker(item.body)));card.append(body);container.append(card);
+    const section=el('section','forum-replies-section');const header=el('div','forum-list-bar');const title=el('h2','',`Replies · ${item.replyCount}`);header.append(title);section.append(header);const replies=el('div','club-replies');section.append(replies);container.append(section);
+    async function reloadReplies(){replies.replaceChildren(notice('Loading replies…'));try{const data=await request(`/api/topics/${id}/replies`);replies.replaceChildren();title.textContent=`Replies · ${data.items.length}`;if(!data.items.length)replies.append(notice('No replies yet. Start the conversation.'));for(const reply of data.items)replies.append(replyRow(reply));}catch(error){replies.replaceChildren(notice(friendlyError(error)));}}
     await reloadReplies();
-    if(user){const replyForm=el('form','club-reply-form');const label=el('label','','写回复');const field=el('textarea');field.required=true;field.maxLength=1000;field.rows=3;field.placeholder='说说你的看法…';label.append(field);const send=el('button','','发送回复');send.type='submit';const status=el('p','club-form-status');status.setAttribute('role','status');replyForm.append(label,send,status);replyForm.addEventListener('submit',async event=>{event.preventDefault();send.disabled=true;status.textContent='正在发送…';try{await request(`/api/topics/${id}/replies`,{method:'POST',body:JSON.stringify({body:field.value.trim()})});field.value='';status.textContent='回复成功';await reloadReplies();}catch(error){status.textContent=friendlyError(error);}finally{send.disabled=false;}});section.append(replyForm);}else section.append(gate('登录后可以参与回复。'));
+    if(user){const replyForm=el('form','club-reply-form');const label=el('label','','Your reply');const field=el('textarea');field.required=true;field.maxLength=1000;field.rows=3;field.placeholder='Write your reply…';label.append(field);const send=el('button','','Post Reply');send.type='submit';const status=el('p','club-form-status');status.setAttribute('role','status');replyForm.append(label,send,status);replyForm.addEventListener('submit',async event=>{event.preventDefault();send.disabled=true;status.textContent='Posting…';try{await request(`/api/topics/${id}/replies`,{method:'POST',body:JSON.stringify({body:field.value.trim()})});field.value='';status.textContent='Reply posted';await reloadReplies();}catch(error){status.textContent=friendlyError(error);}finally{send.disabled=false;}});section.append(replyForm);}else section.append(gate('Sign in to join the conversation.'));
   }catch(error){container.replaceChildren(notice(friendlyError(error)));}
+}
+async function topicDetail(content,id){await renderTopicDetail(content,id,'discussion');}
+async function qaDetail(content,id){await renderTopicDetail(content,id,'qa');}
+function makeFaqItem(question,answer,linkText,linkHref){
+  const details=el('details','community-faq');const summary=el('summary','',question);const body=el('div','community-faq__body');body.append(el('p','',answer));if(linkText){const link=el('a','community-faq__link',linkText);link.href=linkHref;body.append(link);}details.append(summary,body);return details;
+}
+async function qaPage(content){
+  sectionTop(content,'qa');
+  const quickHead=el('div','community-block-head');quickHead.append(el('h2','','Quick Answers'),el('span','','Common questions'));content.append(quickHead);
+  const faqList=el('div','community-faq-list');
+  faqList.append(
+    makeFaqItem('How do I start playing?','Open Lobby and choose any of the five games. The Level Directory keeps every current game in one place.','Open Level Directory →','#games'),
+    makeFaqItem('How do titles and achievements work?','Play games, finish quick matches, join discussions and share ideas to unlock titles. Your recent journey and unlocked titles live under your account.','Open My Journey →','#achievements'),
+    makeFaqItem('Where do Daily Briefing and Sky Calendar get their data?','Daily Briefing fetches NASA’s public RSS feed and converts times to your local timezone. Sky Calendar combines NASA meteor and eclipse dates with local astronomical calculations.','Open Sky Calendar →','#sky-calendar'),
+    makeFaqItem('Can I use the site without a VPN?','Sky Calendar and its event details run fully inside Stellafolk. Daily Briefing links to NASA unless content is cached; if NASA is unreachable, the most recent snapshot remains available.')
+  );content.append(faqList);
+  const bar=el('div','forum-list-bar');const label=el('div','forum-list-label');label.append(el('h2','','Community Questions'),el('span','','Recent questions'));bar.append(label,listAction('qa'));content.append(bar);
+  const list=el('div','club-list forum-list qa-list');content.append(list);list.append(notice('Loading questions…'));
+  try{const {items}=await request('/api/topics');const questions=items.filter(item=>String(item.body||'').startsWith('[[QA]]'));list.replaceChildren();if(!questions.length)list.append(notice('No community questions yet. Ask the first one.'));
+    for(const item of questions){const card=el('article','club-card topic-card');const body=el('div','club-card-content');const link=el('a','forum-title',item.title);link.href='#community/q-a/'+item.id;body.append(postMeta(item),link,el('p','forum-excerpt',withoutQaMarker(item.body)));const footer=el('div','forum-row-footer');footer.append(el('span','forum-reply-count',item.replyCount+' replies'),el('a','forum-open','Open question →'));footer.lastChild.href=link.href;body.append(footer);card.append(body);list.append(card);}
+  }catch(error){list.replaceChildren(notice(friendlyError(error)));}
+}
+function rulesPage(content){
+  sectionTop(content,'rules');
+  const principles=el('div','community-principles');
+  const entries=[
+    ['01','Be kind and curious','Treat every stargazer with respect. Disagree with ideas, never attack people.'],
+    ['02','Share safely','Protect personal information and never pressure anyone to share contact details or location.'],
+    ['03','Keep it useful','Keep questions, discussions and feedback on topic, specific and free of spam.'],
+    ['04','Report concerns','Use reports and blocking when something feels unsafe. Moderators review every report.']
+  ];
+  for(const [number,title,copy] of entries){const item=el('article','community-principle');item.append(el('span','community-principle__number',number),el('h3','',title),el('p','',copy));principles.append(item);}content.append(principles);
+  const grid=el('div','community-rules-grid');
+  const sections=[
+    ['Community Rules',[
+      'No harassment, hate speech, threats, bullying or targeted abuse.',
+      'No spam, scams, malware, deceptive links or repeated promotional posts.',
+      'No impersonation, fake accounts or attempts to bypass moderation.',
+      'Keep discussion constructive. Do not derail threads or flood replies.',
+      'Respect copyright and always credit the source of images and text.'
+    ]],
+    ['Privacy & Minors',[
+      'Never post your own or another person’s private information, home address, school or personal contact details.',
+      'If you are a minor, get permission from a parent or guardian before creating an account or joining community features.',
+      'Never ask minors for private information, photos or private conversations.',
+      'Report any contact, grooming attempt or suspicious request immediately.'
+    ]],
+    ['Reporting, Blocking & Appeals',[
+      'Use the report and block tools when available, and contact the site team through Site Feedback for urgent concerns.',
+      'Reports are reviewed for context. Misuse of reporting tools is also against the rules.',
+      'Enforcement can include content removal, a warning, feature restrictions or account suspension.',
+      'If you believe a moderation decision was made in error, use Site Feedback to request a review.'
+    ]],
+    ['Content, Sources & Attribution',[
+      'Cite NASA, observatory or news sources when sharing space facts and images.',
+      'Do not upload illegal content, private material or copyrighted work you do not have permission to share.',
+      'Sky Calendar and Daily Briefing are educational tools. Always follow local safety guidance when observing.',
+      'For immediate danger, contact local emergency services rather than relying on site moderators.'
+    ]]
+  ];
+  for(const [title,points] of sections){const card=el('section','community-rule-section');card.append(el('h2','',title));const list=el('ul');for(const point of points)list.append(el('li','',point));card.append(list);grid.append(card);}content.append(grid);
+  const note=el('div','community-rules-note');note.append(el('strong','','How enforcement works'),el('p','','Reports are reviewed by moderators. We may remove content, warn accounts, restrict features or suspend accounts to protect the community.'));content.append(note);
+  const actions=el('div','community-rule-actions');for(const [label,href] of [['Ask a Question','#community/q-a'],['Browse Discussions','#discussion'],['Share Feedback','#suggestions/new']]){const link=el('a','community-rule-button',label+' →');link.href=href;actions.append(link);}content.append(actions);
 }
 async function leaderboard(content){
   content.append(heading('HIGH SCORE CLUB','游戏排行榜','先看快速匹配胜场，再逛五款游戏的最高分。游客可以看榜，登录玩家才能留下战绩。'));
@@ -216,18 +292,34 @@ async function profile(content){
   content.append(makeButton('退出登录',async()=>{try{await request('/api/logout',{method:'POST'});}catch{}clearSession();syncAdminLink();window.location.href='./index.html';},'profile-logout'));
 }
 async function renderCurrent(){
-  const route=location.hash.slice(1),detail=/^(suggestions|discussion)\/(new|\d+)$/.exec(route),base=detail?.[1]||route,visible=routes.has(base);
+  const route=location.hash.slice(1);
+  const qaMatch=/^community\/q-a(?:\/(new|\d+))?$/.exec(route);
+  const normalDetail=/^(suggestions|discussion)\/(new|\d+)$/.exec(route);
+  const detail=qaMatch&&qaMatch[1]?['','qa',qaMatch[1]]:normalDetail;
+  const base=qaMatch?'qa':route==='community/rules'?'rules':normalDetail?.[1]||route;
+  const visible=routes.has(base);
+  const communityMode=visible&&['suggestions','discussion','qa','rules'].includes(base);
+  const competeMode=visible&&base==='leaderboard';
   page.hidden=!visible;
+  page.classList.toggle('community-scope',communityMode);
+  page.classList.toggle('compete-scope',competeMode);
   if(!visible)return;
   if(base==='account'){location.hash='profile';return;}
   $('#lobby').hidden=true;$('#game-screen').hidden=true;
-  const content=el('div');content.id='club-content';$('#club-content').replaceWith(content);
-  const labels={suggestions:'意见留言',discussion:'玩家社区',leaderboard:'排行榜',notifications:'消息通知',account:'个人信息管理',profile:'个人信息管理',history:'对局记录',achievements:'成就称号'};
+  const content=el('div',communityMode?'community-panel':competeMode?'compete-panel':'');content.id='club-content';$('#club-content').replaceWith(content);
+  const labels={suggestions:'Site Feedback',discussion:'Discussions',qa:'Q&A',rules:'Rules & Safety',leaderboard:'排行榜',notifications:'消息通知',account:'个人信息管理',profile:'个人信息管理',history:'对局记录',achievements:'成就称号'};
   $('#club-location').textContent=labels[base];
   document.querySelectorAll('[data-club-nav]').forEach(link=>link.classList.toggle('active',link.dataset.clubNav===base));
-  if(detail){if(detail[2]==='new')composePage(content,base);else if(base==='suggestions')await suggestionDetail(content,detail[2]);else await topicDetail(content,detail[2]);}
+  if(detail){
+    if(detail[2]==='new')composePage(content,base);
+    else if(base==='suggestions')await suggestionDetail(content,detail[2]);
+    else if(base==='qa')await qaDetail(content,detail[2]);
+    else await topicDetail(content,detail[2]);
+  }
   else if(base==='suggestions')await suggestions(content);
   else if(base==='discussion')await discussion(content);
+  else if(base==='qa')await qaPage(content);
+  else if(base==='rules')rulesPage(content);
   else if(base==='leaderboard')await leaderboard(content);
   else if(base==='notifications')await notifications(content);
   else if(base==='profile')await profile(content);

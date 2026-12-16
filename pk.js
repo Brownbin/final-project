@@ -10,7 +10,9 @@ page.hidden = true;
 page.innerHTML = '<nav class="club-breadcrumb" aria-label="当前位置"><a href="#games">← 游戏大厅</a><span>好友 PK</span></nav><div id="pk-content"></div>';
 document.querySelector('#game-screen').before(page);
 
+page.classList.add('compete-scope');
 const content = page.querySelector('#pk-content');
+content.classList.add('compete-panel');
 const make = (tag, className, text) => { const node = document.createElement(tag);node.className = className;if(text!==undefined)node.textContent=text;return node; };
 let me = null, room = null, localScore = null, pendingHits = 0, hitBuffer = [], hitSending = false, hitTimer = 0, finalSyncedRound = 0;
 let routeId = 0, pollTimer = 0, tickTimer = 0, polling = false, clockOffset = 0;
