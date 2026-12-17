@@ -1,14 +1,24 @@
-import { mkdir, copyFile, rm, readFile, readdir, access } from 'node:fs/promises';
+import { mkdir, copyFile, rm, readFile, readdir, access, lstat, realpath } from 'node:fs/promises';
+import { stageFlightAssets } from './stage-flight-assets.mjs';
 import { dirname, resolve, join } from 'node:path';
-const root = resolve(import.meta.dirname, '..');
-const out = join(root, 'dist');
-await rm(out, { recursive:true, force:true });
+const root = await realpath(resolve(import.meta.dirname, '..'));
+const args = process.argv.slice(2);
+if (args.length > 1 || args.some(arg => arg !== '--worker')) throw Error('Usage: node scripts/build-pages.mjs [--worker]');
+const worker = args.includes('--worker');
+const out = join(root, worker ? 'dist-worker' : 'dist');
+try {
+  const target = await lstat(out);
+  if (!target.isDirectory() || target.isSymbolicLink() || await realpath(out) !== out) throw Error('Refusing to replace a non-canonical output directory');
+  await rm(out, {recursive:true});
+} catch (error) {
+  if (error.code !== 'ENOENT') throw error;
+}
 await mkdir(out, { recursive:true });
-for (const file of ['index.html','welcome.html','auth.html','admin.html','styles.css','theme.css','home-layout.css','lobby-cosmos.css','cosmos-header.css','daily-briefing.css','sky-calendar.css','community-pages.css','compete-pages.css','community.css','pk.css','match.css','friends.css','navigation.css','icons.css','admin.css','admin.js','app.js','pk.js','match.js','friends.js','daily-briefing.js','sky-calendar.js','navigation.js','icons.js','beijing-time.js','pk-core.js','aim.js','aim-core.js','core.js','community.js','community-transport.js','community-config.js','firebase-config.js','firebase-adapter.js']) {
+for (const file of ['index.html','welcome.html','auth.html','admin.html','styles.css','theme.css','home-layout.css','lobby-cosmos.css','cosmos-header.css','daily-briefing.css','daily-challenge.css','sky-calendar.css','community-pages.css','compete-pages.css','community.css','pk.css','match.css','friends.css','navigation.css','icons.css','admin.css','admin.js','app.js','pk.js','match.js','friends.js','daily-briefing.js','daily-challenge.js','daily-challenge-core.js','sky-calendar.js','star-map.js','star-map-data.js','star-map-scene.js','star-map.css','night-sky.css','night-sky.js','night-sky-model.js','night-sky-stars.js','night-sky-view.js','navigation.js','icons.js','beijing-time.js','pk-core.js','aim.js','aim-core.js','core.js','community.js','community-transport.js','community-config.js','firebase-config.js','firebase-adapter.js']) {
   await copyFile(join(root,file),join(out,file));
 }
 const assets = [
-  'portrait-1.jpg', 'portrait-2.jpg', 'portrait-3.jpg', 'portrait-4.jpg', 'portrait-5.jpg',
+  ...Array.from({length:6}, (_, i) => `game-planets/avatar-${i + 1}.png`),
   'arcade-icon.svg', 'player-avatar.svg', 'visitor-avatar.svg',
   'daily/micah-jones.jpg', 'daily/hubble-sn2023ono.jpg', 'daily/apod-lbn-777.jpg',
   'daily/aqua-punjab-fires.jpg', 'daily/jsc-interns-2026.jpg',
@@ -46,9 +56,9 @@ for (const planet of ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 
     await copyFile(join(root, 'assets', 'landing', 'voices', `${planet}-${line}.mp3`), join(voiceDir, `${planet}-${line}.mp3`));
   }
 }
-console.log(`Built static Pages site in ${out}`);
-
-await copyFile(join(root,'cloudflare','_routes.json'),join(out,'_routes.json'));
+const count=await stageFlightAssets(root,out);
+if(!worker)await copyFile(join(root,'cloudflare','_routes.json'),join(out,'_routes.json'));
+console.log('Built '+(worker?'Workers':'Pages')+' site in '+out+'; '+count+' allowlisted flight assets.');
 
 // A missing module is otherwise served as HTML by Pages and prevents all games from loading.
 for (const file of (await readdir(out)).filter(name => name.endsWith('.js'))) {

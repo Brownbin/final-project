@@ -1,3 +1,5 @@
+// Keep unfinished routes available for future development without advertising them.
+const hiddenPreviewRoutes = new Set(['#search', '#journey', '#settings', '#star-map/profiles']);
 const sections = [
   {
     key: 'lobby',
@@ -15,9 +17,14 @@ const sections = [
     href: '#star-map',
     items: [
       { label: 'Solar System Overview', href: '#star-map' },
-      { label: 'Celestial Profiles', href: '#star-map/profiles' },
-      { label: 'Modeling Center', href: '#star-map/modeling' }
+      { label: 'Celestial Profiles', href: '#star-map/profiles' }
     ]
+  },
+  {
+    key: 'night-sky',
+    label: 'Night Sky',
+    href: '#night-sky',
+    items: [{ label: 'Live Sky', href: '#night-sky' }]
   },
   {
     key: 'news',
@@ -77,7 +84,7 @@ const toolDirectories = {
   }
 };
 
-const pageSelectors = ['#lobby', '#game-screen', '#club-page', '#pk-page', '#match-page', '#online-page', '#friends-page', '#daily-briefing-page', '#sky-calendar-page'];
+const pageSelectors = ['#lobby', '#game-screen', '#club-page', '#pk-page', '#match-page', '#online-page', '#friends-page', '#daily-briefing-page', '#sky-calendar-page', '#star-map-page', '#night-sky-page', '#daily-challenge-page'];
 const placeholder = document.querySelector('#route-placeholder');
 const directoryList = document.querySelector('#sf-directory-list');
 const directoryLabel = document.querySelector('#sf-directory-label');
@@ -115,13 +122,16 @@ function resolveRoute(route) {
   });
 
   if (!clean || clean === 'games' || clean === 'lobby') return sectionResult('lobby', '#games');
-  if (clean === 'daily-challenge') return { ...sectionResult('lobby', '#daily-challenge'), placeholder: true };
+  if (['tap', 'merge', 'flap', 'puzzle', 'aim'].includes(clean)) return sectionResult('lobby', '#games');
+  if (clean === 'daily-challenge' || clean === 'daily-challenge/play') return sectionResult('lobby', '#daily-challenge');
   if (clean === 'events') return { ...sectionResult('lobby', '#events'), placeholder: true };
 
-  if (clean === 'star-map') return { ...sectionResult('star-map', '#star-map'), placeholder: true };
-  if (clean === 'star-map/profiles') return { ...sectionResult('star-map', '#star-map/profiles'), placeholder: true };
+  if (clean === 'star-map') return sectionResult('star-map', '#star-map');
+  if (clean === 'star-map/profiles') return sectionResult('star-map', '#star-map/profiles');
   if (clean === 'star-map/modeling') return { ...sectionResult('star-map', '#star-map/modeling'), placeholder: true };
   if (clean.startsWith('star-map/')) return blank('star-map', 'Star Map', null);
+
+  if (clean === 'night-sky') return sectionResult('night-sky', '#night-sky');
 
   if (clean === 'news' || clean === 'daily-briefing') return sectionResult('news', '#news');
   if (clean === 'sky-calendar') return sectionResult('news', '#sky-calendar');
@@ -153,6 +163,7 @@ function renderDirectory(context) {
   if (directoryList) {
     directoryList.replaceChildren();
     for (const item of context.directory.items) {
+      if (hiddenPreviewRoutes.has(item.href)) continue;
       const listItem = document.createElement('li');
       listItem.className = 'sf-directory__item';
       const link = document.createElement('a');
@@ -183,6 +194,9 @@ function syncPrimaryNavigation(context) {
 
 function syncPlaceholder(context) {
   if (!placeholder) return;
+  const events = context.active === '#events';
+  placeholder.querySelector('.events-empty').hidden = !events;
+  placeholder.querySelector('.route-placeholder-note').hidden = events;
   placeholder.hidden = !context.placeholder;
   document.body.classList.toggle('sf-placeholder-route', context.placeholder);
   if (!context.placeholder) return;
@@ -239,7 +253,7 @@ function renderMobileDrawer() {
     <div class="sf-mobile-drawer__section">Primary</div>
     ${primary}
     <div class="sf-mobile-drawer__section">Tools</div>
-    <a class="sf-mobile-drawer__link" href="#search"><span>Search</span></a>
+    ${hiddenPreviewRoutes.has('#search') ? '' : '<a class="sf-mobile-drawer__link" href="#search"><span>Search</span></a>'}
     <a class="sf-mobile-drawer__link" href="#notifications"><span>Notifications</span></a>
     <a class="sf-mobile-drawer__link" href="#friends"><span>Messages</span></a>
     <button class="sf-mobile-drawer__link" type="button" data-mobile-sound><span>Sound</span><span data-mobile-sound-state>${soundOn ? 'On' : 'Muted'}</span></button>

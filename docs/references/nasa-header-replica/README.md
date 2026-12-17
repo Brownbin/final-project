@@ -15,7 +15,7 @@
 | `assets/nasa-logo.svg` | 本地 NASA Logo（下载自 NASA 官网公开资源） |
 | `assets/PublicSans-*.woff2` | 页面使用的 Public Sans 字体 |
 
-本地预览：<http://127.0.0.1:4190/nasa-header-replica/index.html>
+预览：在浏览器打开本目录的 [index.html](index.html)。这里是历史参考，不参与正式站构建。
 
 ## 截图里哪些代码真正有用
 

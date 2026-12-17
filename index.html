@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#030818"><meta name="description" content="Stellafolk 星际游戏厅：五款小游戏、好友对战、排行榜和玩家社区。"><title>Stellafolk · 星际游戏厅</title><link rel="icon" href="./assets/arcade-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css?v=afterclass-art-1"><link rel="stylesheet" href="./theme.css?v=20261003-font2"><link rel="stylesheet" href="./home-layout.css?v=1"><link rel="stylesheet" href="./community.css?v=14"><link rel="stylesheet" href="./pk.css?v=4"><link rel="stylesheet" href="./match.css?v=4"><link rel="stylesheet" href="./icons.css?v=1"><link rel="stylesheet" href="./friends.css?v=3"><link rel="stylesheet" href="./navigation.css?v=3"><link rel="stylesheet" href="./lobby-cosmos.css?v=3"><link rel="stylesheet" href="./cosmos-header.css?v=2"><link rel="stylesheet" href="./daily-briefing.css?v=1"><link rel="stylesheet" href="./sky-calendar.css?v=1"><link rel="stylesheet" href="./community-pages.css?v=1"><link rel="stylesheet" href="./compete-pages.css?v=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#030818"><meta name="description" content="Stellafolk 星际游戏厅：五款小游戏、好友对战、排行榜和玩家社区。"><title>Stellafolk · 星际游戏厅</title><link rel="icon" href="./assets/arcade-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./styles.css?v=20261217-planets2"><link rel="stylesheet" href="./theme.css?v=20261003-font2"><link rel="stylesheet" href="./home-layout.css?v=1"><link rel="stylesheet" href="./community.css?v=14"><link rel="stylesheet" href="./pk.css?v=4"><link rel="stylesheet" href="./match.css?v=4"><link rel="stylesheet" href="./icons.css?v=1"><link rel="stylesheet" href="./friends.css?v=3"><link rel="stylesheet" href="./navigation.css?v=3"><link rel="stylesheet" href="./lobby-cosmos.css?v=20261217-ring-feature"><link rel="stylesheet" href="./daily-challenge.css?v=1"><link rel="stylesheet" href="./cosmos-header.css?v=20261217-nav-qa"><link rel="stylesheet" href="./daily-briefing.css?v=1"><link rel="stylesheet" href="./sky-calendar.css?v=1"><link rel="stylesheet" href="./community-pages.css?v=1"><link rel="stylesheet" href="./compete-pages.css?v=1"><link rel="stylesheet" href="./star-map.css?v=3"><link rel="stylesheet" href="./night-sky.css?v=1">
 <style id="landing-overlay-style">
 .landing-overlay{position:fixed;inset:0;z-index:100000;overflow:hidden;background:#01040f}
 .landing-overlay[hidden]{display:none!important}
@@ -69,7 +69,7 @@ body.landing-active{overflow:hidden}
   });
 
   const params = new URLSearchParams(location.search);
-  if (location.hash === '#lobby' || params.get('enter') === '1' || location.pathname.endsWith('/auth.html')) {
+  if ((/^#(?:lobby|games|online|match|pk(?:\/[A-Z2-9]{6})?|star-map(?:\/profiles)?|night-sky|daily-challenge(?:\/play)?)$/i.test(location.hash)) || params.get('enter') === '1' || location.pathname.endsWith('/auth.html')) {
     overlay.hidden = true;
     document.body.classList.remove('landing-active');
   } else {
@@ -81,11 +81,12 @@ body.landing-active{overflow:hidden}
 <header class="sf-site-header">
   <div class="sf-header__inner">
     <div class="sf-header__left">
-      <button class="sf-icon-button sf-mobile-search-toggle" id="sf-mobile-search-toggle" type="button" aria-label="Open search" aria-expanded="false" aria-controls="sf-mobile-search"><span data-icon="search"></span></button>
+      <button class="sf-icon-button sf-mobile-search-toggle" id="sf-mobile-search-toggle" type="button" data-preview-disabled hidden aria-label="Open search" aria-expanded="false" aria-controls="sf-mobile-search"><span data-icon="search"></span></button>
       <nav class="sf-primary-nav" aria-label="Primary navigation">
         <ul class="sf-primary-nav__list">
           <li><a class="sf-primary-nav__link" href="#games" data-nav-section="lobby">Lobby</a></li>
           <li><a class="sf-primary-nav__link" href="#star-map" data-nav-section="star-map">Star Map</a></li>
+          <li><a class="sf-primary-nav__link" href="#night-sky" data-nav-section="night-sky">Night Sky</a></li>
           <li><a class="sf-primary-nav__link" href="#news" data-nav-section="news">News</a></li>
           <li><a class="sf-primary-nav__link" href="#discussion" data-nav-section="community">Community</a></li>
           <li><a class="sf-primary-nav__link" href="#leaderboard" data-nav-section="compete">Compete</a></li>
@@ -97,7 +98,7 @@ body.landing-active{overflow:hidden}
       <span class="sf-brand__word">Stellafolk</span>
     </a>
     <div class="sf-tools">
-      <form class="sf-search" id="sf-search-form" role="search" action="#" data-sf-search-form>
+      <form class="sf-search" id="sf-search-form" role="search" data-preview-disabled hidden action="#" data-sf-search-form>
         <label class="sf-sr-only" for="sf-search-input">Search Stellafolk</label>
         <input class="sf-search__input" id="sf-search-input" type="search" name="search" placeholder="Search" maxlength="100" autocomplete="off">
       </form>
@@ -108,9 +109,9 @@ body.landing-active{overflow:hidden}
         <a id="account-chip" class="sf-account-trigger" href="#profile" aria-label="Log in" aria-expanded="false" aria-controls="account-popover"><span class="account-chip-symbol" data-icon="user"></span></a>
         <div id="account-popover" class="sf-account-popover" role="group" aria-label="Account menu" hidden>
           <div class="sf-account-popover__head"><span>Account</span><strong id="account-menu-name">Guest</strong></div>
-          <a class="sf-account-link" href="#journey" data-account-link><span data-icon="stars"></span><span>My Journey</span></a>
+          <a class="sf-account-link" href="#journey" data-account-link data-preview-disabled hidden><span data-icon="stars"></span><span>My Journey</span></a>
           <a class="sf-account-link" href="#profile" data-account-link><span data-icon="user"></span><span>Profile</span></a>
-          <a class="sf-account-link" href="#settings" data-account-link><span data-icon="settings"></span><span>Settings</span></a>
+          <a class="sf-account-link" href="#settings" data-account-link data-preview-disabled hidden><span data-icon="settings"></span><span>Settings</span></a>
           <a class="sf-account-link account-admin-link" href="./admin.html" hidden><span data-icon="settings"></span><span>Admin</span></a>
           <button class="sf-account-link sf-account-link--logout" id="account-logout" type="button"><span data-icon="logout"></span><span>Log Out</span></button>
         </div>
@@ -118,7 +119,7 @@ body.landing-active{overflow:hidden}
       <button class="sf-icon-button sf-mobile-menu-toggle" id="sf-mobile-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sf-mobile-drawer"><span data-icon="menu"></span></button>
     </div>
   </div>
-  <div id="sf-mobile-search" class="sf-mobile-search" hidden>
+  <div id="sf-mobile-search" class="sf-mobile-search" data-preview-disabled hidden>
     <form class="sf-mobile-search__row" id="sf-mobile-search-form" role="search" action="#" data-sf-search-form>
       <label class="sf-sr-only" for="sf-mobile-search-input">Search Stellafolk</label>
       <input class="sf-mobile-search__input" id="sf-mobile-search-input" type="search" name="search" placeholder="Search Stellafolk" maxlength="100" autocomplete="off">
@@ -133,7 +134,44 @@ body.landing-active{overflow:hidden}
     <nav aria-label="Lobby directory"><ul id="sf-directory-list" class="sf-directory__list"></ul></nav>
   </div>
 </section>
-<section id="route-placeholder" class="route-placeholder" hidden aria-live="polite"><p class="sf-sr-only">This interface is not built yet.</p></section>
+<section id="night-sky-page" hidden aria-label="Night Sky 今晚观星">
+  <div class="ns-view" tabindex="0" aria-label="当前星空；方向键转向，正负键缩放，Home 恢复默认视角">
+    <canvas aria-hidden="true"></canvas>
+  </div>
+  <header class="ns-head">
+    <p class="ns-tag">Stellafolk / Live Sky · 中国城市</p><h1>今晚观星</h1>
+    <time class="ns-date"></time><p class="ns-status"></p>
+    <div class="ns-settings">
+      <label>城市 <select aria-label="选择观测城市"></select></label>
+      <button type="button" class="ns-control ns-overlay-toggle" aria-pressed="false">叠加模拟星位</button>
+      <button type="button" class="ns-control ns-panel-toggle" aria-expanded="false" aria-controls="night-sky-panel">地平线上</button>
+    </div>
+  </header>
+  <aside class="ns-panel" id="night-sky-panel" aria-label="天体清单与资料"></aside>
+  <nav class="ns-compass" aria-label="望向的方位"><button class="ns-mini" type="button" data-az="0">北 N</button><button class="ns-mini" type="button" data-az="90">东 E</button><button class="ns-mini" type="button" data-az="180">南 S</button><button class="ns-mini" type="button" data-az="270">西 W</button><span class="ns-legend ns-heading">南 180° / 仰角 27°</span></nav>
+  <div class="ns-view-controls" aria-label="星空视图控制"><button class="ns-mini" type="button" data-view="plus" aria-label="拉近">＋</button><button class="ns-mini" type="button" data-view="minus" aria-label="拉远">−</button><button class="ns-mini" type="button" data-view="home">复位</button></div>
+  <p class="ns-foot">拖拽或方向键转向 · 滚轮或双指缩放<br>星图按城市中心计算，不预测天气或光污染。</p>
+  <details class="ns-sources"><summary>数据与许可</summary><div class="ns-sources-links"></div></details>
+</section>
+<section id="star-map-page" hidden aria-label="Star Map 太阳系星图">
+  <header class="sm-head">
+    <div><p class="sm-label">Stellafolk · Deep Space Observatory</p><h1>太阳系星图</h1></div>
+    <p class="sm-head-note">太阳、八大行星与它们的运行轨道<br>可视化示意 · 大小、距离和位置不按真实比例</p>
+  </header>
+  <div class="sm-layout">
+    <div class="sm-view" tabindex="0" aria-label="3D 太阳系；方向键旋转，正负键缩放，Home 返回总览">
+      <div class="sm-labels"></div>
+      <div class="sm-view-hud"><span class="sm-status" aria-live="polite">太阳系总览</span><span>STELLAFOLK / SOL</span></div>
+      <p class="sm-key">拖拽旋转 · 滚轮或双指缩放</p>
+      <div class="sm-controls" aria-label="星图视角控制"><button type="button" data-star-action="zoom-in" aria-label="拉近">+</button><button type="button" data-star-action="zoom-out" aria-label="拉远">−</button><button type="button" data-star-action="overview" aria-label="返回太阳系总览">总览</button></div>
+      <div class="sm-fallback" role="status">正在打开 3D 太阳系…</div>
+    </div>
+    <aside class="sm-details" aria-label="天体资料"></aside>
+  </div>
+  <nav class="sm-nav" aria-label="选择天体"></nav>
+  <p class="sm-foot">纹理为程序化美术示意；天体位置不代表当前星历。AU 为地球与太阳平均距离的计量单位。</p>
+</section>
+<section id="route-placeholder" class="route-placeholder" hidden aria-live="polite"><p class="sf-sr-only route-placeholder-note">This interface is not built yet.</p><div class="events-empty" hidden><span class="events-empty__orbit" aria-hidden="true"><i></i></span><p class="events-empty__eyebrow">STELLAFOLK &middot; EVENTS</p><h1>暂无活动</h1><p>有新活动时，会在这里公布。</p><a href="#games">返回游戏大厅 <span aria-hidden="true">↗</span></a></div></section>
 <section id="daily-briefing-page" class="daily-briefing-page" hidden aria-label="Daily Briefing">
   <article class="daily-panel">
     <div class="daily-panel__inner">
@@ -179,10 +217,47 @@ body.landing-active{overflow:hidden}
 </section>
 <main id="lobby">
 <section class="hero"><div class="hero-copy"><span class="eyebrow"><i></i> STELLAFOLK · INTERSTELLAR ARCADE</span><h1>回到星海，<br><span class="underline">继续你的游戏旅程。</span></h1><p>欢迎回到 Stellafolk。<br>五款小游戏，一点小挑战，和朋友们一起在星空下找点乐子。</p><a class="primary-button" href="#games">进入游戏区 <span>↗</span></a><div class="hero-foot"><span class="hero-signal" aria-hidden="true">✦ ✧ ✦</span><span>友情提示：输了也还是好朋友。</span></div></div><div class="hero-art cosmic-hero" aria-hidden="true"><div class="cosmic-orbit cosmic-orbit--outer"></div><div class="cosmic-orbit cosmic-orbit--inner"></div><div class="cosmic-planet"><span class="cosmic-planet__ring"></span><span class="cosmic-planet__band band-one"></span><span class="cosmic-planet__band band-two"></span><span class="cosmic-planet__glint"></span></div><span class="cosmic-spark spark-a">✦</span><span class="cosmic-spark spark-b">✧</span><span class="cosmic-spark spark-c">✦</span><div class="cosmic-badge cosmic-badge--one"><strong>05</strong><span>ARCADE GAMES</span></div><div class="cosmic-badge cosmic-badge--two"><strong>✦</strong><span>PLAY UNDER THE STARS</span></div><span class="cosmic-caption">STELLAFOLK · ORBIT LOBBY</span></div></section>
-<section id="games" class="games-section"><div class="section-heading"><div><span class="eyebrow">PICK YOUR PLAY</span><h2>今天，玩点什么？<span>05</span></h2><div class="lobby-presence"><span class="lobby-online"><i></i><strong id="online-total">—</strong> 人在线</span><a class="lobby-online-link" href="#online">看看谁在线 <span data-icon="arrow"></span></a></div></div><p>无需下载 · 点开即玩 · 手机也能玩</p></div><div class="game-grid">
+<section id="games" class="games-section"><div class="section-heading"><div><span class="eyebrow">PICK YOUR PLAY</span><h2>今天，玩点什么？<span>05</span></h2><div class="lobby-presence"><span class="lobby-online"><i></i><strong id="online-total">—</strong> 人在线</span><a class="lobby-online-link" href="#online">看看谁在线 <span data-icon="arrow"></span></a></div></div><p>无需下载 · 点开即玩 · 手机也能玩</p></div>
+<section class="flight-hero" aria-labelledby="flight-hero-title">
+  <div class="flight-hero__vista" aria-hidden="true">
+    <svg class="flight-hero__craft" viewBox="0 0 600 340" fill="none" focusable="false">
+      <defs>
+        <linearGradient id="flightHull" x1="104" y1="287" x2="474" y2="48" gradientUnits="userSpaceOnUse"><stop stop-color="#172749"/><stop offset=".52" stop-color="#849fbb"/><stop offset="1" stop-color="#edf6ff"/></linearGradient>
+        <linearGradient id="flightMetal" x1="255" y1="88" x2="327" y2="246" gradientUnits="userSpaceOnUse"><stop stop-color="#d5e7f1"/><stop offset="1" stop-color="#213858"/></linearGradient>
+        <linearGradient id="flightTail" x1="29" y1="312" x2="307" y2="182" gradientUnits="userSpaceOnUse"><stop stop-color="#58b1ff" stop-opacity="0"/><stop offset=".68" stop-color="#76c8ff" stop-opacity=".7"/><stop offset="1" stop-color="#fff1aa"/></linearGradient>
+      </defs>
+      <g transform="rotate(-11 299 174)">
+        <path d="M151 221 271 186 285 198 177 246 60 287 23 317 107 270 199 226 169 231 7 300Z" fill="url(#flightTail)" opacity=".75"/>
+        <path d="M137 247 249 203M73 294l150-76M187 263l101-53" stroke="url(#flightTail)" stroke-width="3" stroke-linecap="round"/>
+        <path d="M511 77 370 112 230 131 160 152 100 199 183 185 205 207 182 239 268 221 311 234 373 181 454 143Z" fill="#0c172e" stroke="#334b68" stroke-width="2"/>
+        <path d="M522 70 388 93 265 100 181 132 119 175 215 157 241 174 199 213 290 195 326 204 370 166 462 128Z" fill="url(#flightHull)" stroke="#b7d6e6" stroke-opacity=".66" stroke-width="2"/>
+        <path d="M511 79 408 113 351 144 270 166 209 199 286 181 312 189 349 166 380 140 445 127Z" fill="#294566" stroke="#809fb8" stroke-width="1"/>
+        <path d="M484 88 400 97 343 104 296 128 268 154 343 135 405 108Z" fill="url(#flightMetal)" stroke="#bad0e1" stroke-width="1"/>
+        <path d="M447 95 378 104 345 119 382 117 419 109Z" fill="#081728" stroke="#79cbee" stroke-width="1.5"/>
+        <path d="M337 108 267 113 194 143 229 142 250 151 292 134Z" fill="#273e5c" stroke="#a7c3d7"/>
+        <path d="M188 155 131 173 213 156 228 165M303 186l27 6 24-19M460 126l-19-2-35 19" stroke="#e2c18a" stroke-width="2" opacity=".75"/>
+        <path d="M228 195 213 202M281 187l-25 9M313 194l-26 10" stroke="#ffd28b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M234 147 252 143M258 139l25-10M301 168l31-9M354 149l19-9M416 113l20-9" stroke="#b8dcf4" stroke-width="1.5" opacity=".78"/>
+      </g>
+    </svg>
+    <div class="flight-hero__telemetry"><span class="flight-hero__mark"></span><span>SATURN TRANSIT<br><b>RING SECTOR 06</b></span></div>
+  </div>
+  <div class="flight-hero__copy">
+    <div class="flight-hero__label"><span></span> STELLAFOLK 原创旗舰游戏</div>
+    <p class="flight-hero__series">SATURN RING TRANSIT</p>
+    <h2 id="flight-hero-title">穿越土星环</h2>
+    <p class="flight-hero__summary">驾驶飞船冲进土星环，在碎冰和陨石之间寻找生路。独自出航，或约朋友来一场双人空战。</p>
+    <div class="flight-hero__actions">
+      <a class="flight-hero__launch" href="/ring-transit/">进入飞船游戏 <span aria-hidden="true">↗</span></a>
+    </div>
+    <ul class="flight-hero__facts" aria-label="游戏特色"><li>3D 座舱视角</li><li>单机任务</li><li>双人 PK</li></ul>
+  </div>
+</section>
+<div class="game-grid">
 <button class="game-card" data-game="tap"><div class="card-art tap-art"><span class="card-tag">手速挑战</span><div class="tap-preview"><span></span><span class="mini-portrait p1"></span><span></span><span class="mini-portrait p2"></span><span></span><span></span><span></span><span></span><span class="mini-portrait p3"></span></div><span class="tap-pointer">↖</span><span class="art-word">CATCH ME!</span></div><div class="card-body"><div class="card-title"><h3>星港速点</h3><span data-icon="arrow"></span></div><p>从最底下一排开始，手速点亮星友头像。</p><div class="card-meta"><span>◷ 30 秒一局</span><span data-best="tap">最高 0 分</span></div></div></button>
 <button class="game-card" data-game="merge"><div class="card-art merge-art"><span class="card-tag">魔性合成</span><span class="merge-ball ball-a p2"></span><span class="merge-ball ball-b p1"></span><span class="merge-ball ball-c p3"></span><span class="merge-ball ball-d p5"></span><span class="merge-plus">+</span><span class="art-word">BIG FRIEND ENERGY</span></div><div class="card-body"><div class="card-title"><h3>星云合成</h3><span data-icon="arrow"></span></div><p>小头像碰一碰，合出你的终极大星球。</p><div class="card-meta"><span>◎ 碰撞升级</span><span data-best="merge">最高 0 分</span></div></div></button>
 <button class="game-card" data-game="flap"><div class="card-art flap-art"><span class="card-tag">快乐起飞</span><span class="cloud cloud-one"></span><span class="cloud cloud-two"></span><span class="preview-pipe pipe-one"></span><span class="preview-pipe pipe-two"></span><span class="flying-face p1"></span><span class="flight-lines">≋</span><span class="art-word">FLY, MY FRIEND</span></div><div class="card-body"><div class="card-title"><h3>星翼穿梭</h3><span data-icon="arrow"></span></div><p>轻轻一点，飞过星环。别急着落回星港。</p><div class="card-meta"><span>↑ 点击 / 空格</span><span data-best="flap">最高 0 分</span></div></div></button>
 <button class="game-card" data-game="puzzle"><div class="card-art puzzle-art"><span class="card-tag">脑力进化</span><div class="puzzle-preview"><span class="p1">2</span><span class="p2">4</span><span class="p3">8</span><span class="p5">16</span></div><span class="art-word">SAME FACE, NEW LEVEL</span></div><div class="card-body"><div class="card-title"><h3>星海2048</h3><span data-icon="arrow"></span></div><p>相同插图合一合，看看友情能到哪一级。</p><div class="card-meta"><span>⌘ 滑动 / 方向键</span><span data-best="puzzle">最高 0 分</span></div></div></button>
-<button class="game-card aim-card" data-game="aim"><div class="card-art aim-art"><span class="card-tag">NEW · 定位训练</span><span class="aim-preview-target p1"></span><span class="aim-preview-cross">＋</span><span class="aim-preview-small p3"></span><span class="art-word">FIND YOUR FOCUS</span></div><div class="card-body"><div class="card-title"><h3>星际定位练习</h3><span data-icon="arrow"></span></div><p>把朋友变成圆靶，练一练你的精准手感。</p><div class="card-meta"><span>⊕ 静态 / 移动</span><span data-best="aim">最高 0 分</span></div></div></button></div><div class="lobby-actions"><a class="pk-lobby-banner" href="#pk"><span class="pk-lobby-icon">VS</span><span><strong>好友 PK · 约朋友同场比手速</strong><small>创建房间，30 秒见分晓</small></span><span class="pk-lobby-arrow">去挑战 <span data-icon="arrow"></span></span></a><a class="match-lobby-banner" href="#match"><span class="match-lobby-icon" data-icon="match"></span><span><strong>快速匹配 · 找个对手开一局</strong><small>选择游戏，在线配对</small></span><span class="match-lobby-arrow">开始匹配 <span data-icon="arrow"></span></span></a></div></section><section class="bottom-note"><span data-icon="sparkle"></span><div><strong>输赢不重要，朋友的表情很重要。</strong><p>所有最高分都保存在当前浏览器。再来一局，就当刚才是热身。</p></div><span class="note-smile" data-icon="stars"></span></section><footer><a class="brand" href="#">Stellafolk</a><span>MADE FOR FRIENDS. PLAY UNDER THE STARS.</span><span>今天也要闪闪发光。</span></footer></main>
-<section id="game-screen" hidden aria-label="游戏界面"><div class="game-topbar"><button id="back-button" class="quiet-button">← 返回大厅</button><span id="game-category" class="eyebrow"></span><button id="restart-button" class="quiet-button">↻ 重开</button></div><div class="play-heading"><h1 id="game-title"></h1><p id="game-description"></p></div><div class="scoreboard"><div><span>本局得分</span><strong id="score">0</strong></div><div><span>历史最佳</span><strong id="best">0</strong></div><div><span id="extra-label">状态</span><strong id="extra">准备</strong></div></div><div id="aim-options" hidden><label>训练模式<select id="aim-mode"><option value="flick">静态定位</option><option value="moving">移动追点</option></select></label><label>靶子大小<select id="aim-difficulty"><option value="random" selected>随机大小 · 默认</option><option value="easy">大靶 · 热身</option><option value="normal">中靶 · 标准</option><option value="hard">小靶 · 挑战</option></select></label><label>训练时长<select id="aim-duration"><option value="30">30 秒</option><option value="60">60 秒</option></select></label></div><div id="aim-stats" hidden><div><span>命中率</span><strong id="aim-accuracy">—</strong></div><div><span>平均命中用时</span><strong id="aim-reaction">—</strong></div><div><span>连续命中</span><strong id="aim-combo">—</strong></div><div><span>命中 / 点击</span><strong id="aim-hits">—</strong></div></div><div id="aim-legend" hidden><span>◎ 插图可以打</span><span>☄ 流星炸弹不要打 · 误击扣 100 分</span><span>误击 <strong id="aim-decoy-hits">0</strong> 次</span></div><div id="stage-wrap"><div id="game-stage"></div><div id="game-overlay" class="game-overlay"><div class="overlay-card"><span id="overlay-icon" data-icon="sparkle"></span><h2 id="overlay-title"></h2><p id="overlay-text"></p><button id="start-button" class="primary-button">开始游戏 →</button></div></div></div><p id="game-hint" class="game-hint"></p><div id="direction-pad" hidden><button data-dir="left" aria-label="向左">←</button><button data-dir="up" aria-label="向上">↑</button><button data-dir="down" aria-label="向下">↓</button><button data-dir="right" aria-label="向右">→</button></div><p class="play-footer">Stellafolk · 不服？再来一局。</p></section><!-- Based on Sweetfrog: https://github.com/AuR3L1US07/sweetfrog --><div id="toast" role="status"></div><script src="./assets/vendor/astronomy.browser.min.js"></script><script type="module" src="./icons.js?v=4"></script><script type="module" src="./app.js?v=20261216-cosmos"></script><script type="module" src="./community.js?v=20261217-compete"></script><script type="module" src="./pk.js?v=20261217-compete"></script><script type="module" src="./match.js?v=20261217-compete"></script><script type="module" src="./friends.js?v=20261216-header"></script><script type="module" src="./daily-briefing.js?v=20261216-1"></script><script type="module" src="./sky-calendar.js?v=20261216-1"></script><script type="module" src="./navigation.js?v=20261217-sky"></script></body></html>
+<button class="game-card aim-card" data-game="aim"><div class="card-art aim-art"><span class="card-tag">NEW · 定位训练</span><span class="aim-preview-target p1"></span><span class="aim-preview-cross">＋</span><span class="aim-preview-small p3"></span><span class="art-word">FIND YOUR FOCUS</span></div><div class="card-body"><div class="card-title"><h3>星际定位练习</h3><span data-icon="arrow"></span></div><p>点击行星圆靶，练一练你的精准手感。</p><div class="card-meta"><span>⊕ 静态 / 移动</span><span data-best="aim">最高 0 分</span></div></div></button></div><div class="lobby-actions"><a class="pk-lobby-banner" href="#pk"><span class="pk-lobby-icon">VS</span><span><strong>好友 PK · 约朋友同场比手速</strong><small>创建房间，30 秒见分晓</small></span><span class="pk-lobby-arrow">去挑战 <span data-icon="arrow"></span></span></a><a class="match-lobby-banner" href="#match"><span class="match-lobby-icon" data-icon="match"></span><span><strong>快速匹配 · 找个对手开一局</strong><small>选择游戏，在线配对</small></span><span class="match-lobby-arrow">开始匹配 <span data-icon="arrow"></span></span></a></div></section><section class="bottom-note"><span data-icon="sparkle"></span><div><strong>输赢不重要，朋友的表情很重要。</strong><p>所有最高分都保存在当前浏览器。再来一局，就当刚才是热身。</p></div><span class="note-smile" data-icon="stars"></span></section><footer><a class="brand" href="#">Stellafolk</a><span>MADE FOR FRIENDS. PLAY UNDER THE STARS.</span><span>今天也要闪闪发光。</span></footer></main>
+<main id="daily-challenge-page" hidden aria-labelledby="daily-challenge-title"></main>
+<section id="game-screen" hidden aria-label="游戏界面"><div class="game-topbar"><button id="back-button" class="quiet-button">← 返回大厅</button><span id="game-category" class="eyebrow"></span><button id="restart-button" class="quiet-button">↻ 重开</button></div><div class="play-heading"><h1 id="game-title"></h1><p id="game-description"></p></div><div class="scoreboard"><div><span>本局得分</span><strong id="score">0</strong></div><div><span>历史最佳</span><strong id="best">0</strong></div><div><span id="extra-label">状态</span><strong id="extra">准备</strong></div></div><div id="aim-options" hidden><label>训练模式<select id="aim-mode"><option value="flick">静态定位</option><option value="moving">移动追点</option></select></label><label>靶子大小<select id="aim-difficulty"><option value="random" selected>随机大小 · 默认</option><option value="easy">大靶 · 热身</option><option value="normal">中靶 · 标准</option><option value="hard">小靶 · 挑战</option></select></label><label>训练时长<select id="aim-duration"><option value="30">30 秒</option><option value="60">60 秒</option></select></label></div><div id="aim-stats" hidden><div><span>命中率</span><strong id="aim-accuracy">—</strong></div><div><span>平均命中用时</span><strong id="aim-reaction">—</strong></div><div><span>连续命中</span><strong id="aim-combo">—</strong></div><div><span>命中 / 点击</span><strong id="aim-hits">—</strong></div></div><div id="aim-legend" hidden><span>◎ 行星头像可以打</span><span>☄ 流星炸弹不要打 · 误击扣 100 分</span><span>误击 <strong id="aim-decoy-hits">0</strong> 次</span></div><p class="daily-challenge-clock" id="daily-clock" hidden></p><div id="stage-wrap"><div id="game-stage"></div><div id="game-overlay" class="game-overlay"><div class="overlay-card"><span id="overlay-icon" data-icon="sparkle"></span><h2 id="overlay-title"></h2><p id="overlay-text"></p><button id="start-button" class="primary-button">开始游戏 →</button></div></div></div><p id="game-hint" class="game-hint"></p><div id="direction-pad" hidden><button data-dir="left" aria-label="向左">←</button><button data-dir="up" aria-label="向上">↑</button><button data-dir="down" aria-label="向下">↓</button><button data-dir="right" aria-label="向右">→</button></div><p class="play-footer">Stellafolk · 不服？再来一局。</p></section><!-- Based on Sweetfrog: https://github.com/AuR3L1US07/sweetfrog --><div id="toast" role="status"></div><script src="./assets/vendor/astronomy.browser.min.js"></script><script type="module" src="./icons.js?v=4"></script><script type="module" src="./app.js?v=20261217-daily"></script><script type="module" src="./community.js?v=20261217-account"></script><script type="module" src="./pk.js?v=20261217-daily-compat"></script><script type="module" src="./match.js?v=20261217-presence"></script><script type="module" src="./friends.js?v=20261216-header"></script><script type="module" src="./daily-briefing.js?v=20261216-1"></script><script type="module" src="./sky-calendar.js?v=20261216-1"></script><script type="module" src="./navigation.js?v=20261217-nav-qa"></script><script type="module" src="./star-map.js?v=4"></script><script type="module" src="./night-sky.js?v=1"></script><script type="module" src="./daily-challenge.js?v=1"></script></body></html>

@@ -1,6 +1,6 @@
 import { insideTarget, hitPoints, summarizeAim, nextPosition, targetRadius, decoyPosition } from './aim-core.js?v=20261216-stars';
 
-export function createAimGame({ stage, tileCanvas, canPlay, setScore, extra, beep, finish, random=Math.random, skipCountdown=false }) {
+export function createAimGame({ stage, tileCanvas, canPlay, setScore, extra, beep, finish, random=Math.random, skipCountdown=false, avatarCount=6 }) {
   const mode = document.querySelector('#aim-mode').value;
   const difficulty = document.querySelector('#aim-difficulty').value;
   const duration = Number(document.querySelector('#aim-duration').value);
@@ -8,7 +8,7 @@ export function createAimGame({ stage, tileCanvas, canPlay, setScore, extra, bee
   let remaining = duration, countdown = skipCountdown?0:3, elapsed = 0, hits = 0, shots = 0;
   let points = 0, combo = 0, bestCombo = 0, totalReaction = 0, spawned = 0, target = null, photo = 0, effects = [], decoys = [], decoyHits = 0, decoyAge = 0;
   const field = document.createElement('div'); field.className = 'aim-field';
-  const targetButton = document.createElement('button'); targetButton.type = 'button'; targetButton.className = 'aim-target'; targetButton.tabIndex = -1; targetButton.setAttribute('aria-label', '插图圆靶'); targetButton.hidden = true;
+  const targetButton = document.createElement('button'); targetButton.type = 'button'; targetButton.className = 'aim-target'; targetButton.tabIndex = -1; targetButton.setAttribute('aria-label', '行星圆靶'); targetButton.hidden = true;
   const marker = document.createElement('span'); marker.className = 'aim-countdown'; marker.textContent = '3';
   const watermark = document.createElement('span'); watermark.className = 'aim-watermark'; watermark.textContent = 'Stellafolk / 定位练习';
   field.append(watermark, targetButton, marker); stage.replaceChildren(field);
@@ -23,7 +23,7 @@ export function createAimGame({ stage, tileCanvas, canPlay, setScore, extra, bee
     target = { ...next, r: radius, vx: Math.cos(angle) * settings.speed, vy: Math.sin(angle) * settings.speed };
     spawned = elapsed;
     targetButton.style.width = targetButton.style.height = target.r * 2 + 'px';
-    targetButton.replaceChildren(tileCanvas(photo++ % 5)); targetButton.hidden = false; position(); refreshDecoys();
+    targetButton.replaceChildren(tileCanvas(photo++ % avatarCount)); targetButton.hidden = false; position(); refreshDecoys();
   }
   function refreshDecoys() {
     for (const decoy of decoys) decoy.element.remove();

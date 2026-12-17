@@ -26,3 +26,10 @@ wrangler.production.*
 # Local Saturn experiments (integrated scene: assets/landing)
 /saturn-preview/
 /stellafolk-saturn-preview/
+
+/dist-worker/
+
+# Local diagnostics and exports
+*.log
+/qa-state/
+*.session.sql

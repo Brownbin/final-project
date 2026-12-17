@@ -17,9 +17,9 @@ const token=()=>{try{return localStorage.getItem('sweetfrog-session')||localStor
 let visitorId;try{visitorId=localStorage.getItem('sweetfrog-visitor-id');if(!/^[a-f0-9]{32}$/.test(visitorId||'')){visitorId=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('sweetfrog-visitor-id',visitorId);}}catch{visitorId=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');}
 let selected='tap',user=null,queue=null,queueTimer=0,countsTimer=0,successTimer=0,routeId=0,queueVersion=0,requesting=false,latestCounts=null,shownRoom='';
 let onlineTimer=0,onlineRouteId=0,onlineRefreshId=0;
-let guestSessionPromise=null;
+let guestSessionPromise=null,presencePromise=null;
 async function api(path,options={}){
-  const response=await fetch('/api/'+path,{method:options.method||'GET',headers:{'Content-Type':'application/json',...(token()?{Authorization:`Bearer ${token()}`}:{})},body:options.body===undefined?undefined:JSON.stringify(options.body)});
+  const response=await fetch('/api/'+path,{method:options.method||'GET',headers:{'Content-Type':'application/json',...(token()?{Authorization:`Bearer ${token()}`}:{})},body:options.body===undefined?undefined:JSON.stringify(options.body),signal:AbortSignal.timeout(8000)});
   const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'连接失败，请稍后重试');return data;
 }
 async function ensureGuestSession(){
@@ -39,10 +39,22 @@ async function ensureGuestSession(){
 }
 async function presence(){
   if(document.hidden)return;
-  try{await ensureGuestSession();const data=await api('presence',{method:'POST',body:{visitorId,game:page.hidden||selected==='random'?null:selected}});updateCounts(data);}catch{}
+  if(presencePromise)return presencePromise;
+  presencePromise=(async()=>{
+    try{
+      await ensureGuestSession();
+      const routeGame=location.hash.slice(1);
+      const game=Object.hasOwn(names,routeGame)?routeGame:(!page.hidden&&selected!=='random'?selected:null);
+      updateCounts(await api('presence',{method:'POST',body:{visitorId,game}}));
+    }catch{
+      const total=document.querySelector('#online-total');
+      if(total&&!latestCounts){total.textContent='\u2014';total.title='\u65e0\u6cd5\u8fde\u63a5\u5728\u7ebf\u670d\u52a1\uff0c\u8bf7\u5237\u65b0\u9875\u9762\u91cd\u8bd5';}
+    }
+  })();
+  try{await presencePromise;}finally{presencePromise=null;}
 }
 function updateCounts(data){
-  latestCounts=data;const total=document.querySelector('#online-total');if(total)total.textContent=String(data.total);
+  latestCounts=data;const total=document.querySelector('#online-total');if(total){total.textContent=String(data.total);total.removeAttribute('title');}
   for(const [game] of Object.entries(names)){
     const card=content.querySelector(`[data-match-game="${game}"]`);if(!card)continue;
     card.querySelector('.match-mode-online strong').textContent=String(data.online[game]||0);
@@ -194,7 +206,7 @@ function showOnlinePlayers(data){
   if(data.remaining)list.append(make('p','online-more',`还有 ${data.remaining} 位玩家在线`));
 }
 async function refreshOnline(id=onlineRouteId){
-  if(onlinePage.hidden||id!==onlineRouteId)return;
+  if(document.hidden||onlinePage.hidden||id!==onlineRouteId)return;
   const refreshId=++onlineRefreshId;
   const refresh=onlineContent.querySelector('.online-refresh'),status=onlineContent.querySelector('#online-status');refresh.disabled=true;status.textContent='正在更新名单…';
   try{
@@ -213,5 +225,6 @@ function onlineRoute(){
   refreshOnline(id);onlineTimer=setInterval(()=>refreshOnline(id),10000);
 }
 window.addEventListener('hashchange',onlineRoute);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){presence();if(!page.hidden)pollQueue();}});
-setInterval(presence,25000);route();onlineRoute();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){presence();if(!page.hidden)pollQueue();if(!onlinePage.hidden)refreshOnline();}});
+window.addEventListener('storage',event=>{if(event.key==='sweetfrog-session'){presence();if(!onlinePage.hidden)refreshOnline();}});
+setInterval(presence,20000);route();onlineRoute();

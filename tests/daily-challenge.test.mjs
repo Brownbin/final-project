@@ -1,0 +1,52 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DatabaseSync } from 'node:sqlite';
+import {dailyPlan,DAILY_GAMES} from '../daily-challenge-core.js';
+import {createDailyChallenge} from '../server/daily-challenge.mjs';
+
+test('daily plan changes at Beijing midnight and visits all five games',()=>{
+ const before=Date.UTC(2026,11,17,15,59,59,999),after=before+1;
+ assert.equal(dailyPlan(before).date,'2026-12-17');assert.equal(dailyPlan(after).date,'2026-12-18');
+ assert.equal(dailyPlan(before).resetAt,after);
+ assert.equal(dailyPlan(after).seed,dailyPlan(after+21000).seed);
+ assert.notEqual(dailyPlan(before).seed,dailyPlan(after).seed);
+ assert.deepEqual(new Set(Array.from({length:5},(_,i)=>dailyPlan(after+i*86400000).game)),new Set(DAILY_GAMES.map(x=>x.game)));
+ assert.ok(DAILY_GAMES.every(x=>x.goal>0));
+});
+
+test('isolates daily best scores, identity, replays, guest practice and midnight',()=>{
+ const db=new DatabaseSync(':memory:');
+ db.exec("CREATE TABLE users(id INTEGER PRIMARY KEY, username TEXT NOT NULL, role TEXT NOT NULL, banned INTEGER DEFAULT 0);CREATE TABLE scores(user_id INTEGER,score INTEGER);INSERT INTO users(id,username,role) VALUES(1,'Meteor','player'),(2,'Ring','player'),(3,'Visitor','guest');INSERT INTO scores VALUES(1,99999);");
+ let now=Date.UTC(2026,11,17,15,59,40),p=dailyPlan(now);
+ const daily=createDailyChallenge(db,()=>now);
+ const one={id:1,role:'player'},two={id:2,role:'player'},guest={id:3,role:'guest'};
+ const board=u=>daily.process('GET','',u).body;
+ const start=u=>daily.process('POST','start',u,{date:p.date});
+ const submit=(u,body)=>daily.process('POST','score',u,body);
+ const attempt=(u,score)=>{const startResult=start(u);assert.equal(startResult.status,201);return {date:p.date,game:p.game,attempt:startResult.body.attempt,score};};
+ assert.deepEqual(board(guest).entries,[]);
+ assert.equal(board(guest).ranked,false);
+ assert.equal(start(guest).status,401);
+ assert.equal(submit(one,{date:p.date,game:p.game,score:60}).status,409);
+ const a=attempt(one,30);
+ assert.equal(submit(two,a).status,409);
+ assert.equal(submit(one,{...a,game:'merge'}).status,409);
+ assert.equal(submit(one,{...a,score:-1}).status,400);
+ assert.equal(submit(one,a).status,200);
+ assert.equal(submit(one,a).body.savedScore,30);
+ assert.equal(submit(one,{...a,score:31}).status,409);
+ assert.equal(submit(one,attempt(one,12)).body.self.score,30);
+ assert.equal(submit(two,attempt(two,45)).body.self.rank,1);
+ assert.deepEqual(board(one).entries.map(x=>[x.username,x.score,x.rank]),[['Ring',45,1],['Meteor',30,2]]);
+ assert.equal(db.prepare('SELECT score FROM scores').get().score,99999);
+ const stale=attempt(one,44);
+ now=p.resetAt;
+ const newPlan=dailyPlan(now);
+ assert.notEqual(newPlan.game,p.game);
+ assert.deepEqual(board(one).entries,[]);
+ assert.equal(submit(one,stale).status,409);
+ assert.equal(db.prepare('SELECT count(*) As n FROM daily_challenge_scores').get().n,2);
+ p=newPlan;
+ assert.equal(submit(one,attempt(one,10)).body.self.rank,1);
+ db.close();
+});

@@ -228,10 +228,10 @@ async function notifications(content){
 function profileBack(content){const back=el('a','forum-back','← 返回个人资料');back.href='#profile';content.append(back);}
 function historyRow(item){const row=el('div','profile-history-row');row.append(memberAvatar(item.opponentId,item.opponentName,'profile-history-avatar'));const detail=el('div','profile-history-detail');detail.append(el('strong','',`${games[item.game]||'未知游戏'} · ${item.opponentName}`),el('time','',beijingTime(item.finishedAt,'full')));row.append(detail,el('span','profile-history-score',`${item.ownScore??'—'} : ${item.opponentScore??'—'}`),el('b','profile-history-result '+item.result,{win:'胜利',loss:'失败',draw:'平局'}[item.result]));return row;}
 async function historySection(content,preview=false){
-  const panel=el('section','profile-panel profile-history');panel.append(el('span','profile-section-kicker','MATCH HISTORY'),el('h2','',preview?'最近对局':'全部对局记录'),el('p','profile-section-copy',preview?'最近 3 场快速匹配，看看自己的发挥。':'按时间查看所有快速匹配记录。'));
+  const panel=el('section','profile-panel profile-history');panel.append(el('span','profile-section-kicker','MATCH HISTORY'),el('h2','',preview?'最近对局':'全部对局记录'),el('p','profile-section-copy',preview?'最近 3 场联机对局，看看自己的发挥。':'按时间查看已完成的联机对局。'));
   const list=el('div','profile-history-list');panel.append(list);content.append(panel);let offset=0;
   const more=makeButton('加载更多对局',()=>load(),'profile-more-button');
-  async function load(){more.disabled=true;try{const data=await request(`/api/match/history?limit=${preview?3:20}&offset=${offset}`);if(!offset&&!data.items.length)list.append(notice('还没有匹配记录，去打一场吧。'));for(const item of data.items)list.append(historyRow(item));offset+=data.items.length;more.hidden=!data.hasMore;}catch(error){panel.append(notice(friendlyError(error)));}finally{more.disabled=false;}}
+  async function load(){more.disabled=true;try{const data=await request(`/api/match/history?limit=${preview?3:20}&offset=${offset}`);if(!offset&&!data.items.length)list.append(notice('还没有联机对局记录，去玩一局吧。'));for(const item of data.items)list.append(historyRow(item));offset+=data.items.length;more.hidden=!data.hasMore;}catch(error){panel.append(notice(friendlyError(error)));}finally{more.disabled=false;}}
   await load();if(preview){const link=el('a','profile-more-link','查看全部对局 →');link.href='#history';panel.append(link);}else panel.append(more);
 }
 async function titlesSection(content,preview=false){
@@ -271,7 +271,7 @@ async function profile(content){
   avatarControls.append(avatarForm);avatarPanel.append(currentAvatar,avatarControls);content.append(avatarPanel);
   try{const {profile}=await request('/api/profile');facts.append(el('dt','','注册时间'),el('dd','',beijingTime(profile.createdAt,'full')));}
   catch(error){overview.append(notice(friendlyError(error)));}
-  const matchRecord=el('div','profile-match-record');matchRecord.append(el('h3','','快速匹配战绩'));
+  const matchRecord=el('div','profile-match-record');matchRecord.append(el('h3','','联机对局战绩'));
   const recordValues=el('div','profile-match-values');matchRecord.append(recordValues);overview.append(matchRecord);
   try{const {stats}=await request('/api/match/stats');for(const [label,value] of [['胜利',stats.wins],['失败',stats.losses],['平局',stats.draws],['胜率',`${stats.winRate}%`]]){const item=el('div','profile-match-value');item.append(el('strong','',String(value)),el('span','',label));recordValues.append(item);}}
   catch(error){matchRecord.append(notice(friendlyError(error)));}

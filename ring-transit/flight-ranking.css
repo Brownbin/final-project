@@ -1,0 +1,14 @@
+
+.ring-rank-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 13px}
+.ring-rank-actions .secondary{border-color:#8fcef87d;color:#cfeaff;background:#112841;white-space:nowrap}
+.ring-rank-actions p{margin:0;color:#b9d4e5;line-height:1.5;font-size:11px}
+.ring-timeboard{display:grid;gap:8px;padding:13px;margin:0 0 17px;border:1px solid #8bbbe44d;border-radius:11px;background:#091b2e}
+.ring-timeboard h3{margin:0;color:#eaf7ff;font-size:14px;font-weight:650}
+.ring-timeboard .rank-message{margin:0;color:#a5c2d5;font-size:11px}
+.ring-timeboard table{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+.ring-timeboard thead{color:#aecfeb;font-weight:600}
+.ring-timeboard tbody{color:#e3f3ff}
+.ring-timeboard th,.ring-timeboard td{border-bottom:1px solid #8ac8e822;text-align:left;padding:7px 5px;overflow-wrap:anywhere}
+.ring-timeboard th[scope=row]{width:17%;font-weight:600;color:#c5a980}
+.ring-timeboard th:last-child,.ring-timeboard td:last-child{text-align:right;white-space:nowrap;font-family:Consolas,monospace}
+.ring-timeboard tbody tr:last-child>*{border:0}

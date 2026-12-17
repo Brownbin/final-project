@@ -1,5 +1,5 @@
 import { PK_DURATION_MS, pkRows } from './pk-core.js';
-import { launchPkGame, stopPkGame } from './app.js?v=20261216-cosmos';
+import { launchPkGame, stopPkGame } from './app.js?v=20261217-daily';
 import { iconSvg } from './icons.js';
 
 const games={tap:'星港速点',merge:'星云合成',flap:'星翼穿梭',puzzle:'星海2048',aim:'星际定位练习'};
@@ -60,9 +60,9 @@ function landing() {
   createButton.addEventListener('click',async()=>{createButton.disabled=true;alertText('正在创建房间…');try{const game=choice.querySelector('input:checked').value;const data=await api('',{method:'POST',body:{game}});location.hash='pk/'+data.room.code;}catch(error){alertText(error.message);createButton.disabled=false;}});
   create.append(createButton);
   const join=make('section','pk-entry-card');const joinIcon=make('span','pk-entry-icon');joinIcon.innerHTML=iconSvg('join');join.append(joinIcon,make('h2','','加入朋友的房间'),make('p','','输入六位房间码，和朋友进入同一场对局。'));
-  const joinForm=make('form','pk-join-form');const input=make('input','');input.name='code';input.maxLength=6;input.required=true;input.autocomplete='off';input.placeholder='输入房间码';input.setAttribute('aria-label','六位房间码');
+  const joinForm=make('form','pk-join-form');const input=make('input','');input.name='code';input.maxLength=24;input.autocapitalize='characters';input.spellcheck=false;input.required=true;input.autocomplete='off';input.placeholder='输入房间码';input.setAttribute('aria-label','六位房间码');
   const joinButton=make('button','pk-main-button','加入房间');joinButton.type='submit';joinForm.append(input,joinButton);
-  joinForm.addEventListener('submit',async event=>{event.preventDefault();const code=input.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,'');if(code.length!==6){alertText('请输入六位房间码。');return;}joinButton.disabled=true;alertText('正在加入房间…');try{await api('/'+code+'/join',{method:'POST'});location.hash='pk/'+code;}catch(error){alertText(error.message);joinButton.disabled=false;}});
+  joinForm.addEventListener('submit',async event=>{event.preventDefault();const code=input.value.normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code)){alertText('请输入六位房间码。');return;}joinButton.disabled=true;alertText('正在加入房间…');try{await api('/'+code+'/join',{method:'POST'});location.hash='pk/'+code;}catch(error){alertText(error.message);joinButton.disabled=false;}});
   join.append(joinForm);grid.append(create,join);content.append(grid,make('p','pk-error',''));content.lastChild.id='pk-error';
   if(errorMessage){alertText(errorMessage);errorMessage='';}
 }
@@ -79,12 +79,13 @@ function mountRoom(code) {
   const back=make('a','forum-back','← 返回好友 PK');back.href='#pk';
   const roomCard=make('section','pk-room-card');
   const info=make('div','pk-room-info');info.append(make('span','','房间码'),make('strong','',code),make('span','pk-room-game',''));
-  const share=make('button','pk-share','复制邀请链接');share.type='button';share.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(location.href);share.textContent='已复制，发给朋友吧';}catch{share.textContent='请复制浏览器地址分享';}});
+  const share=make('button','pk-share','复制邀请链接');share.type='button';share.addEventListener('click',async()=>{try{const url=new URL(location.href);url.searchParams.set('enter','1');await navigator.clipboard.writeText(url.href);share.textContent='已复制，发给朋友吧';}catch{share.textContent='请复制浏览器地址分享';}});
   const players=make('div','pk-players');players.append(playerCard('房主'),make('span','pk-versus','VS'),playerCard('挑战者'));
   const status=make('div','pk-status','正在连接房间…');status.id='pk-status';status.setAttribute('role','status');
   const ready=make('button','pk-main-button pk-ready','准备好了 →');ready.id='pk-ready';ready.type='button';ready.hidden=true;
   ready.addEventListener('click',async()=>{ready.disabled=true;try{const data=await api('/'+code+'/ready',{method:'POST'});applyRoom(data.room);}catch(error){alertText(error.message);ready.disabled=false;}});
-  roomCard.append(info,share,players,status,ready);
+  const copyCode=make('button','pk-share','\u590d\u5236\u914d\u5bf9\u7801');copyCode.type='button';copyCode.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(code);copyCode.textContent='\u5df2\u590d\u5236\u914d\u5bf9\u7801';}catch{copyCode.textContent=code;}});
+  roomCard.append(info,copyCode,share,players,status,ready);
   const invitePanel=make('section','pk-invite-panel');invitePanel.id='pk-invite-panel';invitePanel.hidden=true;
   const inviteHeading=make('div','pk-invite-heading');inviteHeading.append(make('h2','','邀请在线好友'));
   const refreshInvite=make('button','pk-quiet-button','刷新好友');refreshInvite.type='button';refreshInvite.addEventListener('click',()=>loadInviteFriends(true));inviteHeading.append(refreshInvite);
@@ -162,7 +163,7 @@ function renderBoard() {
     for(let col=0;col<4;col++){
       const cell=make('button','pk-cell'+(rows[row]===col?' face':''));cell.type='button';cell.dataset.col=String(col);
       cell.setAttribute('aria-label',`第${row+1}排第${col+1}列${rows[row]===col?'头像':'空格'}`);
-      if(rows[row]===col){const image=make('img','');image.src=`./assets/portrait-${(localScore+row)%5+1}.jpg`;image.alt='';image.draggable=false;cell.append(image);}
+      if(rows[row]===col){const image=make('img','');image.src=`./assets/game-planets/avatar-${(localScore+row)%6+1}.png`;image.alt='';image.draggable=false;cell.append(image);}
       line.append(cell);
     }
     board.append(line);
@@ -299,7 +300,7 @@ async function route() {
   const code=match[1];
   if(!me){landing();return;}
   mountRoom(code);
-  try{let data;try{data=await api('/'+code);}catch{data=await api('/'+code+'/join',{method:'POST'});}if(id!==routeId)return;applyRoom(data.room);}
+  try{let data;try{data=await api('/'+code);}catch{if(id!==routeId)return;if(me.role==='guest'){landing();return;}data=await api('/'+code+'/join',{method:'POST'});}if(id!==routeId)return;applyRoom(data.room);}
   catch(error){if(id!==routeId)return;alertText(error.message);content.querySelector('#pk-status').textContent='无法进入房间';return;}
   pollTimer=setInterval(poll,800);tickTimer=setInterval(tick,100);
 }

@@ -1,0 +1,19 @@
+// LOCAL SCRATCH PAGES + service binding example. No existing database or project IDs.
+{
+  "name": "stellafolk-pages-parity-local",
+  "pages_build_output_dir": "./dist",
+  "compatibility_date": "2026-10-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "stellafolk-parity-local",
+      "database_id": "00000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "services": [
+    {
+      "binding": "FLIGHT_PK",
+      "service": "stellafolk-flight-pk-local"
+    }
+  ]
+}

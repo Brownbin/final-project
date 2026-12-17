@@ -4,11 +4,7 @@
 
 | 资源 | 原创插图内容与用途 |
 | --- | --- |
-| `portrait-1.jpg` | 抱爆米花的木星伙伴，游戏素材序号 1 |
-| `portrait-2.jpg` | 蓝色六角恐龙，游戏素材序号 2 |
-| `portrait-3.jpg` | 橙色小熊猫，游戏素材序号 3 |
-| `portrait-4.jpg` | 蓝帽黄鸭，游戏素材序号 4 |
-| `portrait-5.jpg` | 蓝绿小乌龟，游戏素材序号 5 |
+| `game-planets/avatar-1.png` to `avatar-6.png` | Game portraits cropped from original Planet Gallery renders: Jupiter, Saturn, Earth, Venus, Uranus, Mercury. |
 | `arcade-icon.svg` | 游戏手柄站点图标 |
 | `player-avatar.svg`、`visitor-avatar.svg` | 星环星球和蓝色彗星，分别用于玩家和游客 |
 

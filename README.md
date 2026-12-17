@@ -1,68 +1,49 @@
 # Stellafolk 星际游戏厅
 
-计算思维导论期末项目。当前仓库用于组内开发。共有五款小游戏：星港速点、星云合成、星翼穿梭、星海 2048 和星际定位练习；站点还包含账号、榜单、好友房间和快速匹配。
+厦门大学「计算思维导论」双人期末项目。正式站：[stellafolk.pages.dev](https://stellafolk.pages.dev/)。
 
-项目基于 [AuR3L1US07/sweetfrog](https://github.com/AuR3L1US07/sweetfrog) 改编，已向原作者确认本项目可以使用其代码。上游署名和字体许可保留；素材见 [ASSETS.md](ASSETS.md)。
+从土星入场页进入游戏大厅。主打游戏是「穿越土星环」，支持单机任务、单机用时榜和两人配对码 PK。大厅另有五款小游戏、好友 PK、在线名单、每日挑战、太阳系星图和实时观星。好友 PK 和飞船 PK 是不同的房间，配对码不通用。
 
-## Stellafolk 入场与账号入口
+项目基于 [AuR3L1US07/sweetfrog](https://github.com/AuR3L1US07/sweetfrog) 改编，已向原作者确认本项目可以使用其代码。原作者归属及字体许可保留，素材出处见 [ASSETS.md](ASSETS.md)。
 
-启动本地服务后，从首页点击开启音乐，再点 **Find your place in the sky!**。
-土星镜头停稳后，会在同一画面上显示 **Sign up / Log in**。选中后进入原有注册或登录表单；
-注册成功进入行星伙伴引导，登录成功进入游戏大厅。本地测试请使用临时账号。
+## 在自己的电脑上运行
 
-入口图层在 index.html、welcome.html，土星场景在 assets/landing/saturn-cinematic.js；
-原有账号菜单、表单和行星伙伴引导在 auth.html。独立实验原型只保留在本地，不参与构建。
-
-## 八大行星 3D 预览
-
-八颗同屏，可独立旋转和触发专属动作。请看[本地试玩说明](planet-gallery/README.md)，也可双击仓库里的 `planet-gallery/Planet-Gallery.html`。
-
-## 在自己的电脑上修改、预览
-
-先安装 **Git 和 Node.js 24 或更新版本**。在 VS Code 的终端运行：
+需要 **Git 和 Node.js 24 或更新版本**。首次下载：
 
 ```powershell
 git clone https://github.com/Brownbin/final-project.git
 cd final-project
-git switch -c feat/my-change
 node server/server.mjs
 ```
 
-打开 [http://127.0.0.1:4175/](http://127.0.0.1:4175/)。这一步不需要 pnpm、Cloudflare 账号或队友的数据库。改 HTML、CSS 或前端 JS 后刷新网页；改 `server/server.mjs` 后按 `Ctrl+C` 停止服务，再重新运行。这个模式能试玩游戏和验证本地账号、榜单，不支持 Cloudflare 版的好友 PK 或快速匹配。
+- [本机大厅](http://127.0.0.1:4175/?enter=1#games) · [飞船模式选择](http://127.0.0.1:4175/ring-transit/) · [本机飞船 PK](http://127.0.0.1:4175/ring-transit/?mode=pk&stats=1)
+- 账号和成绩存在自己电脑的 SQLite 文件中，不需要队友的数据库、账号或令牌。改前端后刷新；改服务端后用 Ctrl+C 停止旧服务再重新运行。
+- 单机和配对流程可在本机试。用普通窗口和无痕窗口分别建房、加入。Node 本机版本的飞船 PK 走 HTTP 回退；要验证正式站使用的 WebSocket，请看 [Cloudflare 本地验证](cloudflare/LOCAL-VERIFICATION.md)。
+- `127.0.0.1` 只在运行服务的电脑上有效。不同网络的两台电脑要用同一个公网 HTTPS 链接。
 
-如果已经克隆这个仓库，先在没有未提交改动时执行 `git switch main` 和 `git pull --ff-only`，再新建自己的分支。
+## 目录导航
 
-## 在本地测试完整功能
+| 内容 | 位置 |
+| --- | --- |
+| 土星入场、账号入口、行星伙伴 | `index.html`、`welcome.html`、`auth.html`、`assets/landing/` |
+| 大厅、小游戏及好友匹配 | `app.js`、`core.js`、`pk.js`、`match.js`，配套 CSS 与脚本 |
+| 飞船单机、双人 PK、客户端同步与图形素材 | [`ring-transit/`](ring-transit/README.md) |
+| 首页和小游戏素材、八大行星原始素材 | `assets/`、[`planet-gallery/`](planet-gallery/README.md) |
+| 星图、观星和每日挑战 | `star-map*.js`、`night-sky*.js`、`daily-challenge*.js` |
+| 本机后端、Pages API 与飞船房间 Worker | `server/`、`functions/`、`cloudflare/` |
+| 构建与测试 | `scripts/`、`tests/` |
+| 作业材料和不参与构建的参考原型 | `docs/`、[`docs/references/`](docs/references/README.md) |
 
-要测试好友 PK、快速匹配或 Cloudflare 后端，使用本地 Pages/D1。先安装 `package.json` 指定的 pnpm（11.19.0），然后运行：
+## 验证与协作
+
+完整测试包含 Wrangler 本机用例，需要先安装项目指定版本的 pnpm 和对应依赖。
 
 ```powershell
 pnpm install --frozen-lockfile
-pnpm run build:pages
-pnpm exec wrangler d1 execute afterclass-arcade-local --local --persist-to .wrangler/z --file cloudflare/schema.sql
-pnpm exec wrangler pages dev dist --persist-to .wrangler/z --port 8788
+node --test tests/*.test.*
+node scripts/build-pages.mjs
 ```
 
-打开 [http://127.0.0.1:8788/](http://127.0.0.1:8788/)。首次运行需要初始化本地数据库，后续只需启动预览。页面修改后重新构建 `dist/`，不要直接改 `dist/`。在 Windows 若本地 D1 因路径过长启动失败，可以把仓库克隆到一个短路径，例如 `E:\arcade`。
-
-## 改哪里
-
-| 想改什么 | 文件 |
-| --- | --- |
-| 首页封面 | `welcome.html`、`assets/landing/` |
-| 大厅布局、颜色、素材 | `index.html`、`styles.css`、`theme.css`、`assets/` |
-| 单人玩法、计分 | `app.js`、`core.js`；定位练习在 `aim.js`、`aim-core.js` |
-| 好友房间和匹配 | `pk.js`、`pk-core.js`、`match.js` |
-| 账号、榜单和社区 | `community.js`、`cloudflare/api.js`；本地简版在 `server/server.mjs` |
-
-## 提交改动
-
-改完先运行 `node --test tests/*.test.*`。涉及 Cloudflare 后端时再跑 `pnpm run test:cloudflare`。用 `git status` 检查，只暂存你改过的源码和素材，再提交并推送分支：
-
-```powershell
-git add -- styles.css  # 示例：替换成你改过的文件
-git commit -m "描述这次改动"
-git push -u origin feat/my-change
-```
-
-在 GitHub 开 Pull Request，另一位组员确认后合入 `main`。目前 [正式站](https://afterclass-arcade.pages.dev/) 由 Wrangler 直接上传，**推送 GitHub 不会自动上线**。部署注意事项见 [Cloudflare 部署说明](cloudflare/DEPLOY.md)。不要提交本地数据库、构建产物、账号密码或 API Token。
+- Cloudflare 本地预览还需要 `pnpm install --frozen-lockfile`，具体见 [Cloudflare 本地验证](cloudflare/LOCAL-VERIFICATION.md)。请用相应适配器和临时库，不要把本机占位配置部署到正式站。
+- 已经克隆仓库的组员，确认工作区没有未提交改动后，先 `git switch main`、`git pull --ff-only`，再开自己的功能分支。提交前用 `git status` 核对，只提交源码、素材、测试和文档。通过 Pull Request 讨论和合并。
+- **推送 GitHub 不会自动更新正式站。** 正式 Pages 和飞船联机 Worker 由维护者单独部署，详见 [部署说明](cloudflare/DEPLOY.md)。不要提交 `node_modules`、`dist`、本机数据库、个人密钥或令牌。

@@ -1,0 +1,28 @@
+// LOCAL SCRATCH SERVICE. Never deploy this configuration as-is.
+{
+  "name": "stellafolk-flight-pk-local",
+  "main": "cloudflare/flight-pk-service.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DUEL_ROOMS",
+        "class_name": "DuelRoom"
+      },
+      {
+        "name": "DUEL_REGISTRY",
+        "class_name": "DuelRegistry"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "DuelRoom",
+        "DuelRegistry"
+      ]
+    }
+  ]
+}

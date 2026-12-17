@@ -1,0 +1,68 @@
+body.sf-night-sky-route{overflow:hidden}
+body.sf-night-sky-route .sf-site-header,body.sf-night-sky-route .sf-directory{background:transparent;border-color:transparent}
+body.sf-night-sky-route .sf-site-header{background:linear-gradient(#030711bf,#03071113)}
+body.sf-night-sky-route .sf-directory__track:not(.is-open),body.sf-night-sky-route .sf-directory__mobile-toggle{background:transparent;border-color:transparent}
+#night-sky-page{position:fixed;z-index:1000;inset:0;height:100%;width:100%;overflow:hidden;isolation:isolate;color:#edf5ff;background:#050719}
+#night-sky-page [hidden]{display:none!important}
+.ns-view{position:absolute;inset:0;width:100%;height:100%;padding:0;touch-action:none;outline-offset:-3px;background:#091328}
+.ns-view canvas{width:100%;height:100%;display:block;cursor:grab}
+.ns-view.ns-grabbing canvas{cursor:grabbing}
+.ns-view:focus-visible,#night-sky-page button:focus-visible,#night-sky-page select:focus-visible{outline:2px solid #ffe2a8}
+.ns-head{position:absolute;z-index:2;top:clamp(137px,16vh,180px);left:clamp(17px,4vw,63px);max-width:min(340px,33vw);color:white;text-shadow:0 1px 5px #031022,0 0 18px #031022}
+.ns-tag{font:700 10px/1.45 system-ui,sans-serif;letter-spacing:.22em;color:#ffdfac;margin:0;text-transform:uppercase}
+.ns-head h1{margin:4px 0 8px;font-size:clamp(32px,4.7vw,62px);line-height:1.02;letter-spacing:-.06em}
+.ns-date{font:600 12px/1.5 system-ui,sans-serif;color:#f1f6ff;font-variant-numeric:tabular-nums}
+.ns-status{margin:9px 0 0;font-size:12px;line-height:1.55;color:#c7d9f7;max-width:290px}
+.ns-settings{display:flex;flex-wrap:wrap;gap:6px;margin:15px 0 0}
+.ns-settings label,.ns-legend{font-size:11px;color:#ebf3ff}
+.ns-settings label{display:flex;gap:6px;align-items:center;background:#07132ada;border:1px solid #6b82a870;border-radius:8px;padding:5px 7px}
+#night-sky-page select{background:#10213d;color:#f0f5ff;border:1px solid #647a9b70;border-radius:4px;padding:3px 3px;font-size:12px}
+.ns-control,.ns-shortlist button,.ns-back,.ns-mini{font:650 12px/1.2 system-ui,sans-serif;color:#eef6ff;background:#0b182cdd;border:1px solid #7d96c784;border-radius:8px;min-height:36px;padding:6px 10px;touch-action:manipulation}
+.ns-control:hover,.ns-shortlist button:hover,.ns-back:hover,.ns-mini:hover{background:#284368}
+.ns-control[aria-pressed=true],.ns-shortlist button[aria-current=true]{color:#ffdfa8;border-color:#ffdfa8b0}
+.ns-panel{position:absolute;z-index:2;top:clamp(151px,19vh,205px);right:clamp(12px,3.3vw,58px);width:min(275px,24vw);max-height:calc(100% - 259px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:linear-gradient(90deg,transparent,#071224bb 17%,#040d20e8);padding:13px 10px 13px 22px;color:#f1f5ff;text-shadow:0 1px 5px #041125}
+.ns-panel h2{margin:4px 0;font-size:clamp(20px,2.6vw,37px);line-height:1.12}
+.ns-small{font-size:11px;line-height:1.55;color:#c1d4f0;margin:5px 0 10px}
+.ns-shortlist{display:grid;grid-template-columns:1fr;gap:5px;margin:0}
+.ns-shortlist button{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.ns-shortlist button small{font-size:10px;color:#c7d6f2;white-space:nowrap}
+.ns-panel dl{margin:10px 0;font-size:12px}
+.ns-panel dl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #809bc340;padding:6px 1px}
+.ns-panel dt{color:#bbcfec}.ns-panel dd{margin:0;text-align:right;font-weight:700}
+.ns-panel .ns-back{margin:8px 0 2px}
+.ns-compass{position:absolute;z-index:2;bottom:max(15px,env(safe-area-inset-bottom));left:50%;width:min(580px,69vw);transform:translateX(-50%);background:#07132db8;border:1px solid #7d96c772;box-shadow:0 10px 45px #0109177a;backdrop-filter:blur(9px);border-radius:28px;padding:6px 12px;display:grid;grid-template-columns:repeat(4,1fr) auto;gap:4px;align-items:center}
+.ns-compass button{border-color:transparent;min-height:33px;border-radius:22px;padding:4px 10px;background:transparent}
+.ns-compass button[aria-pressed=true]{border-color:#efca88b0;background:#41547983}
+.ns-view-controls{position:absolute;z-index:2;bottom:27px;right:clamp(12px,3.3vw,58px);display:flex;gap:5px}
+.ns-view-controls button{min-width:34px}
+.ns-foot{position:absolute;bottom:29px;left:clamp(17px,4vw,63px);color:#c0d4f0;font-size:10px;text-shadow:0 1px 3px #020817;max-width:min(230px,20vw)}
+.ns-foot a,.ns-panel a{color:#d9e6fd;text-decoration:underline;text-underline-offset:2px}
+.ns-panel-toggle{display:none}
+@media(max-width:800px){
+ .ns-head{top:clamp(108px,14vh,139px);left:11px;right:11px;max-width:none;pointer-events:none}
+ .ns-head h1{font-size:clamp(27px,6.5vw,44px);margin-bottom:6px}
+ .ns-head .ns-tag{font-size:9px}
+ .ns-status{font-size:10px;line-height:1.4;margin-top:4px;max-width:75%}
+ .ns-date{font-size:11px}.ns-settings{margin-top:7px;pointer-events:auto;width:max-content;max-width:100%}
+ .ns-settings label{padding:4px 6px}
+ .ns-control{font-size:11px;min-height:31px;padding:4px 7px}
+ .ns-panel-toggle{display:inline-block}
+ .ns-panel{display:none;top:auto;bottom:142px;left:11px;right:11px;width:auto;max-height:min(31dvh,245px);padding:8px 10px;background:linear-gradient(#091529c7,#071121ef)}
+ .ns-panel.is-open{display:block}.ns-panel h2{font-size:24px;margin:2px 0}
+ .ns-shortlist{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .ns-shortlist button{min-height:34px;padding:4px 7px;font-size:11px}
+ .ns-compass{width:calc(100% - 22px);bottom:max(11px,env(safe-area-inset-bottom));padding:4px 6px}
+ .ns-compass button{min-height:30px;font-size:11px}
+ .ns-view-controls{bottom:70px;right:11px}
+ .ns-view-controls button{min-height:33px}
+ .ns-foot{bottom:71px;left:11px;max-width:55vw;font-size:9px}
+}
+@media(max-height:540px) and (min-width:801px){.ns-head{top:135px}.ns-head h1{font-size:33px}.ns-panel{top:144px;max-height:calc(100% - 212px)}}
+
+.ns-sources{position:absolute;z-index:4;right:clamp(13px,3.3vw,58px);bottom:82px;font:11px/1.45 system-ui,sans-serif;color:#d3e0f6}
+.ns-sources summary{cursor:pointer;text-shadow:0 1px 4px #000;text-align:right}
+.ns-sources-links{margin-bottom:6px;display:grid;gap:8px;padding:10px 12px;background:#071121f5;border:1px solid #728bb361;border-radius:8px}
+.ns-sources-links a{font-size:11px;color:#e0ebff;text-decoration:underline}
+@media(max-width:800px){.ns-sources{bottom:114px;right:11px}.ns-settings{width:fit-content}.ns-status{max-width:90%}}
+
+@media(min-width:1061px) and (max-width:1230px){.sf-primary-nav__list{gap:12px}}

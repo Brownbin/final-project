@@ -1,0 +1,49 @@
+// LOCAL SCRATCH CONFIG ONLY. This dummy DB ID is not a Cloudflare resource.
+{
+  "name": "stellafolk-parity-local",
+  "main": "cloudflare/worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": false,
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "DUEL_ROOMS",
+        "class_name": "DuelRoom"
+      },
+      {
+        "name": "DUEL_REGISTRY",
+        "class_name": "DuelRegistry"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "DuelRoom",
+        "DuelRegistry"
+      ]
+    }
+  ],
+  "assets": {
+    "directory": "./dist-worker",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/",
+      "/api/*",
+      "/ring-transit",
+      "/ring-transit/",
+      "/ring-transit/solo",
+      "/ring-transit/api/*"
+    ],
+    "html_handling": "none",
+    "not_found_handling": "none"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "stellafolk-parity-local",
+      "database_id": "00000000-0000-4000-8000-000000000001"
+    }
+  ]
+}

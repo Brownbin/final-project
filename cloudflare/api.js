@@ -1,4 +1,5 @@
 import { PK_DURATION_MS, pkRows, pkValidBatch } from '../pk-core.js';
+import { handleDailyChallenge } from './daily-challenge.js';
 
 const encode = new TextEncoder();
 const hex = bytes => Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, '0')).join('');
@@ -56,6 +57,8 @@ export async function handleApi(request, env) {
     if (method !== 'GET' && origin && origin !== new URL(request.url).origin) fail(403, '请求来源不允许');
     const token = /^Bearer ([a-f0-9]{64})$/.exec(request.headers.get('authorization') || '')?.[1];
     const user = token ? await first('SELECT u.id,u.public_id AS publicId,u.username,u.role,u.title_key AS titleKey FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=? AND s.expires_at>? AND u.banned=0', await digest(token), Date.now()) : null;
+    const daily = /^\/api\/daily-challenge(?:\/(start|score))?$/.exec(path);
+    if (daily) return await handleDailyChallenge({db,user,method,operation:daily[1]||'',readInput:()=>body(request,1024),json,fail});
     const requireParticipant = () => { if (!user) fail(401, '请先登录或以游客身份进入匹配'); };
     const requireUser = () => { if (!user || user.role==='guest') fail(401, '请先登录'); };
     async function session(account) {
@@ -68,13 +71,14 @@ export async function handleApi(request, env) {
     }
     const suggestions = () => all(`SELECT s.id,s.title,s.body,s.created_at AS createdAt,u.username,u.id AS userId,(SELECT count(*) FROM suggestion_votes v WHERE v.suggestion_id=s.id) AS votes,EXISTS(SELECT 1 FROM suggestion_votes v WHERE v.suggestion_id=s.id AND v.user_id=?) AS voted FROM suggestions s JOIN users u ON u.id=s.user_id ORDER BY votes DESC,s.created_at DESC,s.id DESC LIMIT 100`, user?.id || -1);
     const topics = () => all(`SELECT t.id,t.title,t.body,t.created_at AS createdAt,u.username,u.id AS userId,(SELECT count(*) FROM replies r WHERE r.topic_id=t.id) AS replyCount FROM topics t JOIN users u ON u.id=t.user_id ORDER BY t.created_at DESC,t.id DESC LIMIT 100`);
+    const quickResult = env.LOCAL_ACCOUNT_FRIEND_PK ? ' AND r.is_quick=1' : '';
     async function rank(game) {
       if(game==='match'){
         await finalizeMatches();
-        const entries=await all("SELECT u.username,u.id AS userId,count(*) AS score FROM match_results r JOIN users u ON u.id=r.winner_id WHERE u.role<>'guest' AND u.banned=0 GROUP BY r.winner_id ORDER BY score DESC,min(r.finished_at),u.id LIMIT 30");
+        const entries=await all("SELECT u.username,u.id AS userId,count(*) AS score FROM match_results r JOIN users u ON u.id=r.winner_id WHERE u.role<>'guest' AND u.banned=0"+quickResult+" GROUP BY r.winner_id ORDER BY score DESC,min(r.finished_at),u.id LIMIT 30");
         let last=null,place=0;entries.forEach((entry,index)=>{if(entry.score!==last)place=index+1;last=entry.score;entry.rank=place;});
-        const own=user&&user.role!=='guest'?await first('SELECT count(*) AS score FROM match_results WHERE winner_id=?',user.id):null;
-        const self=own?.score?{score:own.score,rank:(await first("SELECT count(*) AS n FROM (SELECT r.winner_id FROM match_results r JOIN users u ON u.id=r.winner_id WHERE u.role<>'guest' AND u.banned=0 GROUP BY r.winner_id HAVING count(*)>?)",own.score)).n+1}:null;
+        const own=user&&user.role!=='guest'?await first('SELECT count(*) AS score FROM match_results r WHERE winner_id=?'+quickResult,user.id):null;
+        const self=own?.score?{score:own.score,rank:(await first("SELECT count(*) AS n FROM (SELECT r.winner_id FROM match_results r JOIN users u ON u.id=r.winner_id WHERE u.role<>'guest' AND u.banned=0"+quickResult+" GROUP BY r.winner_id HAVING count(*)>?)",own.score)).n+1}:null;
         return {entries,self};
       }
       const entries = await all('SELECT u.username,u.id AS userId,s.score FROM scores s JOIN users u ON u.id=s.user_id WHERE s.game=? ORDER BY s.score DESC,s.updated_at ASC,s.user_id ASC LIMIT 30', game);
@@ -86,9 +90,13 @@ export async function handleApi(request, env) {
     }
     const matchGames=['tap','merge','flap','puzzle','aim'];
     async function finalizeMatches(){
-      await run(`INSERT OR IGNORE INTO match_results(room_code,round,host_id,guest_id,winner_id,finished_at,game,host_score,guest_score,host_name,guest_name)
-        SELECT r.code,r.round,r.host_id,r.guest_id,CASE WHEN r.host_score=r.guest_score THEN NULL WHEN r.host_score>r.guest_score THEN r.host_id ELSE r.guest_id END,r.starts_at+?,r.game,r.host_score,r.guest_score,h.username,g.username
-        FROM pk_rooms r JOIN users h ON h.id=r.host_id JOIN users g ON g.id=r.guest_id WHERE r.is_match=1 AND r.guest_id IS NOT NULL AND r.starts_at IS NOT NULL AND r.starts_at+?<=?`,PK_DURATION_MS,PK_DURATION_MS+1200,Date.now());
+      const local=env.LOCAL_ACCOUNT_FRIEND_PK===true;
+      const kindColumn=local?',is_quick':'';
+      const kindValue=local?',r.is_match':'';
+      const eligibility=local?"(r.is_match=1 OR (h.role<>'guest' AND g.role<>'guest'))":'r.is_match=1';
+      await run(`INSERT OR IGNORE INTO match_results(room_code,round,host_id,guest_id,winner_id,finished_at,game,host_score,guest_score,host_name,guest_name${kindColumn})
+        SELECT r.code,r.round,r.host_id,r.guest_id,CASE WHEN r.host_score=r.guest_score THEN NULL WHEN r.host_score>r.guest_score THEN r.host_id ELSE r.guest_id END,r.starts_at+?,r.game,r.host_score,r.guest_score,h.username,g.username${kindValue}
+        FROM pk_rooms r JOIN users h ON h.id=r.host_id JOIN users g ON g.id=r.guest_id WHERE ${eligibility} AND r.guest_id IS NOT NULL AND r.starts_at IS NOT NULL AND r.starts_at+?<=?`,PK_DURATION_MS,PK_DURATION_MS+1200,Date.now());
     }
     async function matchStats(playerId){
       await finalizeMatches();
@@ -97,8 +105,8 @@ export async function handleApi(request, env) {
     }
     async function unlockedTitles(playerId){
       await finalizeMatches();
-      const wins=(await first('SELECT count(*) AS n FROM match_results WHERE winner_id=?',playerId)).n;
-      const played=await all('SELECT winner_id AS winnerId FROM match_results WHERE host_id=? OR guest_id=? ORDER BY finished_at,room_code,round',playerId,playerId);
+      const wins=(await first('SELECT count(*) AS n FROM match_results r WHERE winner_id=?'+quickResult,playerId)).n;
+      const played=await all('SELECT winner_id AS winnerId FROM match_results r WHERE (host_id=? OR guest_id=?)'+quickResult+' ORDER BY finished_at,room_code,round',playerId,playerId);
       let streak=0,threeWins=false;for(const result of played){streak=result.winnerId===playerId?streak+1:0;if(streak>=3)threeWins=true;}
       const aim=(await first('SELECT aim_mastered AS mastered FROM users WHERE id=?',playerId))?.mastered;
       const games=(await first('SELECT count(*) AS n FROM scores WHERE user_id=?',playerId)).n;
@@ -112,16 +120,16 @@ export async function handleApi(request, env) {
     }
     async function presenceState(){
       const cutoff=Date.now()-70000,queueCutoff=Date.now()-16000;
-      const total=(await first('SELECT count(*) AS n FROM online_presence WHERE last_seen>=?',cutoff)).n;
+      const total=(await first('SELECT count(*) AS n FROM online_presence p LEFT JOIN users u ON u.id=p.user_id WHERE p.last_seen>=? AND (p.user_id IS NULL OR u.banned=0)',cutoff)).n;
       const online=Object.fromEntries(matchGames.map(game=>[game,0]));
       const waiting=Object.fromEntries(matchGames.map(game=>[game,0]));
-      for(const row of await all('SELECT game,count(*) AS n FROM online_presence WHERE last_seen>=? AND game IS NOT NULL GROUP BY game',cutoff))if(row.game in online)online[row.game]=row.n;
+      for(const row of await all('SELECT p.game,count(*) AS n FROM online_presence p LEFT JOIN users u ON u.id=p.user_id WHERE p.last_seen>=? AND p.game IS NOT NULL AND (p.user_id IS NULL OR u.banned=0) GROUP BY p.game',cutoff))if(row.game in online)online[row.game]=row.n;
       for(const row of await all("SELECT game,count(*) AS n FROM match_queue WHERE status='waiting' AND last_seen>=? GROUP BY game",queueCutoff))if(row.game in waiting)waiting[row.game]=row.n;
       return {total,online,waiting};
     }
     async function onlinePlayers(){
       const cutoff=Date.now()-70000;
-      const guests=(await first("SELECT count(*) AS n FROM online_presence p LEFT JOIN users u ON u.id=p.user_id WHERE p.last_seen>=? AND (p.user_id IS NULL OR u.role='guest')",cutoff)).n;
+      const guests=(await first("SELECT count(*) AS n FROM online_presence p LEFT JOIN users u ON u.id=p.user_id WHERE p.last_seen>=? AND (p.user_id IS NULL OR (u.role='guest' AND u.banned=0))",cutoff)).n;
       const registered=(await first("SELECT count(*) AS n FROM online_presence p JOIN users u ON u.id=p.user_id WHERE p.last_seen>=? AND u.banned=0 AND u.role<>'guest'",cutoff)).n;
       const players=await all("SELECT u.id,u.public_id AS publicId,u.username,u.role,p.game FROM online_presence p JOIN users u ON u.id=p.user_id WHERE p.last_seen>=? AND u.banned=0 ORDER BY p.last_seen DESC,u.id LIMIT 100",cutoff);
       return {total:guests+registered,guests,registered,players,remaining:Math.max(0,guests+registered-players.length)};
@@ -162,10 +170,12 @@ export async function handleApi(request, env) {
     if(path==='/api/presence'&&method==='POST'){
       const data=await body(request),visitorId=data.visitorId,game=data.game||null;
       if(!/^[a-f0-9]{32}$/.test(visitorId)||game!==null&&!matchGames.includes(game))fail(400,'在线状态无效');
-      const member=user&&user.role!=='guest',key=user?`u:${user.id}`:`g:${visitorId}`,now=Date.now();
-      await run('DELETE FROM online_presence WHERE last_seen<?',now-86400000);
-      if(user)await run('DELETE FROM online_presence WHERE client_key=?',`g:${visitorId}`);
-      await run('INSERT INTO online_presence(client_key,user_id,game,last_seen) VALUES(?,?,?,?) ON CONFLICT(client_key) DO UPDATE SET game=excluded.game,last_seen=excluded.last_seen',key,user?.id||null,game,now);
+      const member=user&&user.role!=='guest',guestKey='g:'+visitorId,key=member?'u:'+user.id:guestKey,now=Date.now();
+      const changes=[statement('DELETE FROM online_presence WHERE last_seen<?',[now-86400000])];
+      if(member)changes.push(statement('DELETE FROM online_presence WHERE client_key=?',[guestKey]));
+      else if(user)changes.push(statement('DELETE FROM online_presence WHERE user_id=? AND client_key<>?',[user.id, key]));
+      changes.push(statement('INSERT INTO online_presence(client_key,user_id,game,last_seen) VALUES(?,?,?,?) ON CONFLICT(client_key) DO UPDATE SET user_id=excluded.user_id,game=excluded.game,last_seen=excluded.last_seen',[key,user?.id||null,game,now]));
+      await db.batch(changes);
       return json(await presenceState());
     }
     const friendPair=otherId=>[Math.min(user.id,otherId),Math.max(user.id,otherId)];
@@ -476,7 +486,7 @@ export async function handleApi(request, env) {
         return json({room:roomState(await getRoom(code))});
       }
       if(user.id!==room.host_id&&user.id!==room.guest_id)fail(404,'房间不存在或已过期');
-      if(!action&&method==='GET'){if(room.is_match&&room.starts_at&&Date.now()>=room.starts_at+PK_DURATION_MS+1200)await finalizeMatches();return json({room:roomState(room)});}
+      if(!action&&method==='GET'){if((room.is_match||env.LOCAL_ACCOUNT_FRIEND_PK)&&room.starts_at&&Date.now()>=room.starts_at+PK_DURATION_MS+1200)await finalizeMatches();return json({room:roomState(room)});}
       if(action==='ready'&&method==='POST'){
         if(!room.guest_id)fail(409,'等待朋友加入房间');
         if(room.starts_at)fail(409,'本局已经开始');
@@ -490,7 +500,7 @@ export async function handleApi(request, env) {
         const decision=(await body(request)).decision,now=Date.now();
         if(!['request','accept','cancel'].includes(decision))fail(400,'请选择有效操作');
         if(!room.guest_id||!room.starts_at||now<room.starts_at+PK_DURATION_MS+1200)fail(409,'请等待本局成绩结算');
-        if(room.is_match)await finalizeMatches();
+        if(room.is_match||env.LOCAL_ACCOUNT_FRIEND_PK)await finalizeMatches();
         let result;
         if(decision==='request'){
           result=await run('UPDATE pk_rooms SET rematch_by=?,revision=revision+1 WHERE code=? AND round=? AND rematch_by IS NULL AND starts_at+?<=?',user.id,code,room.round,PK_DURATION_MS+1200,now);
