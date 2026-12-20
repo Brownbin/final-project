@@ -14,7 +14,7 @@ try {
   if (error.code !== 'ENOENT') throw error;
 }
 await mkdir(out, { recursive:true });
-for (const file of ['index.html','welcome.html','auth.html','admin.html','styles.css','theme.css','home-layout.css','lobby-cosmos.css','cosmos-header.css','daily-briefing.css','daily-challenge.css','sky-calendar.css','community-pages.css','compete-pages.css','community.css','pk.css','match.css','friends.css','navigation.css','icons.css','admin.css','admin.js','app.js','pk.js','match.js','friends.js','daily-briefing.js','daily-challenge.js','daily-challenge-core.js','sky-calendar.js','star-map.js','star-map-data.js','star-map-scene.js','star-map.css','night-sky.css','night-sky.js','night-sky-model.js','night-sky-stars.js','night-sky-view.js','navigation.js','icons.js','beijing-time.js','pk-core.js','aim.js','aim-core.js','core.js','community.js','community-transport.js','community-config.js','firebase-config.js','firebase-adapter.js']) {
+for (const file of ['index.html','welcome.html','auth.html','admin.html','styles.css','theme.css','home-layout.css','lobby-cosmos.css','cosmos-header.css','daily-briefing.css','sky-calendar.css','community-pages.css','compete-pages.css','lobby-pages.css','friends-pages.css','companion-avatars.css','community.css','pk.css','match.css','friends.css','navigation.css','icons.css','admin.css','admin.js','app.js','pk.js','match.js','friends.js','daily-briefing.js','daily-challenge-core.js','sky-calendar.js','star-map.js','star-map-data.js','star-map-scene.js','star-map.css','night-sky.css','night-sky.js','night-sky-model.js','night-sky-stars.js','night-sky-view.js','lobby-companion.js','flight-hero-fx.js','navigation.js','icons.js','beijing-time.js','pk-core.js','aim.js','aim-core.js','core.js','community.js','community-transport.js','community-config.js','firebase-config.js','firebase-adapter.js']) {
   await copyFile(join(root,file),join(out,file));
 }
 const assets = [
@@ -31,6 +31,7 @@ const assets = [
   'landing/jazz.mp3',
   'landing/saturn-cinematic.js', 'landing/saturn-cinematic.css', 'landing/saturn-still.jpg',
   'landing/planet-companion.js',
+  ...['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'].map(key => `companion-avatars/${key}.png`),
 ];
 for (const asset of assets) {
   const target = join(out, 'assets', asset);

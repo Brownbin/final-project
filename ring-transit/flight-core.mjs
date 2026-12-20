@@ -174,7 +174,7 @@ export function stepFlight(s,dt,input){
 export function testRock(x,y,z,r=3,ice=true){return rock(x,y,z,r,ice,0);}
 
 export function regionAt(z,p=null) {
- return (z>210||z<-4440?'外围空域':z>-640?'外环 · 碎岩带':z>-1270?'流星区 · 横向高速来流':z>-1450?'环隙 · 引力裂隙':z>-1680?'采矿站 · 废弃机库':z>-2030?'内环 · 五机封锁区':z>-2200?'内环 · 航道前沿':z>-2710?'裂岩走廊':z>END.z+150?'主舰交战区':'蓝色旋涡前沿');
+ return (z>210||z<-4440?'Outer Space':z>-640?'Outer Ring · Debris Belt':z>-1270?'Meteor Zone · High-Speed Cross Traffic':z>-1450?'Ring Gap · Gravity Rift':z>-1680?'Mining Station · Abandoned Hangar':z>-2030?'Inner Ring · Five-Craft Blockade':z>-2200?'Inner Ring · Lane Front':z>-2710?'Debris Corridor':z>END.z+150?'Capital Ship Combat Zone':'Blue Vortex Approach');
 }
 
 // Fictional arcade flight and combat. All distances use the same scene units.
@@ -475,13 +475,13 @@ export function meteorForecast(s){
 export const SHADOW=new Vector3(-286,106,-1035);
 export const PATROL_COUNT=3;
 export const LANDMARKS=[
- {key:'relay',name:'R–04 废弃通信中继',p:new Vector3(-646,198,-1040),r:18},
- {key:'wreck',name:'ARGO 断裂货船',p:new Vector3(655,4,-1175),r:30},
- {key:'depot',name:'D–12 冰矿储运站',p:new Vector3(2260,230,-3050),r:22},
- {key:'array',name:'A–09 外环观测阵列',p:new Vector3(-2620,-35,-3350),r:22},
- {key:'relay',name:'R–17 深环中继',p:new Vector3(3150,-270,-4650),r:18},
- {key:'wreck',name:'MIR–2 旧拖船残骸',p:new Vector3(-1700,222,-4800),r:30},
- {key:'depot',name:'D–15 边陲仓站',p:new Vector3(460,575,-5060),r:22}
+ {key:'relay',name:'R-04 Abandoned Comms Relay',p:new Vector3(-646,198,-1040),r:18},
+ {key:'wreck',name:'ARGO Broken Freighter',p:new Vector3(655,4,-1175),r:30},
+ {key:'depot',name:'D-12 Ice Mining Depot',p:new Vector3(2260,230,-3050),r:22},
+ {key:'array',name:'A-09 Outer Ring Sensor Array',p:new Vector3(-2620,-35,-3350),r:22},
+ {key:'relay',name:'R-17 Deep Ring Relay',p:new Vector3(3150,-270,-4650),r:18},
+ {key:'wreck',name:'MIR-2 Old Tug Wreck',p:new Vector3(-1700,222,-4800),r:30},
+ {key:'depot',name:'D-15 Frontier Depot',p:new Vector3(460,575,-5060),r:22}
 ];
 export function shadowAt(p){
  const x=(p.x-SHADOW.x)/803,y=(p.y-SHADOW.y)/610,z=(p.z-SHADOW.z)/515;

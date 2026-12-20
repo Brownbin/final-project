@@ -85,7 +85,21 @@ async function api(req,res,url) {
   }
   if(method==='GET'&&url.pathname==='/api/session')return json(res,200,{user});
   const avatarPath=/^\/api\/avatars\/(\d+)$/.exec(url.pathname);
-  if(method==='GET'&&avatarPath){const account=db.prepare('SELECT avatar_data FROM users WHERE id=?').get(Number(avatarPath[1]));if(!account)return fail(res,404,'玩家不存在');if(!account.avatar_data){res.writeHead(302,{'location':'/assets/player-avatar.svg','cache-control':'no-store'});return res.end();}const match=/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(account.avatar_data);if(!match)return fail(res,500,'头像暂时无法读取');const bytes=Buffer.from(match[2],'base64');res.writeHead(200,{'content-type':'image/'+match[1],'content-length':bytes.length,'cache-control':'no-store','x-content-type-options':'nosniff'});return res.end(bytes);}
+  if(method==='GET'&&avatarPath){
+    const account=db.prepare('SELECT avatar_data,role,companion FROM users WHERE id=?').get(Number(avatarPath[1]));
+    if(!account)return fail(res,404,'玩家不存在');
+    if(!account.avatar_data){
+      const companion=['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'].includes(account.companion)?account.companion:null;
+      const location=companion?'/assets/companion-avatars/'+companion+'.png':account.role==='guest'?'/assets/visitor-avatar.svg':'/assets/player-avatar.svg';
+      res.writeHead(302,{location,'cache-control':'no-store'});
+      return res.end();
+    }
+    const match=/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(account.avatar_data);
+    if(!match)return fail(res,500,'头像暂时无法读取');
+    const bytes=Buffer.from(match[2],'base64');
+    res.writeHead(200,{'content-type':'image/'+match[1],'content-length':bytes.length,'cache-control':'no-store','x-content-type-options':'nosniff'});
+    return res.end(bytes);
+  }
 
   if(method==='POST'&&url.pathname==='/api/register') {
     const data=await body(req),username=text(data.username,20),password=data.password;
@@ -105,7 +119,7 @@ async function api(req,res,url) {
   if(url.pathname==='/api/companion') {
     if(!user)return fail(res,401,'请先登录');
     if(method==='GET'){const row=db.prepare('SELECT companion FROM users WHERE id=?').get(user.id);return json(res,200,{companion:row?.companion||null});}
-    if(method==='POST'){const data=await body(req);if(typeof data.companion!=='string'||!['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'].includes(data.companion))return fail(res,400,'请选择有效的星球伙伴');db.prepare('UPDATE users SET companion=? WHERE id=?').run(data.companion,user.id);return json(res,200,{ok:true,companion:data.companion});}
+    if(method==='POST'){const data=await body(req);if(typeof data.companion!=='string'||!['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'].includes(data.companion))return fail(res,400,'请选择有效的星球伙伴');db.prepare('UPDATE users SET companion=?, avatar_data=NULL WHERE id=?').run(data.companion,user.id);return json(res,200,{ok:true,companion:data.companion});}
   }
   if(url.pathname==='/api/profile') {
     if(!user)return fail(res,401,'请先登录');

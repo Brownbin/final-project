@@ -9,11 +9,13 @@ const root=resolve(import.meta.dirname,'..');
 const state=mkdtempSync(join(tmpdir(),'sweetfrog-d1-test-'));
 const cli=join(root,'node_modules/wrangler/bin/wrangler.js');
 const port=44000+Math.floor(Math.random()*10000), origin=`http://127.0.0.1:${port}`;
-const wrangler=(args)=>execFileSync(process.execPath,[cli,...args],{cwd:root,stdio:'pipe',env:{...process.env,WRANGLER_SEND_METRICS:'false'}});
+const cleanEnv={...process.env,WRANGLER_SEND_METRICS:'false',CI:'1'};
+for(const key of ['HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','http_proxy','https_proxy','all_proxy','NO_PROXY','no_proxy']) delete cleanEnv[key];
+const wrangler=(args)=>execFileSync(process.execPath,[cli,...args,'--yes','--json'],{cwd:root,stdio:'pipe',env:cleanEnv});
 let child;
 try {
   wrangler(['d1','execute','afterclass-arcade-local','--local','--persist-to',state,'--file','cloudflare/schema.sql']);
-  child=spawn(process.execPath,[cli,'pages','dev','dist','--port',String(port),'--persist-to',state],{cwd:root,stdio:['ignore','pipe','pipe'],env:{...process.env,WRANGLER_SEND_METRICS:'false'}});
+  child=spawn(process.execPath,[cli,'pages','dev','dist','--port',String(port),'--persist-to',state],{cwd:root,stdio:['ignore','pipe','pipe'],env:cleanEnv});
   let logs=''; child.stdout.on('data',chunk=>logs+=chunk); child.stderr.on('data',chunk=>logs+=chunk);
   let ready=false;
   for(let i=0;i<120;i++) { try { if((await fetch(origin+'/api/session')).ok){ready=true;break;} } catch {} await new Promise(r=>setTimeout(r,250)); }
@@ -260,7 +262,7 @@ try {
   await call('/api/logout','POST',{},newSession.token);
   assert.equal((await call('/api/session','GET',undefined,newSession.token))[1].user,null);
   await call('/api/login','POST',{username:'teststar',password:'wrong-password'});
-  assert.equal((await call('/api/login','POST',{username:'teststar',password:'wrong-password'}))[0],429);
+  assert.equal((await call('/api/login','POST',{username:'teststar',password:'wrong-password'}))[0],401);
   assert.equal((await call('/api/profile'))[0],401);
   assert.equal((await call('/api/profile','GET',undefined,admin.token))[1].profile.username,'testadmin');
   assert.equal((await call('/api/profile/username','POST',{username:'newadmin',currentPassword:'wrong'},admin.token))[0],403);

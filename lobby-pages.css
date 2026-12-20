@@ -1,0 +1,1558 @@
+/* Lobby — unified English deep-space glass theme, loaded after the cosmic base. */
+
+#lobby {
+  color: #f3f7ff;
+  --lobby-blue: #7fb6ff;
+  --lobby-line: rgba(165, 195, 240, 0.2);
+  --lobby-card: rgba(210, 230, 255, 0.04);
+  --lobby-card-hover: rgba(127, 182, 255, 0.1);
+  --lobby-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+/* Hero */
+#lobby .hero .eyebrow {
+  color: var(--lobby-blue) !important;
+  font-family: var(--lobby-mono);
+  font-weight: 700;
+  letter-spacing: 2.4px;
+}
+
+#lobby .hero .eyebrow i {
+  background: var(--lobby-blue) !important;
+  box-shadow: 0 0 10px rgba(127, 182, 255, 0.65) !important;
+}
+
+#lobby .hero h1 {
+  color: #f7faff !important;
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: clamp(2.45rem, 4.2vw, 3.6rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.05 !important;
+  letter-spacing: -0.045em !important;
+  white-space: normal !important;
+  text-shadow: 0 8px 34px rgba(0, 0, 0, 0.28);
+}
+
+#lobby .hero h1 .underline {
+  background: linear-gradient(110deg, #d5e9ff 0%, #8dc0ff 52%, #b9d9ff 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+#lobby .hero h1 .underline::after {
+  height: 10px !important;
+  background: linear-gradient(90deg, rgba(127, 182, 255, 0.42), rgba(197, 225, 255, 0.16)) !important;
+  opacity: 0.72 !important;
+}
+
+#lobby .hero-copy > p {
+  color: #b9cbe6 !important;
+  font-size: 0.96rem;
+  line-height: 1.85;
+}
+
+#lobby .primary-button {
+  border: 1px solid rgba(143, 189, 255, 0.62) !important;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, rgba(52, 117, 216, 0.84), rgba(27, 82, 170, 0.82)) !important;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.16), 0 10px 24px rgba(0, 0, 0, 0.22) !important;
+  color: #fff !important;
+  font-family: var(--lobby-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-transform: uppercase;
+}
+
+#lobby .primary-button:hover {
+  border-color: #b7d5ff !important;
+  background: linear-gradient(180deg, rgba(67, 134, 232, 0.96), rgba(33, 95, 191, 0.94)) !important;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.18), 0 12px 28px rgba(0, 0, 0, 0.24) !important;
+  filter: none !important;
+}
+
+#lobby .hero-foot {
+  color: #9fb4d2 !important;
+}
+
+#lobby .hero-signal {
+  color: var(--lobby-blue) !important;
+  text-shadow: 0 0 12px rgba(127, 182, 255, 0.45) !important;
+}
+
+/* Cosmic hero art recolored from gold/purple to ice blue. */
+#lobby .cosmic-orbit--inner {
+  border-color: rgba(127, 182, 255, 0.3) !important;
+}
+
+#lobby .cosmic-planet {
+  background: radial-gradient(circle at 32% 27%, #d9efff 0%, #86c8ff 16%, #4284df 38%, #21428f 60%, #0d1c50 80%, #060a25 100%);
+  box-shadow: inset -30px -26px 52px rgba(0, 0, 0, 0.58), inset 18px 16px 36px rgba(255, 255, 255, 0.18), 0 0 60px rgba(74, 143, 255, 0.34), 0 30px 64px rgba(0, 0, 0, 0.48);
+}
+
+#lobby .cosmic-planet__ring {
+  border-color: rgba(127, 182, 255, 0.48) !important;
+  border-top-color: rgba(208, 232, 255, 0.9) !important;
+  border-bottom-color: rgba(99, 151, 229, 0.38) !important;
+  box-shadow: 0 0 24px rgba(112, 173, 255, 0.28) !important;
+}
+
+#lobby .cosmic-planet__band {
+  background: linear-gradient(90deg, transparent, rgba(214, 236, 255, 0.3), rgba(127, 182, 255, 0.22), transparent);
+}
+
+#lobby .cosmic-spark {
+  color: #b9dbff !important;
+  text-shadow: 0 0 18px rgba(127, 182, 255, 0.62) !important;
+}
+
+#lobby .cosmic-spark.spark-b,
+#lobby .cosmic-spark.spark-c {
+  color: #9bc8ff !important;
+}
+
+#lobby .cosmic-badge {
+  border-color: rgba(180, 209, 252, 0.22) !important;
+  border-radius: 0 !important;
+  background: linear-gradient(145deg, rgba(20, 42, 74, 0.66), rgba(8, 22, 48, 0.56)) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24), inset 0 1px rgba(255, 255, 255, 0.07) !important;
+  color: #d6e4f8 !important;
+}
+
+#lobby .cosmic-badge strong {
+  color: #a9cfff !important;
+  font-family: var(--lobby-mono);
+  font-weight: 700;
+}
+
+#lobby .cosmic-caption {
+  color: #9fb9dc !important;
+}
+
+/* Section heading and presence */
+#lobby .section-heading {
+  align-items: flex-end;
+}
+
+#lobby .section-heading h2 {
+  color: #fff !important;
+  background: none !important;
+  -webkit-text-fill-color: #fff !important;
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: clamp(2rem, 3.2vw, 2.65rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.05 !important;
+  letter-spacing: -0.035em !important;
+}
+
+#lobby .section-heading h2 span {
+  margin-left: 10px;
+  color: var(--lobby-blue) !important;
+  -webkit-text-fill-color: var(--lobby-blue) !important;
+  font-family: var(--lobby-mono);
+  font-size: 0.64rem !important;
+  font-weight: 700;
+  letter-spacing: 1px;
+  vertical-align: top;
+}
+
+#lobby .section-heading > p {
+  color: #9fb4d2 !important;
+  font-family: var(--lobby-mono);
+  font-size: 0.58rem !important;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+#lobby .lobby-presence {
+  color: #aec4e3 !important;
+}
+
+#lobby .lobby-online,
+#lobby .lobby-online-link {
+  border: 1px solid rgba(165, 195, 240, 0.22) !important;
+  border-radius: 0 !important;
+  background: var(--lobby-card) !important;
+  box-shadow: none !important;
+  color: #d7e6fa !important;
+  font-family: var(--lobby-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+  backdrop-filter: blur(14px);
+}
+
+#lobby .lobby-online i {
+  background: #78c7a6 !important;
+  box-shadow: 0 0 9px rgba(120, 199, 166, 0.55) !important;
+}
+
+#lobby .lobby-online-link {
+  color: #b8d7ff !important;
+}
+
+#lobby .lobby-online-link:hover {
+  border-color: rgba(143, 189, 255, 0.68) !important;
+  background: var(--lobby-card-hover) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+/* Flagship Saturn feature */
+#lobby .flight-hero {
+  border: 1px solid rgba(180, 209, 252, 0.18) !important;
+  border-radius: 12px !important;
+  background: #051027 !important;
+  box-shadow: 0 24px 66px rgba(0, 0, 0, 0.3), inset 0 1px rgba(255, 255, 255, 0.06) !important;
+}
+
+#lobby .flight-hero__vista::before {
+  background: linear-gradient(90deg, #051027 0%, rgba(5, 16, 39, 0.94) 12%, rgba(5, 16, 39, 0.34) 47%, transparent 72%), linear-gradient(0deg, #040b1c 1%, transparent 44%), linear-gradient(138deg, rgba(33, 77, 154, 0.18), transparent 67%) !important;
+}
+
+#lobby .flight-hero__label {
+  border: 1px solid rgba(143, 189, 255, 0.28) !important;
+  border-radius: 0 !important;
+  background: rgba(127, 182, 255, 0.08) !important;
+  color: #c6e1ff !important;
+  font-family: var(--lobby-mono);
+  font-size: 0.57rem;
+  font-weight: 700;
+  letter-spacing: 0.85px;
+  text-transform: uppercase;
+}
+
+#lobby .flight-hero__label > span {
+  background: var(--lobby-blue) !important;
+  box-shadow: 0 0 10px rgba(127, 182, 255, 0.58) !important;
+}
+
+#lobby .flight-hero__telemetry {
+  color: #aec6e7 !important;
+  font-weight: 600;
+}
+
+#lobby .flight-hero__telemetry b {
+  color: #a9cfff !important;
+}
+
+#lobby .flight-hero__mark {
+  border-color: rgba(143, 189, 255, 0.6) !important;
+  background: radial-gradient(circle, #9bc8ff 0 2px, transparent 3px) !important;
+}
+
+#lobby .flight-hero__series {
+  color: #9fb9df !important;
+}
+
+#lobby .flight-hero h2 {
+  color: #f7faff !important;
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: clamp(2.3rem, 4.5vw, 3.8rem) !important;
+  font-weight: 700 !important;
+  line-height: 1.02 !important;
+  letter-spacing: -0.045em !important;
+  text-shadow: 0 6px 30px rgba(2, 10, 28, 0.7);
+}
+
+#lobby .flight-hero__summary {
+  color: #c0d2ea !important;
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+
+#lobby .flight-hero__launch {
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid rgba(143, 189, 255, 0.62) !important;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, rgba(52, 117, 216, 0.86), rgba(27, 82, 170, 0.84)) !important;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.16), 0 10px 24px rgba(0, 0, 0, 0.22) !important;
+  color: #fff !important;
+  font-family: var(--lobby-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.85px;
+  text-transform: uppercase;
+}
+
+#lobby .flight-hero__launch:hover {
+  border-color: #b7d5ff !important;
+  background: linear-gradient(180deg, rgba(67, 134, 232, 0.96), rgba(33, 95, 191, 0.94)) !important;
+}
+
+#lobby .flight-hero__facts li {
+  color: #a9bfdc !important;
+  font-family: var(--lobby-mono);
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+}
+
+#lobby .flight-hero__facts li::before {
+  background: var(--lobby-blue) !important;
+}
+/* Five-game arcade grid */
+#lobby .game-card {
+  border: 1px solid var(--lobby-line) !important;
+  border-radius: 0 !important;
+  background: linear-gradient(155deg, rgba(20, 42, 74, 0.64), rgba(7, 18, 42, 0.54)) !important;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.24), inset 0 1px rgba(255, 255, 255, 0.07) !important;
+  backdrop-filter: blur(22px) saturate(115%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(115%) !important;
+}
+
+#lobby .game-card::before {
+  background: linear-gradient(180deg, rgba(127, 182, 255, 0.1), transparent) !important;
+}
+
+#lobby .game-card:hover {
+  border-color: rgba(143, 189, 255, 0.62) !important;
+  box-shadow: 0 22px 56px rgba(0, 0, 0, 0.32), 0 0 30px rgba(127, 182, 255, 0.12) !important;
+}
+
+#lobby .card-art {
+  border-bottom: 1px solid rgba(165, 195, 240, 0.14);
+  background: radial-gradient(circle at 50% 30%, rgba(84, 145, 255, 0.22), transparent 55%), linear-gradient(145deg, #071731, #0b2147 55%, #09142f) !important;
+}
+
+#lobby .card-tag {
+  border: 1px solid rgba(143, 189, 255, 0.26) !important;
+  border-radius: 0 !important;
+  background: rgba(127, 182, 255, 0.1) !important;
+  color: #c6e1ff !important;
+  font-family: var(--lobby-mono);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.75px;
+  text-transform: uppercase;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+}
+
+#lobby .card-title h3 {
+  color: #f5f9ff !important;
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: 1.24rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em;
+}
+
+#lobby .card-title > span {
+  border-color: rgba(165, 195, 240, 0.22) !important;
+  border-radius: 0 !important;
+  background: rgba(210, 230, 255, 0.035) !important;
+  color: #cfe3ff !important;
+}
+
+#lobby .card-body p {
+  color: #a9bdda !important;
+  line-height: 1.65 !important;
+}
+
+#lobby .card-meta {
+  color: #8fa8cc !important;
+  border-top-color: rgba(160, 195, 255, 0.14) !important;
+  font-family: var(--lobby-mono);
+  font-size: 0.54rem;
+  font-weight: 600;
+  letter-spacing: 0.35px;
+  text-transform: uppercase;
+}
+
+#lobby .card-meta [data-best] {
+  color: #b8d6ff !important;
+}
+
+#lobby .tap-preview span {
+  background-color: rgba(10, 28, 62, 0.7) !important;
+  border: 1px solid rgba(152, 189, 255, 0.12);
+}
+
+#lobby .tap-pointer,
+#lobby .merge-plus {
+  color: #9fc9ff !important;
+  text-shadow: 0 0 12px rgba(127, 182, 255, 0.42) !important;
+}
+
+#lobby .puzzle-preview {
+  border-radius: 0 !important;
+  background: rgba(5, 18, 44, 0.82) !important;
+}
+
+#lobby .puzzle-preview span {
+  border: 1px solid rgba(156, 190, 255, 0.22);
+  border-radius: 0 !important;
+  background-color: rgba(12, 32, 72, 0.95) !important;
+  color: #c6e0ff !important;
+}
+
+#lobby .aim-preview-target {
+  border-color: #9fc9ff !important;
+  box-shadow: 0 0 0 10px rgba(120, 170, 255, 0.16), 0 0 0 22px rgba(127, 182, 255, 0.08) !important;
+}
+
+#lobby .aim-preview-cross {
+  color: #e8f0ff !important;
+  text-shadow: 0 0 12px rgba(120, 170, 255, 0.45) !important;
+}
+
+/* Friend PK and Quick Match banners */
+#lobby .lobby-actions > a {
+  border: 1px solid var(--lobby-line) !important;
+  border-radius: 0 !important;
+  background: linear-gradient(155deg, rgba(20, 42, 74, 0.64), rgba(7, 18, 42, 0.54)) !important;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.22), inset 0 1px rgba(255, 255, 255, 0.06) !important;
+  color: #eaf2ff !important;
+  backdrop-filter: blur(20px) saturate(115%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(115%) !important;
+}
+
+#lobby .lobby-actions > a:hover {
+  border-color: rgba(143, 189, 255, 0.62) !important;
+  background: var(--lobby-card-hover) !important;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.28), 0 0 26px rgba(127, 182, 255, 0.1) !important;
+}
+
+#lobby .lobby-actions strong {
+  color: #f3f8ff !important;
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+#lobby .lobby-actions small {
+  color: #a9bdda !important;
+}
+
+#lobby .pk-lobby-icon {
+  border-color: rgba(143, 189, 255, 0.28) !important;
+  border-radius: 0 !important;
+  background: rgba(127, 182, 255, 0.1) !important;
+  color: #cfe4ff !important;
+}
+
+#lobby .match-lobby-icon {
+  color: #a9cfff !important;
+}
+
+#lobby .pk-lobby-arrow,
+#lobby .match-lobby-arrow {
+  color: #a9cfff !important;
+  font-family: var(--lobby-mono);
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+/* Bottom note and footer */
+#lobby .bottom-note {
+  border: 1px solid var(--lobby-line) !important;
+  border-radius: 0 !important;
+  background: linear-gradient(155deg, rgba(20, 42, 74, 0.58), rgba(7, 18, 42, 0.5)) !important;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.2), inset 0 1px rgba(255, 255, 255, 0.06) !important;
+  color: #eaf2ff !important;
+  backdrop-filter: blur(20px) saturate(115%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(115%) !important;
+}
+
+#lobby .bottom-note strong {
+  color: #f4f8ff !important;
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-weight: 700;
+}
+
+#lobby .bottom-note p {
+  color: #a9bdda !important;
+}
+
+#lobby .bottom-note > span:first-child {
+  color: var(--lobby-blue) !important;
+}
+
+#lobby .note-smile {
+  color: #9fc9ff !important;
+}
+
+#lobby footer {
+  border-top-color: rgba(160, 195, 255, 0.14) !important;
+  color: #8fa8cc !important;
+  font-family: var(--lobby-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.45px;
+  text-transform: uppercase;
+}
+
+#lobby footer .brand {
+  color: #f0f6ff !important;
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  text-transform: none;
+}
+
+@media (max-width: 760px) {
+  #lobby .hero h1 {
+    font-size: clamp(2.1rem, 10.5vw, 2.8rem) !important;
+  }
+
+  #lobby .section-heading h2 {
+    font-size: 1.9rem !important;
+  }
+
+  #lobby .flight-hero h2 {
+    font-size: clamp(2rem, 9.5vw, 2.75rem) !important;
+  }
+
+  #lobby .card-title h3 {
+    font-size: 1.08rem !important;
+  }
+
+  #lobby .card-meta {
+    font-size: 0.5rem;
+  }
+}
+
+@media (max-width: 380px) {
+  #lobby .hero h1 {
+    font-size: 2rem !important;
+  }
+
+  #lobby .section-heading h2 {
+    font-size: 1.7rem !important;
+  }
+
+  #lobby .card-title h3 {
+    font-size: 1rem !important;
+  }
+}
+/* Interactive user-selected planet companion in the Lobby hero. */
+#lobby .companion-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: auto;
+  min-height: 448px;
+  overflow: visible;
+  pointer-events: auto;
+}
+
+#lobby .lobby-companion-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 318px;
+}
+
+#lobby .lobby-companion-aura {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: min(270px, 66%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--companion-glow, rgba(127, 182, 255, 0.24)) 0%, rgba(77, 133, 230, 0.1) 43%, transparent 72%);
+  filter: blur(9px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+#lobby .lobby-companion-orbit {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: min(330px, 80%);
+  aspect-ratio: 1;
+  border: 1px dashed rgba(143, 189, 255, 0.24);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  animation: lobbyCompanionOrbit 54s linear infinite;
+  pointer-events: none;
+}
+
+#lobby .lobby-companion-orbit::before {
+  position: absolute;
+  inset: 13%;
+  border: 1px solid rgba(127, 182, 255, 0.12);
+  border-radius: 50%;
+  content: "";
+}
+
+#lobby .lobby-companion-canvas {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: none;
+  outline-offset: -6px;
+}
+
+#lobby .lobby-companion-canvas:active {
+  cursor: grabbing;
+}
+
+#lobby .lobby-companion-canvas:focus-visible {
+  outline: 2px solid var(--lobby-blue);
+  outline-offset: -5px;
+}
+
+#lobby .lobby-companion-fallback {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: min(238px, 64%);
+  max-height: 88%;
+  object-fit: contain;
+  cursor: pointer;
+  filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.34));
+  transform: translate(-50%, -50%);
+}
+
+#lobby :is(.lobby-companion-canvas[hidden], .lobby-companion-fallback[hidden]) {
+  display: none !important;
+}
+
+#lobby .lobby-companion-cue {
+  position: absolute;
+  z-index: 6;
+  top: -2px;
+  left: 50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 6px 11px;
+  border: 1px solid rgba(143, 189, 255, 0.36);
+  border-radius: 0;
+  background: rgba(7, 20, 46, 0.78);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24), 0 0 22px rgba(127, 182, 255, 0.1);
+  color: #eaf3ff;
+  font-family: var(--lobby-mono);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+  animation: lobbyCompanionCuePulse 2.4s ease-in-out infinite;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+#lobby .lobby-companion-cue:hover {
+  border-color: rgba(143, 189, 255, 0.72);
+  color: #fff;
+}
+
+#lobby .lobby-companion-cue:focus-visible {
+  outline: 2px solid var(--lobby-blue);
+  outline-offset: 3px;
+}
+
+#lobby .lobby-companion-cue__dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--lobby-blue);
+  box-shadow: 0 0 10px rgba(127, 182, 255, 0.75);
+}
+
+#lobby .lobby-companion-bubble {
+  position: absolute;
+  z-index: 7;
+  top: -4px;
+  left: 50%;
+  width: min(310px, 82%);
+  padding: 10px 13px;
+  border: 1px solid rgba(170, 202, 247, 0.28);
+  border-radius: 0;
+  background: linear-gradient(145deg, rgba(20, 42, 74, 0.95), rgba(8, 22, 48, 0.93));
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.3), inset 0 1px rgba(255, 255, 255, 0.08);
+  color: #edf4ff;
+  font-size: 0.75rem;
+  line-height: 1.52;
+  text-align: center;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 7px) scale(0.97);
+  transition: opacity 0.24s ease, transform 0.24s ease, visibility 0.24s ease;
+  backdrop-filter: blur(18px) saturate(115%);
+  -webkit-backdrop-filter: blur(18px) saturate(115%);
+}
+
+#lobby .lobby-companion-bubble::after {
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  width: 9px;
+  height: 9px;
+  border-right: 1px solid rgba(170, 202, 247, 0.28);
+  border-bottom: 1px solid rgba(170, 202, 247, 0.28);
+  background: rgba(8, 22, 48, 0.93);
+  content: "";
+  transform: translateX(-50%) rotate(45deg);
+}
+
+#lobby .companion-hero.is-greeting .lobby-companion-bubble {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+#lobby .companion-hero.is-greeting .lobby-companion-cue {
+  visibility: hidden;
+  opacity: 0;
+  transform: translate(-50%, -5px);
+  animation: none;
+}
+
+#lobby .lobby-companion-meta {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0;
+  width: auto;
+  max-width: 92%;
+  margin: -2px auto 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  text-align: center;
+  pointer-events: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#lobby .lobby-companion-name {
+  color: #f6f9ff;
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+#lobby .lobby-companion-role {
+  display: inline-flex;
+  align-items: baseline;
+  color: #a9bfdc;
+  font-size: 0.7rem;
+  line-height: 1.4;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+#lobby .lobby-companion-role::before {
+  margin: 0 7px;
+  color: #718bb2;
+  content: "·";
+}
+
+@keyframes lobbyCompanionOrbit {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes lobbyCompanionCuePulse {
+  0%, 100% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24), 0 0 18px rgba(127, 182, 255, 0.08); }
+  50% { box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24), 0 0 26px rgba(127, 182, 255, 0.22); }
+}
+
+@media (max-width: 1000px) and (min-width: 651px) {
+  #lobby .companion-hero {
+    min-height: 420px;
+  }
+
+  #lobby .lobby-companion-stage {
+    height: 300px;
+  }
+
+  #lobby .lobby-companion-orbit {
+    width: min(312px, 86%);
+  }
+
+  #lobby .lobby-companion-aura {
+    width: min(252px, 72%);
+  }
+
+  #lobby .lobby-companion-fallback {
+    width: min(222px, 68%);
+  }
+}
+
+@media (max-width: 650px) {
+  #lobby .companion-hero {
+    min-height: 390px;
+    margin-top: 8px;
+  }
+
+  #lobby .lobby-companion-stage {
+    height: 286px;
+  }
+
+  #lobby .lobby-companion-aura {
+    width: min(238px, 70%);
+  }
+
+  #lobby .lobby-companion-orbit {
+    width: min(290px, 88%);
+  }
+
+  #lobby .lobby-companion-fallback {
+    width: min(212px, 68%);
+  }
+
+  #lobby .lobby-companion-cue {
+    top: 0;
+    min-height: 31px;
+    padding: 6px 10px;
+    font-size: 0.52rem;
+  }
+
+  #lobby .lobby-companion-bubble {
+    top: -2px;
+    width: min(300px, 90%);
+    padding: 9px 11px;
+    font-size: 0.72rem;
+  }
+
+  #lobby .lobby-companion-meta {
+    margin-top: 0;
+  }
+
+  #lobby .lobby-companion-name {
+    font-size: 0.94rem;
+  }
+
+  #lobby .lobby-companion-role {
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 380px) {
+  #lobby .companion-hero {
+    min-height: 368px;
+  }
+
+  #lobby .lobby-companion-stage {
+    height: 268px;
+  }
+
+  #lobby .lobby-companion-orbit {
+    width: min(268px, 90%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lobby .lobby-companion-orbit,
+  #lobby .lobby-companion-cue {
+    animation: none !important;
+  }
+}
+/* Cinematic Through the Rings flagship hero. */
+#lobby a.flight-hero {
+  position: relative;
+  left: 50%;
+  display: block;
+  width: min(1400px, calc(100vw - 40px));
+  max-width: none;
+  min-height: clamp(460px, 36vw, 540px);
+  margin: 0 0 24px;
+  border: 1px solid rgba(165, 201, 255, 0.26) !important;
+  border-radius: 16px !important;
+  background: #030817 !important;
+  box-shadow: 0 34px 96px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(4, 13, 34, 0.72), inset 0 1px rgba(255, 255, 255, 0.1) !important;
+  color: #f3f8ff !important;
+  text-decoration: none;
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+  transform: translateX(-50%);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  --hero-shift-x: 0px;
+  --hero-shift-y: 0px;
+  --hero-shift-x-soft: 0px;
+  --hero-shift-y-soft: 0px;
+}
+
+#lobby a.flight-hero:hover,
+#lobby a.flight-hero:focus-visible {
+  border-color: rgba(143, 196, 255, 0.58) !important;
+  box-shadow: 0 40px 110px rgba(0, 0, 0, 0.58), 0 0 46px rgba(68, 138, 255, 0.15), inset 0 1px rgba(255, 255, 255, 0.13) !important;
+}
+
+#lobby a.flight-hero:focus-visible {
+  outline: 2px solid #8fbdff;
+  outline-offset: 4px;
+}
+
+#lobby .flight-hero__vista {
+  position: absolute;
+  inset: 0 !important;
+  z-index: 0;
+  background: #030817 !important;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+#lobby .flight-hero__backdrop {
+  position: absolute;
+  inset: -4%;
+  z-index: 0;
+  background: #061027 url('./assets/landing/saturn-still.jpg') 57% 51% / cover no-repeat;
+  filter: saturate(1.08) contrast(1.05) brightness(0.88);
+  scale: 1.04;
+  transition: scale 0.8s cubic-bezier(0.2, 0.72, 0.2, 1), filter 0.6s ease;
+  translate: var(--hero-shift-x) var(--hero-shift-y);
+  animation: flightBackdropDrift 17s ease-in-out infinite alternate;
+  will-change: transform, scale;
+}
+
+#lobby a.flight-hero:hover .flight-hero__backdrop,
+#lobby a.flight-hero:focus-visible .flight-hero__backdrop {
+  filter: saturate(1.15) contrast(1.08) brightness(0.96);
+  scale: 1.09;
+}
+
+#lobby .flight-hero__vista::before {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(90deg, rgba(2, 7, 19, 0.98) 0%, rgba(2, 7, 19, 0.94) 27%, rgba(3, 10, 26, 0.7) 48%, rgba(3, 10, 26, 0.14) 73%, transparent 100%),
+    linear-gradient(0deg, rgba(2, 6, 17, 0.92) 0%, rgba(2, 6, 17, 0.22) 28%, transparent 58%),
+    radial-gradient(circle at 73% 48%, rgba(72, 137, 255, 0.18), transparent 38%);
+  content: "";
+  pointer-events: none;
+}
+
+#lobby .flight-hero__vista::after {
+  position: absolute;
+  inset: 14px;
+  z-index: 4;
+  background:
+    linear-gradient(#b9d8ff, #b9d8ff) top right / 24px 1px no-repeat,
+    linear-gradient(#b9d8ff, #b9d8ff) top right / 1px 24px no-repeat,
+    linear-gradient(#b9d8ff, #b9d8ff) bottom left / 24px 1px no-repeat,
+    linear-gradient(#b9d8ff, #b9d8ff) bottom left / 1px 24px no-repeat;
+  content: "";
+  opacity: 0.62;
+  pointer-events: none;
+}
+
+#lobby .flight-hero__fx {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  opacity: 0.9;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+#lobby .flight-hero__craft {
+  position: absolute;
+  z-index: 3;
+  right: 2.5%;
+  bottom: -2%;
+  width: 76%;
+  height: auto;
+  filter: drop-shadow(0 22px 24px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 16px rgba(97, 171, 255, 0.42));
+  translate: var(--hero-shift-x-soft) var(--hero-shift-y-soft);
+  scale: 1.02;
+  transition: scale 0.6s cubic-bezier(0.2, 0.72, 0.2, 1), filter 0.6s ease;
+  animation: throughRingsShip 10s ease-in-out infinite alternate;
+  transform-origin: 65% 55%;
+}
+
+#lobby a.flight-hero:hover .flight-hero__craft,
+#lobby a.flight-hero:focus-visible .flight-hero__craft {
+  filter: drop-shadow(0 26px 28px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 24px rgba(112, 186, 255, 0.62));
+  scale: 1.07;
+}
+
+#lobby .flight-hero__telemetry {
+  z-index: 4;
+  right: 28px;
+  bottom: 26px;
+  color: #c4d9f6;
+  font-size: 0.54rem;
+  letter-spacing: 0.15em;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+}
+
+#lobby .flight-hero__telemetry b {
+  color: #a9ccff !important;
+}
+
+#lobby .flight-hero__mark {
+  width: 19px;
+  height: 19px;
+  border-color: rgba(143, 189, 255, 0.56);
+  background: radial-gradient(circle, #9bc8ff 0 2px, transparent 3px);
+  box-shadow: 0 0 12px rgba(127, 182, 255, 0.38);
+}
+
+#lobby .flight-hero__issue {
+  position: absolute;
+  z-index: 2;
+  top: -8%;
+  right: 3%;
+  color: rgba(127, 182, 255, 0.045);
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(9rem, 17vw, 16rem);
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.08em;
+  -webkit-text-stroke: 1px rgba(143, 189, 255, 0.17);
+  pointer-events: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+#lobby .flight-hero__copy {
+  position: relative;
+  z-index: 5;
+  width: min(61%, 780px);
+  padding: clamp(40px, 4.6vw, 70px) clamp(34px, 4.5vw, 68px);
+  pointer-events: none;
+}
+
+#lobby .flight-hero__label {
+  width: max-content;
+  max-width: 100%;
+  margin-bottom: 18px;
+  padding: 7px 12px;
+  border: 1px solid rgba(143, 189, 255, 0.34) !important;
+  border-radius: 0 !important;
+  background: rgba(7, 20, 46, 0.68) !important;
+  color: #c9e3ff !important;
+  font-family: var(--lobby-mono);
+  font-size: 0.57rem;
+  font-weight: 700;
+  letter-spacing: 0.95px;
+  text-transform: uppercase;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+#lobby .flight-hero__label > span {
+  background: var(--lobby-blue) !important;
+  box-shadow: 0 0 12px rgba(127, 182, 255, 0.68) !important;
+}
+
+#lobby .flight-hero__series {
+  margin: 0 0 9px;
+  color: #9ebef0 !important;
+  font-family: var(--lobby-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.3em;
+}
+
+#lobby .flight-hero h2 {
+  max-width: 720px;
+  margin: 0;
+  color: #f7faff !important;
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: clamp(3.2rem, 6.2vw, 5.6rem) !important;
+  font-weight: 700 !important;
+  line-height: 0.9 !important;
+  letter-spacing: -0.06em !important;
+  text-transform: uppercase;
+  text-shadow: 0 8px 34px rgba(0, 0, 0, 0.55), 0 0 42px rgba(107, 171, 255, 0.12);
+}
+
+#lobby .flight-hero__summary {
+  max-width: 510px;
+  margin: 18px 0 24px;
+  color: #c2d4eb !important;
+  font-size: 0.94rem;
+  line-height: 1.75;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+}
+
+#lobby .flight-hero__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+#lobby .flight-hero__launch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 54px;
+  padding: 13px 24px;
+  border: 1px solid rgba(175, 212, 255, 0.72) !important;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, #3b82e9, #205bbf) !important;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.24), 0 14px 32px rgba(16, 66, 158, 0.38), 0 0 30px rgba(83, 155, 255, 0.2) !important;
+  color: #fff !important;
+  font-family: var(--lobby-mono);
+  font-size: 0.69rem;
+  font-weight: 700;
+  letter-spacing: 1.05px;
+  text-transform: uppercase;
+  overflow: hidden;
+  transition: transform 0.24s ease, box-shadow 0.24s ease, background 0.24s ease;
+}
+
+#lobby .flight-hero__launch::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -45%;
+  width: 38%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+  content: "";
+  transform: skewX(-20deg);
+  animation: flightLaunchSheen 3.4s ease-in-out infinite;
+}
+
+#lobby .flight-hero__launch > span {
+  font-size: 1.05rem;
+  transition: transform 0.24s ease;
+}
+
+#lobby a.flight-hero:hover .flight-hero__launch,
+#lobby a.flight-hero:focus-visible .flight-hero__launch {
+  background: linear-gradient(180deg, #5a9cff, #2c70d5) !important;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.28), 0 18px 38px rgba(16, 66, 158, 0.46), 0 0 38px rgba(93, 165, 255, 0.3) !important;
+  transform: translateY(-3px);
+}
+
+#lobby a.flight-hero:hover .flight-hero__launch > span,
+#lobby a.flight-hero:focus-visible .flight-hero__launch > span {
+  transform: translate(3px, -3px);
+}
+
+#lobby .flight-hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#lobby .flight-hero__facts li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #b5cae5 !important;
+  font-family: var(--lobby-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}
+
+#lobby .flight-hero__facts li::before {
+  width: 4px;
+  height: 4px;
+  background: var(--lobby-blue) !important;
+  box-shadow: 0 0 8px rgba(127, 182, 255, 0.65);
+}
+
+#lobby .flight-hero__click-hint {
+  position: absolute;
+  right: 34px;
+  bottom: 26px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #c7dcf7;
+  font-family: var(--lobby-mono);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.85);
+  text-transform: uppercase;
+  pointer-events: none;
+}
+
+#lobby .flight-hero__click-dot {
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: #8bc5ff;
+  box-shadow: 0 0 0 4px rgba(127, 182, 255, 0.16), 0 0 12px rgba(127, 182, 255, 0.75);
+  animation: flightClickPulse 1.8s ease-in-out infinite;
+}
+
+#lobby a.flight-hero:hover .flight-hero__click-hint {
+  color: #fff;
+}
+
+@keyframes flightBackdropDrift {
+  from { transform: translate3d(-1.4%, -0.8%, 0); }
+  to { transform: translate3d(1%, 0.8%, 0); }
+}
+
+@keyframes throughRingsShip {
+  from { transform: translate3d(0, 4px, 0) rotate(-0.35deg); }
+  to { transform: translate3d(12px, -8px, 0) rotate(0.75deg); }
+}
+
+@keyframes flightLaunchSheen {
+  0%, 50% { left: -45%; }
+  85%, 100% { left: 120%; }
+}
+
+@keyframes flightClickPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(127, 182, 255, 0.14), 0 0 10px rgba(127, 182, 255, 0.65); }
+  50% { box-shadow: 0 0 0 7px rgba(127, 182, 255, 0.04), 0 0 18px rgba(127, 182, 255, 0.9); }
+}
+
+@media (max-width: 1050px) and (min-width: 761px) {
+  #lobby a.flight-hero {
+    min-height: 430px;
+  }
+
+  #lobby .flight-hero__copy {
+    width: 64%;
+    padding: 34px 36px;
+  }
+
+  #lobby .flight-hero h2 {
+    font-size: clamp(2.9rem, 6.1vw, 4.2rem) !important;
+  }
+
+  #lobby .flight-hero__craft {
+    right: -1%;
+    width: 78%;
+  }
+}
+
+@media (max-width: 760px) {
+  #lobby a.flight-hero {
+    width: calc(100vw - 20px);
+    min-height: 540px;
+    margin-bottom: 16px;
+    border-radius: 12px !important;
+  }
+
+  #lobby .flight-hero__backdrop {
+    inset: -4%;
+    background-position: 61% 28%;
+    filter: saturate(1.08) contrast(1.05) brightness(0.92);
+    scale: 1.03;
+  }
+
+  #lobby .flight-hero__vista::before {
+    background:
+      linear-gradient(180deg, rgba(2, 7, 19, 0.02) 0%, rgba(2, 7, 19, 0.18) 31%, rgba(2, 7, 19, 0.9) 54%, #020817 100%),
+      linear-gradient(90deg, rgba(2, 7, 19, 0.56), transparent 72%);
+  }
+
+  #lobby .flight-hero__vista::after {
+    inset: 10px;
+  }
+
+  #lobby .flight-hero__craft {
+    top: 3%;
+    right: -8%;
+    bottom: auto;
+    width: 91%;
+    opacity: 0.95;
+  }
+
+  #lobby .flight-hero__telemetry {
+    top: 18px;
+    right: 16px;
+    bottom: auto;
+    font-size: 0.44rem;
+  }
+
+  #lobby .flight-hero__mark {
+    width: 13px;
+    height: 13px;
+  }
+
+  #lobby .flight-hero__issue {
+    top: 0;
+    right: 10px;
+    font-size: 8rem;
+    opacity: 0.55;
+  }
+
+  #lobby .flight-hero__copy {
+    width: 100%;
+    padding: 224px 18px 24px;
+  }
+
+  #lobby .flight-hero__label {
+    margin-bottom: 12px;
+    padding: 6px 9px;
+    font-size: 0.5rem;
+  }
+
+  #lobby .flight-hero__series {
+    margin-bottom: 7px;
+    font-size: 0.56rem;
+    letter-spacing: 0.22em;
+  }
+
+  #lobby .flight-hero h2 {
+    max-width: 340px;
+    font-size: clamp(2.45rem, 12.5vw, 3.35rem) !important;
+  }
+
+  #lobby .flight-hero__summary {
+    margin: 13px 0 17px;
+    font-size: 0.82rem;
+    line-height: 1.65;
+  }
+
+  #lobby .flight-hero__launch {
+    width: 100%;
+    max-width: 270px;
+    min-height: 48px;
+    padding: 11px 17px;
+    font-size: 0.62rem;
+  }
+
+  #lobby .flight-hero__facts {
+    gap: 6px 12px;
+    margin-top: 16px;
+  }
+
+  #lobby .flight-hero__facts li {
+    font-size: 0.5rem;
+  }
+
+  #lobby .flight-hero__click-hint {
+    position: static;
+    margin-top: 14px;
+    font-size: 0.49rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lobby .flight-hero__backdrop,
+  #lobby .flight-hero__craft,
+  #lobby .flight-hero__launch::before,
+  #lobby .flight-hero__click-dot {
+    animation: none !important;
+  }
+}
+/* Through the Rings scale and CTA refinement. */
+#lobby a.flight-hero {
+  min-height: clamp(430px, 34vw, 500px);
+}
+
+#lobby .flight-hero__vista {
+  inset: 0 !important;
+}
+
+#lobby .flight-hero__backdrop {
+  background-size: auto 124%;
+  background-position: 100% 50%;
+  scale: 1.01;
+  filter: saturate(1.08) contrast(1.05) brightness(0.9);
+}
+
+#lobby a.flight-hero:hover .flight-hero__backdrop,
+#lobby a.flight-hero:focus-visible .flight-hero__backdrop {
+  scale: 1.055;
+  filter: saturate(1.14) contrast(1.07) brightness(0.95);
+}
+
+#lobby .flight-hero__copy {
+  width: min(58%, 760px);
+  padding: clamp(30px, 3vw, 46px) clamp(30px, 4.1vw, 62px);
+}
+
+#lobby .flight-hero__issue {
+  top: -4%;
+  right: 4%;
+  font-size: clamp(7rem, 13vw, 12rem);
+}
+
+#lobby .flight-hero h2 {
+  font-size: clamp(3rem, 5.2vw, 4.75rem) !important;
+}
+
+#lobby .flight-hero__summary {
+  max-width: 520px;
+  margin: 14px 0 22px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
+#lobby .flight-hero__craft {
+  right: 3%;
+  bottom: 0;
+  width: 56%;
+  scale: 0.95;
+}
+
+#lobby a.flight-hero:hover .flight-hero__craft,
+#lobby a.flight-hero:focus-visible .flight-hero__craft {
+  scale: 1;
+}
+
+#lobby .flight-hero__launch {
+  min-width: 320px;
+  min-height: 72px;
+  padding: 18px 30px;
+  gap: 14px;
+  font-size: 0.8rem;
+  letter-spacing: 1.25px;
+  animation: flightLaunchPulse 2.8s ease-in-out infinite;
+}
+
+#lobby .flight-hero__launch > span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
+#lobby a.flight-hero:hover .flight-hero__launch,
+#lobby a.flight-hero:focus-visible .flight-hero__launch {
+  animation: none;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.3), 0 22px 46px rgba(16, 66, 158, 0.5), 0 0 52px rgba(93, 165, 255, 0.4) !important;
+}
+
+#lobby .flight-hero__click-hint {
+  position: static;
+  margin-top: 14px;
+}
+
+@keyframes flightLaunchPulse {
+  0%, 100% {
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.24), 0 14px 32px rgba(16, 66, 158, 0.38), 0 0 26px rgba(83, 155, 255, 0.22);
+  }
+  50% {
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.3), 0 18px 40px rgba(16, 66, 158, 0.5), 0 0 52px rgba(93, 165, 255, 0.46);
+  }
+}
+
+@media (max-width: 1050px) and (min-width: 761px) {
+  #lobby a.flight-hero {
+    min-height: 430px;
+  }
+
+  #lobby .flight-hero__copy {
+    width: 63%;
+    padding: 32px 34px;
+  }
+
+  #lobby .flight-hero h2 {
+    font-size: clamp(2.75rem, 5.7vw, 3.9rem) !important;
+  }
+
+  #lobby .flight-hero__craft {
+    right: -1%;
+    width: 61%;
+  }
+
+  #lobby .flight-hero__launch {
+    min-width: 270px;
+    min-height: 64px;
+    padding: 15px 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  #lobby a.flight-hero {
+    min-height: 610px;
+  }
+
+  #lobby .flight-hero__backdrop {
+    background-size: auto 275px;
+    background-position: 76% 0%;
+    scale: 1;
+    filter: saturate(1.08) contrast(1.05) brightness(0.94);
+  }
+
+  #lobby a.flight-hero:hover .flight-hero__backdrop,
+  #lobby a.flight-hero:focus-visible .flight-hero__backdrop {
+    scale: 1.025;
+  }
+
+  #lobby .flight-hero__vista::before {
+    background:
+      linear-gradient(180deg, rgba(2, 7, 19, 0.02) 0%, rgba(2, 7, 19, 0.1) 31%, rgba(2, 7, 19, 0.88) 43%, #020817 53%, #020817 100%),
+      linear-gradient(90deg, rgba(2, 7, 19, 0.3), transparent 72%);
+  }
+
+  #lobby .flight-hero__craft {
+    top: 2%;
+    right: -3%;
+    width: 76%;
+    scale: 0.98;
+  }
+
+  #lobby a.flight-hero:hover .flight-hero__craft,
+  #lobby a.flight-hero:focus-visible .flight-hero__craft {
+    scale: 1.01;
+  }
+
+  #lobby .flight-hero__copy {
+    width: 100%;
+    padding: 270px 18px 24px;
+  }
+
+  #lobby .flight-hero__issue {
+    top: 4px;
+    right: 5px;
+    font-size: 7rem;
+  }
+
+  #lobby .flight-hero h2 {
+    font-size: clamp(2.35rem, 11.8vw, 3.15rem) !important;
+  }
+
+  #lobby .flight-hero__launch {
+    width: 100%;
+    max-width: 310px;
+    min-height: 66px;
+    padding: 14px 20px;
+    font-size: 0.72rem;
+  }
+
+  #lobby .flight-hero__launch > span {
+    width: 30px;
+    height: 30px;
+    font-size: 0.96rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #lobby .flight-hero__launch {
+    animation: none !important;
+  }
+}

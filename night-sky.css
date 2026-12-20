@@ -1,68 +1,737 @@
-body.sf-night-sky-route{overflow:hidden}
-body.sf-night-sky-route .sf-site-header,body.sf-night-sky-route .sf-directory{background:transparent;border-color:transparent}
-body.sf-night-sky-route .sf-site-header{background:linear-gradient(#030711bf,#03071113)}
-body.sf-night-sky-route .sf-directory__track:not(.is-open),body.sf-night-sky-route .sf-directory__mobile-toggle{background:transparent;border-color:transparent}
-#night-sky-page{position:fixed;z-index:1000;inset:0;height:100%;width:100%;overflow:hidden;isolation:isolate;color:#edf5ff;background:#050719}
-#night-sky-page [hidden]{display:none!important}
-.ns-view{position:absolute;inset:0;width:100%;height:100%;padding:0;touch-action:none;outline-offset:-3px;background:#091328}
-.ns-view canvas{width:100%;height:100%;display:block;cursor:grab}
-.ns-view.ns-grabbing canvas{cursor:grabbing}
-.ns-view:focus-visible,#night-sky-page button:focus-visible,#night-sky-page select:focus-visible{outline:2px solid #ffe2a8}
-.ns-head{position:absolute;z-index:2;top:clamp(137px,16vh,180px);left:clamp(17px,4vw,63px);max-width:min(340px,33vw);color:white;text-shadow:0 1px 5px #031022,0 0 18px #031022}
-.ns-tag{font:700 10px/1.45 system-ui,sans-serif;letter-spacing:.22em;color:#ffdfac;margin:0;text-transform:uppercase}
-.ns-head h1{margin:4px 0 8px;font-size:clamp(32px,4.7vw,62px);line-height:1.02;letter-spacing:-.06em}
-.ns-date{font:600 12px/1.5 system-ui,sans-serif;color:#f1f6ff;font-variant-numeric:tabular-nums}
-.ns-status{margin:9px 0 0;font-size:12px;line-height:1.55;color:#c7d9f7;max-width:290px}
-.ns-settings{display:flex;flex-wrap:wrap;gap:6px;margin:15px 0 0}
-.ns-settings label,.ns-legend{font-size:11px;color:#ebf3ff}
-.ns-settings label{display:flex;gap:6px;align-items:center;background:#07132ada;border:1px solid #6b82a870;border-radius:8px;padding:5px 7px}
-#night-sky-page select{background:#10213d;color:#f0f5ff;border:1px solid #647a9b70;border-radius:4px;padding:3px 3px;font-size:12px}
-.ns-control,.ns-shortlist button,.ns-back,.ns-mini{font:650 12px/1.2 system-ui,sans-serif;color:#eef6ff;background:#0b182cdd;border:1px solid #7d96c784;border-radius:8px;min-height:36px;padding:6px 10px;touch-action:manipulation}
-.ns-control:hover,.ns-shortlist button:hover,.ns-back:hover,.ns-mini:hover{background:#284368}
-.ns-control[aria-pressed=true],.ns-shortlist button[aria-current=true]{color:#ffdfa8;border-color:#ffdfa8b0}
-.ns-panel{position:absolute;z-index:2;top:clamp(151px,19vh,205px);right:clamp(12px,3.3vw,58px);width:min(275px,24vw);max-height:calc(100% - 259px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;background:linear-gradient(90deg,transparent,#071224bb 17%,#040d20e8);padding:13px 10px 13px 22px;color:#f1f5ff;text-shadow:0 1px 5px #041125}
-.ns-panel h2{margin:4px 0;font-size:clamp(20px,2.6vw,37px);line-height:1.12}
-.ns-small{font-size:11px;line-height:1.55;color:#c1d4f0;margin:5px 0 10px}
-.ns-shortlist{display:grid;grid-template-columns:1fr;gap:5px;margin:0}
-.ns-shortlist button{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:6px}
-.ns-shortlist button small{font-size:10px;color:#c7d6f2;white-space:nowrap}
-.ns-panel dl{margin:10px 0;font-size:12px}
-.ns-panel dl div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #809bc340;padding:6px 1px}
-.ns-panel dt{color:#bbcfec}.ns-panel dd{margin:0;text-align:right;font-weight:700}
-.ns-panel .ns-back{margin:8px 0 2px}
-.ns-compass{position:absolute;z-index:2;bottom:max(15px,env(safe-area-inset-bottom));left:50%;width:min(580px,69vw);transform:translateX(-50%);background:#07132db8;border:1px solid #7d96c772;box-shadow:0 10px 45px #0109177a;backdrop-filter:blur(9px);border-radius:28px;padding:6px 12px;display:grid;grid-template-columns:repeat(4,1fr) auto;gap:4px;align-items:center}
-.ns-compass button{border-color:transparent;min-height:33px;border-radius:22px;padding:4px 10px;background:transparent}
-.ns-compass button[aria-pressed=true]{border-color:#efca88b0;background:#41547983}
-.ns-view-controls{position:absolute;z-index:2;bottom:27px;right:clamp(12px,3.3vw,58px);display:flex;gap:5px}
-.ns-view-controls button{min-width:34px}
-.ns-foot{position:absolute;bottom:29px;left:clamp(17px,4vw,63px);color:#c0d4f0;font-size:10px;text-shadow:0 1px 3px #020817;max-width:min(230px,20vw)}
-.ns-foot a,.ns-panel a{color:#d9e6fd;text-decoration:underline;text-underline-offset:2px}
-.ns-panel-toggle{display:none}
-@media(max-width:800px){
- .ns-head{top:clamp(108px,14vh,139px);left:11px;right:11px;max-width:none;pointer-events:none}
- .ns-head h1{font-size:clamp(27px,6.5vw,44px);margin-bottom:6px}
- .ns-head .ns-tag{font-size:9px}
- .ns-status{font-size:10px;line-height:1.4;margin-top:4px;max-width:75%}
- .ns-date{font-size:11px}.ns-settings{margin-top:7px;pointer-events:auto;width:max-content;max-width:100%}
- .ns-settings label{padding:4px 6px}
- .ns-control{font-size:11px;min-height:31px;padding:4px 7px}
- .ns-panel-toggle{display:inline-block}
- .ns-panel{display:none;top:auto;bottom:142px;left:11px;right:11px;width:auto;max-height:min(31dvh,245px);padding:8px 10px;background:linear-gradient(#091529c7,#071121ef)}
- .ns-panel.is-open{display:block}.ns-panel h2{font-size:24px;margin:2px 0}
- .ns-shortlist{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
- .ns-shortlist button{min-height:34px;padding:4px 7px;font-size:11px}
- .ns-compass{width:calc(100% - 22px);bottom:max(11px,env(safe-area-inset-bottom));padding:4px 6px}
- .ns-compass button{min-height:30px;font-size:11px}
- .ns-view-controls{bottom:70px;right:11px}
- .ns-view-controls button{min-height:33px}
- .ns-foot{bottom:71px;left:11px;max-width:55vw;font-size:9px}
+/* Night Sky — full-screen live sky with unified deep-space glass overlays. */
+
+body.sf-night-sky-route {
+  overflow: hidden;
+  background: #02050f;
 }
-@media(max-height:540px) and (min-width:801px){.ns-head{top:135px}.ns-head h1{font-size:33px}.ns-panel{top:144px;max-height:calc(100% - 212px)}}
 
-.ns-sources{position:absolute;z-index:4;right:clamp(13px,3.3vw,58px);bottom:82px;font:11px/1.45 system-ui,sans-serif;color:#d3e0f6}
-.ns-sources summary{cursor:pointer;text-shadow:0 1px 4px #000;text-align:right}
-.ns-sources-links{margin-bottom:6px;display:grid;gap:8px;padding:10px 12px;background:#071121f5;border:1px solid #728bb361;border-radius:8px}
-.ns-sources-links a{font-size:11px;color:#e0ebff;text-decoration:underline}
-@media(max-width:800px){.ns-sources{bottom:114px;right:11px}.ns-settings{width:fit-content}.ns-status{max-width:90%}}
+body.sf-night-sky-route .sf-site-header,
+body.sf-night-sky-route .sf-directory {
+  background: transparent;
+  border-color: transparent;
+}
 
-@media(min-width:1061px) and (max-width:1230px){.sf-primary-nav__list{gap:12px}}
+body.sf-night-sky-route .sf-site-header {
+  background: linear-gradient(180deg, rgba(2, 5, 15, 0.96) 0%, rgba(2, 5, 15, 0.72) 64%, transparent 100%);
+}
+
+body.sf-night-sky-route .sf-directory__track:not(.is-open),
+body.sf-night-sky-route .sf-directory__mobile-toggle {
+  background: transparent;
+  border-color: transparent;
+}
+
+#night-sky-page {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  color: #f3f7ff;
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #040817;
+  --ns-blue: #7fb6ff;
+  --ns-border: rgba(180, 209, 252, 0.18);
+  --ns-text: #f3f7ff;
+  --ns-muted: #a8bcdb;
+  --ns-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+#night-sky-page [hidden] {
+  display: none !important;
+}
+
+.ns-view {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  touch-action: none;
+  outline-offset: -4px;
+  background: radial-gradient(ellipse at 52% 8%, rgba(44, 68, 128, 0.3), transparent 52%), #040817;
+}
+
+.ns-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.ns-view.ns-grabbing canvas {
+  cursor: grabbing;
+}
+
+#night-sky-page :is(.ns-view, button, select, a):focus-visible {
+  outline: 2px solid #7fb6ff;
+  outline-offset: 2px;
+}
+
+/* Floating observatory header. */
+.ns-head {
+  position: absolute;
+  z-index: 3;
+  top: clamp(144px, 17vh, 184px);
+  left: clamp(16px, 3vw, 44px);
+  width: min(450px, calc(100vw - 32px));
+  margin: 0;
+  padding: 18px 22px 18px 25px;
+  border: 1px solid var(--ns-border);
+  border-radius: 10px;
+  background: linear-gradient(145deg, rgba(22, 44, 76, 0.52), rgba(10, 25, 51, 0.38));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.18), inset 0 1px rgba(255, 255, 255, 0.08);
+  color: var(--ns-text);
+  backdrop-filter: blur(22px) saturate(115%);
+  -webkit-backdrop-filter: blur(22px) saturate(115%);
+}
+
+.ns-head::before {
+  position: absolute;
+  top: 19px;
+  bottom: 19px;
+  left: 0;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: linear-gradient(180deg, #9bc8ff, #2a65c7);
+  content: "";
+}
+
+.ns-tag {
+  margin: 0 0 8px;
+  color: var(--ns-blue);
+  font-family: var(--ns-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 2.6px;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.ns-panel .ns-tag {
+  margin-bottom: 7px;
+  font-size: 0.58rem;
+  letter-spacing: 2.2px;
+}
+
+.ns-head h1 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(2rem, 2.75vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.ns-date {
+  display: block;
+  margin-top: 10px;
+  color: #b6c9e7;
+  font-family: var(--ns-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.9px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+}
+
+.ns-status {
+  max-width: 390px;
+  margin: 6px 0 0;
+  color: #c8d5e9;
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+
+.ns-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.ns-settings label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 5px 9px;
+  border: 1px solid rgba(150, 185, 240, 0.24);
+  background: rgba(255, 255, 255, 0.035);
+  color: #91a9ce;
+  font-family: var(--ns-mono);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+#night-sky-page select {
+  min-height: 24px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #f2f7ff;
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.77rem;
+  font-weight: 700;
+  color-scheme: dark;
+  cursor: pointer;
+}
+
+#night-sky-page select option {
+  background: #091327;
+  color: #f2f7ff;
+}
+
+.ns-control,
+.ns-mini {
+  min-width: 38px;
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 1px solid rgba(170, 202, 247, 0.24);
+  border-radius: 0;
+  background: rgba(18, 39, 69, 0.66);
+  box-shadow: 0 7px 20px rgba(0, 0, 0, 0.2);
+  color: #e8f1ff;
+  font-family: var(--ns-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  line-height: 1.2;
+  cursor: pointer;
+  touch-action: manipulation;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.ns-control:hover,
+.ns-mini:hover {
+  border-color: #9bc6ff;
+  background: #1854ad;
+  color: #fff;
+}
+
+.ns-control[aria-pressed="true"] {
+  border-color: #8fbdff;
+  background: rgba(35, 94, 186, 0.58);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.14), 0 8px 24px rgba(0, 0, 0, 0.28);
+  color: #fff;
+}
+
+.ns-panel-toggle {
+  display: none;
+}
+
+.ns-foot {
+  margin: 12px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(160, 188, 235, 0.17);
+  color: #9fb4d2;
+  font-size: 0.66rem;
+  line-height: 1.55;
+}
+
+/* Right-side object list and detail panel. */
+.ns-panel {
+  position: absolute;
+  z-index: 5;
+  top: clamp(144px, 17vh, 184px);
+  right: clamp(14px, 2.6vw, 38px);
+  width: min(360px, 29vw);
+  max-height: calc(100vh - 288px);
+  max-height: calc(100dvh - clamp(144px, 17vh, 184px) - 144px);
+  margin: 0;
+  padding: 24px;
+  border: 1px solid rgba(180, 209, 252, 0.18);
+  border-radius: 10px;
+  background: linear-gradient(150deg, rgba(20, 42, 74, 0.54), rgba(10, 25, 51, 0.4));
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.22), inset 0 1px rgba(255, 255, 255, 0.07);
+  color: #edf3ff;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(143, 177, 232, 0.42) transparent;
+  backdrop-filter: blur(24px) saturate(115%);
+  -webkit-backdrop-filter: blur(24px) saturate(115%);
+}
+
+.ns-panel h2 {
+  margin: 0 0 4px;
+  color: #fff;
+  font-size: clamp(1.7rem, 2.65vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.ns-small {
+  margin: 6px 0 12px;
+  color: #c8d5e9;
+  font-size: 0.8rem;
+  line-height: 1.62;
+}
+
+.ns-shortlist {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.ns-shortlist button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 43px;
+  padding: 8px 10px;
+  border: 1px solid rgba(180, 209, 252, 0.14);
+  border-radius: 0;
+  background: rgba(210, 230, 255, 0.045);
+  color: #edf4ff;
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ns-shortlist button:hover {
+  border-color: rgba(160, 202, 255, 0.62);
+  background: rgba(111, 167, 245, 0.16);
+  color: #fff;
+}
+
+.ns-shortlist button small {
+  color: #b8ccec;
+  font-family: var(--ns-mono);
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.ns-panel dl {
+  display: grid;
+  margin: 14px 0;
+  border-top: 1px solid rgba(160, 188, 235, 0.28);
+}
+
+.ns-panel dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid rgba(160, 188, 235, 0.17);
+}
+
+.ns-panel dt {
+  color: #91a9ce;
+  font-family: var(--ns-mono);
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.ns-panel dd {
+  margin: 0;
+  color: #f7faff;
+  font-size: 0.77rem;
+  font-weight: 700;
+  text-align: right;
+}
+
+.ns-panel .ns-back {
+  display: block;
+  width: fit-content;
+  margin-top: 16px;
+  border-color: rgba(130, 179, 255, 0.58);
+  background: rgba(28, 83, 174, 0.7);
+  box-shadow: none;
+  color: #fff;
+  letter-spacing: 0.3px;
+}
+
+.ns-panel .ns-back:hover {
+  border-color: #a9ccff;
+  background: #1b5dc1;
+}
+
+/* Bottom direction dock and view controls. */
+.ns-compass {
+  position: absolute;
+  z-index: 6;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: 5px;
+  width: min(620px, calc(100vw - 380px));
+  margin: 0;
+  padding: 7px;
+  border: 1px solid rgba(180, 209, 252, 0.18);
+  border-radius: 10px;
+  background: linear-gradient(155deg, rgba(20, 42, 74, 0.58), rgba(10, 25, 51, 0.44));
+  box-shadow: 0 14px 42px rgba(0, 0, 0, 0.2), inset 0 1px rgba(255, 255, 255, 0.07);
+  transform: translateX(-50%);
+  backdrop-filter: blur(22px) saturate(115%);
+  -webkit-backdrop-filter: blur(22px) saturate(115%);
+}
+
+.ns-compass button {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-color: rgba(150, 185, 240, 0.16);
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: none;
+  color: #d3e1f7;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.ns-compass button:hover {
+  border-color: rgba(160, 202, 255, 0.62);
+  background: rgba(111, 167, 245, 0.16);
+}
+
+.ns-compass button[aria-pressed="true"] {
+  border-color: #8fbdff;
+  background: linear-gradient(180deg, #266bd2, #174b9f);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.ns-legend {
+  padding: 0 13px;
+  color: #b9cce8;
+  font-family: var(--ns-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  line-height: 1.4;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ns-view-controls {
+  position: absolute;
+  z-index: 6;
+  right: clamp(16px, 3vw, 44px);
+  bottom: 24px;
+  display: flex;
+  gap: 6px;
+}
+
+.ns-view-controls button {
+  min-width: 38px;
+}
+
+/* Data and licence disclosure. */
+.ns-sources {
+  position: absolute;
+  z-index: 4;
+  right: clamp(16px, 3vw, 44px);
+  bottom: 82px;
+  color: #b8ccec;
+  font-family: var(--ns-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.45px;
+  line-height: 1.45;
+}
+
+.ns-sources summary {
+  cursor: pointer;
+  list-style: none;
+  text-align: right;
+}
+
+.ns-sources summary::-webkit-details-marker {
+  display: none;
+}
+
+.ns-sources summary::after {
+  color: var(--ns-blue);
+  content: " +";
+}
+
+.ns-sources[open] summary::after {
+  content: " −";
+}
+
+.ns-sources-links {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: grid;
+  gap: 8px;
+  width: min(320px, calc(100vw - 32px));
+  padding: 12px;
+  border: 1px solid var(--ns-border);
+  border-radius: 10px;
+  background: linear-gradient(150deg, rgba(20, 42, 74, 0.72), rgba(10, 25, 51, 0.62));
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.ns-sources-links a {
+  color: #cfe2ff;
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.45;
+  text-decoration: none;
+}
+
+.ns-sources-links a:hover {
+  color: #fff;
+  text-decoration: underline;
+}
+
+@media (max-width: 1050px) and (min-width: 901px) {
+  .ns-head {
+    left: 20px;
+    width: min(410px, 44vw);
+    padding: 14px 18px 15px 21px;
+  }
+
+  .ns-head::before {
+    top: 15px;
+    bottom: 15px;
+  }
+
+  .ns-head h1 {
+    font-size: 1.95rem;
+  }
+
+  .ns-panel {
+    right: 20px;
+    width: min(320px, 34vw);
+    padding: 20px;
+  }
+
+  .ns-compass {
+    width: min(560px, calc(100vw - 380px));
+  }
+
+  .ns-view-controls,
+  .ns-sources {
+    right: 20px;
+  }
+}
+
+@media (max-width: 900px) {
+  .ns-head {
+    top: clamp(108px, 14vh, 138px);
+    right: 10px;
+    left: 10px;
+    width: auto;
+    padding: 13px 15px 14px 18px;
+  }
+
+  .ns-head::before {
+    top: 13px;
+    bottom: 13px;
+  }
+
+  .ns-tag {
+    margin-bottom: 6px;
+    font-size: 0.55rem;
+    letter-spacing: 2px;
+  }
+
+  .ns-head h1 {
+    font-size: clamp(1.75rem, 7vw, 2.05rem);
+  }
+
+  .ns-date {
+    margin-top: 8px;
+    font-size: 0.56rem;
+  }
+
+  .ns-status {
+    margin-top: 5px;
+    font-size: 0.72rem;
+    line-height: 1.45;
+  }
+
+  .ns-settings {
+    gap: 5px;
+    margin-top: 10px;
+  }
+
+  .ns-settings label,
+  .ns-control {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 0.55rem;
+  }
+
+  #night-sky-page select {
+    min-height: 22px;
+    font-size: 0.72rem;
+  }
+
+  .ns-foot {
+    display: none;
+  }
+
+  .ns-panel-toggle {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .ns-panel {
+    display: none;
+    top: auto;
+    right: 10px;
+    bottom: 132px;
+    left: 10px;
+    width: auto;
+    max-height: clamp(220px, 40dvh, 350px);
+    padding: 17px 16px 16px;
+  }
+
+  #night-sky-page .ns-panel.is-open {
+    display: block;
+    animation: ns-panel-in 0.22s ease-out both;
+  }
+
+  @keyframes ns-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .ns-panel h2 {
+    font-size: 1.8rem;
+  }
+
+  .ns-small {
+    margin: 5px 0 9px;
+    font-size: 0.73rem;
+    line-height: 1.52;
+  }
+
+  .ns-shortlist {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .ns-shortlist button {
+    min-height: 38px;
+    padding: 6px 8px;
+    font-size: 0.7rem;
+  }
+
+  .ns-shortlist button small {
+    font-size: 0.51rem;
+  }
+
+  .ns-panel dl {
+    margin: 8px 0;
+  }
+
+  .ns-panel dl div {
+    padding: 6px 0;
+  }
+
+  .ns-panel .ns-back {
+    margin-top: 10px;
+  }
+
+  .ns-compass {
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 10px;
+    width: auto;
+    gap: 4px;
+    padding: 5px;
+    transform: none;
+  }
+
+  .ns-compass button {
+    min-height: 42px;
+    padding: 5px 6px;
+  }
+
+  .ns-legend {
+    padding: 0 7px;
+    font-size: 0.5rem;
+    letter-spacing: 0.4px;
+  }
+
+  .ns-view-controls {
+    right: 10px;
+    bottom: 82px;
+    gap: 4px;
+  }
+
+  .ns-view-controls button {
+    min-width: 34px;
+    min-height: 34px;
+    padding: 5px 8px;
+    font-size: 0.55rem;
+  }
+
+  .ns-sources {
+    right: 10px;
+    bottom: 124px;
+  }
+
+  #night-sky-page.ns-panel-open .ns-sources {
+    display: none;
+  }
+
+  .ns-sources-links {
+    width: min(320px, calc(100vw - 20px));
+  }
+}
+
+@media (max-height: 620px) and (min-width: 901px) {
+  .ns-head {
+    top: 135px;
+    padding-top: 13px;
+    padding-bottom: 14px;
+  }
+
+  .ns-head h1 {
+    font-size: 1.9rem;
+  }
+
+  .ns-foot {
+    display: none;
+  }
+
+  .ns-panel {
+    top: 144px;
+    max-height: calc(100dvh - 236px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #night-sky-page * {
+    scroll-behavior: auto !important;
+  }
+
+  #night-sky-page .ns-panel.is-open {
+    animation: none;
+  }
+}

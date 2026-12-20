@@ -3,8 +3,8 @@ import {objectivePoint,radarCoordinates,ENEMY_COUNT,BOSS_HP,MAX_HULL} from './fl
 export function route(s){
  const stage=s.carrier.phase;
  const target=objectivePoint(s),pos=radarCoordinates(s,target);
- const title=({dormant:'第一编队',belt:'裂岩航标',emerging:'红色跃迁口',combat:'冥河级主舰',
-  breaking:'主舰残骸',pursuit:'逃逸机',open:'蓝色旋涡'})[stage];
+ const title=({dormant:'First Squadron',belt:'Debris Beacon',emerging:'Red Warp Gate',combat:'Styx-Class Capital Ship',
+  breaking:'Capital Ship Wreckage',pursuit:'Escaping Craft',open:'Blue Vortex'})[stage];
  return {...pos,title,stage,target};
 }
 export function damageStage(hp){
@@ -18,8 +18,8 @@ export function report(s){
  const grade=win?(score>=88?'S':score>=76?'A':score>=62?'B':'C'):'—';
  const extra=Math.max(0,kills-s.kills-s.carrier.escapeDown);
  return {kills,shots,accuracy,grade,extra,
-  detail:'首批 '+s.kills+' / '+ENEMY_COUNT+'　增援 '+extra+'　逃逸 '+s.carrier.escapeDown+' / 3',
-  capital:s.carrier.hp===0?'主舰已摧毁':s.carrier.phase==='combat'?'主舰剩余 '+Math.ceil(s.carrier.hp/BOSS_HP*100)+'%':'主舰未摧毁'};
+  detail:'First wave '+s.kills+' / '+ENEMY_COUNT+'  Reinforcements '+extra+'  Escaping '+s.carrier.escapeDown+' / 3',
+  capital:s.carrier.hp===0?'Capital ship destroyed':s.carrier.phase==='combat'?'Capital ship at '+Math.ceil(s.carrier.hp/BOSS_HP*100)+'%':'Capital ship intact'};
 }
 
 export function makeInstruments(document){
@@ -38,7 +38,7 @@ export function makeInstruments(document){
    marker.style.left=(50+31*x/n)+'%';marker.style.top=(50+22*y/n)+'%';
    marker.style.setProperty('--angle',Math.atan2(y,x)+'rad');
    marker.dataset.stage=stage;
-   marker.querySelector('small').textContent=behind?'后方':stage==='dormant'&&meters>680?'编队':nav.title;
+   marker.querySelector('small').textContent=behind?'Rear':stage==='dormant'&&meters>680?'Squadron':nav.title;
   }
   if(s.hits!==shotsHit){
    shotsHit=s.hits;ticks.hidden=false;

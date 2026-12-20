@@ -1,9 +1,9 @@
-import {route,damageStage,makeInstruments,report} from './mission.mjs';
+import {route,damageStage,makeInstruments,report} from './mission.mjs?v=en2';
 import {createMissionAudio} from './mission-audio.mjs';
-import {createVictorySequence} from './mission-victory.mjs';
-import {makeFlight,stepFlight,navReading,MAX_SPEED,regionAt,radarCoordinates,RADAR_RANGE,meteorForecast,ENEMY_COUNT,foesRemaining,STATION,LANDMARKS,END,allCraft,gateOpen,objectivePoint,BOSS_HP,MAX_HULL,blueGateScale} from './flight-core.mjs';
+import {createVictorySequence} from './mission-victory.mjs?v=en2';
+import {makeFlight,stepFlight,navReading,MAX_SPEED,regionAt,radarCoordinates,RADAR_RANGE,meteorForecast,ENEMY_COUNT,foesRemaining,STATION,LANDMARKS,END,allCraft,gateOpen,objectivePoint,BOSS_HP,MAX_HULL,blueGateScale} from './flight-core.mjs?v=en2';
 import {createVisual,surfaceType} from './flight-visual.mjs';
-import {createFlightRanking} from './flight-ranking.mjs';
+import {createFlightRanking} from './flight-ranking.mjs?v=en2';
 const flightRanking=createFlightRanking();
 const $=id=>document.getElementById(id), root=$('flight'), keys=new Set();
 const indicators=makeInstruments(document);
@@ -205,7 +205,7 @@ accel.addEventListener('pointerdown',e=>{if(state!=='flight'||acceleratePointer!
 fire.addEventListener('pointerdown',e=>{if(state!=='flight'||firePointer!==undefined)return;e.preventDefault();firePointer=e.pointerId;fire.setPointerCapture(e.pointerId);fire.dataset.active='true';});
  for(const ev of ['pointerup','pointercancel','lostpointercapture'])fire.addEventListener(ev,e=>{if(e.pointerId!==firePointer)return;firePointer=undefined;fire.dataset.active='false';});
 
- $('sound').addEventListener('click',()=>{fx=!fx;if(fx)setupAudio();$('sound').setAttribute('aria-pressed',String(fx));$('sound').textContent=fx?'声音开':'声音关';$('sound').blur();audioFrame();});
+ $('sound').addEventListener('click',()=>{fx=!fx;if(fx)setupAudio();$('sound').setAttribute('aria-pressed',String(fx));$('sound').textContent=fx?'Sound On':'Sound Off';$('sound').blur();audioFrame();});
 $('start').addEventListener('click',begin);$('retry').addEventListener('click',begin);$('restart').addEventListener('click',begin);
  $('pause').addEventListener('click',togglePause);$('resume').addEventListener('click',togglePause);
 const speed=$('speed'), drive=$('drive'), speedArc=$('speed-arc'), hudHull=$('hull'), hullBar=$('hullbar'), radar=$('radar-dot'), bearing=$('bearing'), dist=$('distance'), flTime=$('flight-time');
@@ -221,14 +221,14 @@ const sights=Array.from({length:ENEMY_COUNT+6},()=>{
    const v=vector[i];x.hidden=!v;if(!v)continue;
    x.dataset.kind=v.kind;
     x.style.left=v.x+'%';x.style.top=v.y+'%';x.dataset.hot=String(v.aim);
-   x.lastChild.textContent=(v.kind==='escape'?'逃逸 ':v.kind==='wing'?'增援 ':'')+Math.round(v.distance)+' m';
+   x.lastChild.textContent=(v.kind==='escape'?'Escape ':v.kind==='wing'?'Reinforce ':'')+Math.round(v.distance)+' m';
   }
  }
  const warn=$('warning'),warnTitle=$('warning-title'),warnCopy=$('warning-copy'), hitNote=$('hit-note');
 function updateHUD(){
  speed.textContent=Math.round(sim.speed);
  speedArc.style.strokeDasharray=(100*clamp(sim.speed/(sim.riftBoost>.05?62:MAX_SPEED),0,1)).toFixed(1)+' 100';
- drive.textContent=sim.thrusterLock>0?'保护中':controls.thrust?(sim.riftBoost>.34?'借力推进':'推进'):sim.speed>.4?'减速':'怠速';
+ drive.textContent=sim.thrusterLock>0?'Protected':controls.thrust?(sim.riftBoost>.34?'Rift Boost':'Thrust'):sim.speed>.4?'Braking':'Idle';
  const hullPct=100*sim.hull/MAX_HULL;
  hudHull.firstChild.nodeValue=String(Math.ceil(hullPct));hullBar.style.width=hullPct+'%';hullBar.style.background=hullPct<29?'#fa756e':hullPct<60?'#efbd74':'#6ae1d0';
  const nav=route(sim),{yaw,pitch,meters,behind}=nav;
@@ -254,10 +254,10 @@ function updateHUD(){
  }
  const meteor=!aiming?meteorForecast(sim):null;
  const remaining=foesRemaining(sim), denied=sim.elapsed-sim.gateDeniedAt<2.5;
- killCount.textContent='击落 '+sim.kills+' / '+ENEMY_COUNT;
+ killCount.textContent='Kills '+sim.kills+' / '+ENEMY_COUNT;
  const gateScale=blueGateScale(sim),gateReady=gateOpen(sim);
  gateStatus.dataset.open=String(gateReady);gateStatus.dataset.visibility=gateScale===0?'hidden':gateScale<1?'forming':'formed';
- gateStatus.textContent=gateReady?'旋涡已解锁':gateScale>0?'旋涡未解锁':'旋涡尚未出现';
+ gateStatus.textContent=gateReady?'Vortex Unlocked':gateScale>0?'Vortex Locked':'Vortex Not Detected';
  const endDist=sim.p.distanceTo(END);const gateAlert=gateScale>0&&!gateReady&&(denied||endDist<114&&!aiming),gateClear=gateReady&&endDist<210;
  const dr=sim.p.distanceTo(STATION),riftCue=sim.rift>.24,mineCue=dr<168;
  let nearest=null, range=1560;
@@ -265,16 +265,16 @@ function updateHUD(){
  const object=$('near-object');object.hidden=!nearest;
  if(nearest){
   const where=radarCoordinates(sim,nearest.p);
-  const side=where.yaw<-.17?'左':where.yaw>.17?'右':'前';
-  object.textContent=nearest.name+' · '+(where.behind?'后':side)+' '+(range>=1000?(range/1000).toFixed(1)+' km':Math.round(range)+' m');
+  const side=where.yaw<-.17?'Left':where.yaw>.17?'Right':'Forward';
+  object.textContent=nearest.name+' · '+(where.behind?'Rear':side)+' '+(range>=1000?(range/1000).toFixed(1)+' km':Math.round(range)+' m');
  }
  const c=sim.carrier, phase=c.phase;
  const centerMsg=phase==='dormant'&&!contactCount&&!aiming&&!meteor&&!riftCue&&!mineCue&&sim.elapsed<8?
-  (Math.abs(yaw)>.19?(yaw>0?'按 D 向右转':'按 A 向左转')+' · 对准第一编队':'按住空格推进 · 松开减速'):phase==='emerging'?'红色跃迁通道 · 巨型舰体正在显现':phase==='breaking'?'主舰解体 · 注意火光中的逃逸机':phase==='pursuit'?'拦截逃逸机 · 已击落 '+c.escapeDown+' / 3':phase==='open'&&c.age<5?'沿残骸航道驶向蓝色旋涡':phase==='belt'?'第一编队已清除 · 朝琥珀色航标穿过裂岩走廊':'';
+  (Math.abs(yaw)>.19?(yaw>0?'Press D to turn right':'Press A to turn left')+' · Align with the first squadron':'Hold SPACE to thrust · Release to slow down'):phase==='emerging'?'Red warp gate · A massive hull is emerging':phase==='breaking'?'Capital ship breaking up · Watch for escaping craft':phase==='pursuit'?'Stop the escaping craft · Kills '+c.escapeDown+' / 3':phase==='open'&&c.age<5?'Follow the wreck corridor into the blue vortex':phase==='belt'?'First squadron clear · Follow the amber beacon through the debris corridor':'';
  threat.dataset.gate=gateAlert?'locked':gateClear?'open':centerMsg?'boss':aiming?'':meteor?'meteor':riftCue?'rift':mineCue?'mine':'';
  threat.hidden=sim.edge>=.86||!(gateAlert||gateClear||centerMsg||aiming||meteor||riftCue||mineCue||contactCount||wingRadar);
- const meteorSide=meteor?.side<0?'左侧':'右侧';
- threat.textContent=gateAlert?(remaining?'蓝色旋涡已封锁 · 先击落第一编队':'蓝色旋涡已封锁 · 主舰或三架逃逸机未清除'):gateClear?'通道开启 · 穿过蓝色旋涡':centerMsg|| (aiming?'敌机即将开火 · 机动或寻找掩体':meteor?(meteor.eta<.65?'高速石群正在从'+meteorSide+'掠过':meteorSide+'流星群 · '+meteor.eta.toFixed(1)+' 秒后抵达'):riftCue?(sim.riftBoost>.36?'裂隙借力 · 推进提速':'重力偏航 · 贴外围飞可借力'):mineCue?'废弃采矿站 · 机库可穿行，舱壁可挡激光':('雷达接触 · '+(contactCount+wingRadar)+' 架敌机'));
+ const meteorSide=meteor?.side<0?'Port Side':'Starboard Side';
+ threat.textContent=gateAlert?(remaining?'Blue vortex locked · Destroy the first squadron first':'Blue vortex locked · Capital ship or escaping craft remain'):gateClear?'Corridor open · Enter the blue vortex':centerMsg|| (aiming?'Enemy firing soon · Evade or find cover':meteor?(meteor.eta<.65?'High-speed debris passing on the '+meteorSide:'Meteor swarm on the '+meteorSide+' · Impact in '+meteor.eta.toFixed(1)+'s'):riftCue?(sim.riftBoost>.36?'Rift boost · Thrust enhanced':'Gravity drift · Skim the outer lane to boost'):mineCue?'Abandoned mining station · Hangars are passable, walls block lasers':('Radar contacts · '+(contactCount+wingRadar)+' enemy craft'));
  const activeBoss=phase==='emerging'||phase==='combat'||phase==='breaking';
  $('boss-panel').hidden=!activeBoss;$('hud').dataset.capital=String(activeBoss);
  const hp=Math.max(0,c.hp/BOSS_HP*100), percent=Math.ceil(hp);
@@ -282,34 +282,34 @@ function updateHUD(){
  $('boss-percent').textContent=percent+'%';
  $('boss-shell').dataset.hit=String(sim.elapsed-lastBossHit<.16);
  const wings=c.wings.filter(e=>e?.alive).length;
- $('boss-sub').textContent=phase==='emerging'?'舰体正在穿越跃迁通道':phase==='breaking'?'舰体结构失效':
-   '炮台持续攻击 · '+(wings===3?'增援已满 3 架':('下一批增援 '+Math.max(0,Math.ceil(c.nextSpawn-c.age))+' 秒 · 在场 '+wings+' / 3'));
- $('distance-label').textContent='距'+nav.title;
+ $('boss-sub').textContent=phase==='emerging'?'Hull emerging through warp corridor':phase==='breaking'?'Hull integrity failing':
+   'Turrets firing · '+(wings===3?'Reinforcements full (3)':('Next reinforcements in '+Math.max(0,Math.ceil(c.nextSpawn-c.age))+'s · Active '+wings+' / 3'));
+ $('distance-label').textContent='To '+nav.title;
  if(phase==='combat'&&damageStage(c.hp)>0){
-  const status=['','外甲受损','动力波动','舰体濒临断裂'][damageStage(c.hp)];
-  $('boss-sub').textContent=$('boss-sub').textContent.replace('炮台持续攻击',status);
+  const status=['','Armor Damaged','Power Fluctuation','Hull Critical'][damageStage(c.hp)];
+  $('boss-sub').textContent=$('boss-sub').textContent.replace('Turrets firing',status);
  }
- const side=signed(yaw,'左','右'), vertical=signed(pitch,'下','上');
- bearing.textContent=(behind?'后方':side||vertical?'':'正前方')+(behind&&(side||vertical)?' · ':'')+side+vertical;
+ const side=signed(yaw,'Left','Right'), vertical=signed(pitch,'Down','Up');
+ bearing.textContent=(behind?'Rear':side||vertical?'':'Forward')+(behind&&(side||vertical)?' · ':'')+[side,vertical].filter(Boolean).join(' / ');
  dist.textContent=meters>=1000?(meters/1000).toFixed(2)+' km':Math.round(meters)+' m';flTime.textContent=mmss(sim.elapsed);$('region').textContent=regionAt(sim.p.z,sim.p);
  warn.hidden=sim.edge<.86;
  if(!warn.hidden){
-  if(sim.edge>1){warnTitle.textContent='已越出任务区';warnCopy.textContent='请返航 · '+Math.max(0,Math.ceil(8-sim.outside))+' 秒后飞船自毁';}
-  else{warnTitle.textContent='接近任务区边缘';warnCopy.textContent='可以掉头，返回安全区';}
+  if(sim.edge>1){warnTitle.textContent='Outside Mission Zone';warnCopy.textContent='Return to the zone · '+Math.max(0,Math.ceil(8-sim.outside))+'s until self-destruct';}
+  else{warnTitle.textContent='Approaching Mission Boundary';warnCopy.textContent='Turn around and return to the safe zone';}
  }
  hitNote.hidden=sim.elapsed>msgUntil||!sim.hitSerial;
- hitNote.textContent=sim.lastHit==='laser'?'船体被激光击中':sim.lastHit==='meteor'?'撞上高速流星 · 航向偏移':sim.lastHit==='carrier'?'撞上主舰 · 推进器保护':sim.lastHit==='station'?'撞上舱壁 · 推进器保护':'碰撞 · 推进器保护';
+ hitNote.textContent=sim.lastHit==='laser'?'Hull hit by laser':sim.lastHit==='meteor'?'High-speed meteor impact · Heading shifted':sim.lastHit==='carrier'?'Carrier impact · Thruster protection':sim.lastHit==='station'?'Wall impact · Thruster protection':'Collision · Thruster protection';
 }
 function end(){
  setState('result');flightRanking.show(sim.result==='win');if(sim.result!=='win')flightRanking.abandon();
- $('result-title').textContent=sim.result==='win'?'穿越成功':sim.result==='lost'?'飞船已自毁':'飞船损毁';
+ $('result-title').textContent=sim.result==='win'?'Transit Complete':sim.result==='lost'?'Ship Self-Destructed':'Ship Destroyed';
  const stats=report(sim);
  $('ribbon').hidden=sim.result!=='win';$('rank').textContent=stats.grade;
  $('time-stat').textContent=mmss(sim.elapsed);$('hp-stat').textContent=Math.ceil(sim.hull/MAX_HULL*100)+'%';
  $('kills-stat').textContent=stats.kills;$('aim-stat').textContent=stats.accuracy+'%';
  $('breakdown').textContent=stats.detail;
- $('result-copy').textContent=sim.result==='win'?'蓝色旋涡穿越完成 · '+stats.capital:
-  sim.result==='lost'?'超出任务区。接近边缘时，请跟随航标返航。':stats.capital+' · 松开推进键可以快速减速。';
+ $('result-copy').textContent=sim.result==='win'?'Blue vortex transit complete · '+stats.capital:
+  sim.result==='lost'?'Left the mission zone. Near the boundary, follow the beacon back.':stats.capital+' · Release thrust to slow down quickly.';
  $('retry').focus({preventScroll:true});
 }
 function beginVictory(){
@@ -355,6 +355,6 @@ function loop(now){
  if(state!=='victory')visual.render(sim,ambient,dt,reduced.matches);if(now>=nextSight){nextSight=now+72;paintSights();}audioFrame();requestAnimationFrame(loop);
 }
 try{
- visual=createVisual($('flight-canvas'));$('start').disabled=false;$('start').firstChild.nodeValue='启动飞行 ';
+ visual=createVisual($('flight-canvas'));$('start').disabled=false;$('start').firstChild.nodeValue='Launch Flight ';
  requestAnimationFrame(loop);
-}catch(e){console.error(e);$('start').firstChild.nodeValue='无法初始化 3D ';$('ready').textContent='请用支持 WebGL 2 的 Chrome 或 Edge 打开。';}
+}catch(e){console.error(e);$('start').firstChild.nodeValue='Unable to initialize 3D ';$('ready').textContent='Open this flight in Chrome or Edge with WebGL 2 enabled.';}

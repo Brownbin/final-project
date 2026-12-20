@@ -12,8 +12,8 @@ async function request(op,token,payload){
   options.body=JSON.stringify(payload);
  }
  const r=await fetch(prefix+op,options);
- let data;try{data=await r.json();}catch{throw Error('暂时无法连接排行服务。');}
- if(!r.ok)throw Error(data.error||'暂时无法连接排行服务。');
+ let data;try{data=await r.json();}catch{throw Error('Unable to reach rankings right now.');}
+ if(!r.ok)throw Error(data.error||'Unable to reach rankings right now.');
  return data;
 }
 export function createFlightRanking(){
@@ -25,11 +25,11 @@ export function createFlightRanking(){
  function msg(text){if(status)status.textContent=text;}
  async function load(){
   const id=++loadId;if(!panel||panel.hidden)return;
-  message.textContent='正在加载…';items.replaceChildren();
+  message.textContent='Loading…';items.replaceChildren();
   try{
    const data=await request('leaderboard');
    if(id!==loadId||panel.hidden)return;
-   message.textContent=data.entries.length?'仅展示排名前 10 位，每位玩家保留最快成绩。':'暂时还没有玩家上榜。';
+   message.textContent=data.entries.length?'Showing the top 10. Each player keeps their fastest time.':'No pilots on the board yet.';
    for(const row of data.entries){
     if(!Number.isInteger(row.rank)||typeof row.username!=='string'||!Number.isSafeInteger(row.elapsedMs))continue;
     const tr=document.createElement('tr');
@@ -38,13 +38,13 @@ export function createFlightRanking(){
     const time=document.createElement('td');time.textContent=format(row.elapsedMs);
     tr.append(rank,player,time);items.append(tr);
    }
-  }catch{if(id===loadId&&!panel.hidden)message.textContent='排行榜加载失败，请收起后再试。';}
+  }catch{if(id===loadId&&!panel.hidden)message.textContent='Could not load rankings. Hide and open the panel to try again.';}
  }
  if(enabled&&button){
   button.addEventListener('click',()=>{
    panel.hidden=!panel.hidden;
    button.setAttribute('aria-expanded',String(!panel.hidden));
-   button.textContent=panel.hidden?'查看排行':'收起排行';
+   button.textContent=panel.hidden?'View Rankings':'Hide Rankings';
    if(!panel.hidden){load();panel.scrollIntoView({block:'nearest'});}
   });
  }
@@ -52,15 +52,15 @@ export function createFlightRanking(){
   if(!enabled)return;
   if(action)action.hidden=true;
   if(panel)panel.hidden=true;
-  if(button){button.textContent='查看排行';button.setAttribute('aria-expanded','false');}
+  if(button){button.textContent='View Rankings';button.setAttribute('aria-expanded','false');}
   const token=readSession(), serial=++version;
   const run={serial,token,nonce:'',problem:'',queue:Promise.resolve(),submitted:false};current=run;
   const old=launchQueue;
-  if(!token){run.problem='游客可以查看排行榜，但本次飞行不计入排名。';return;}
+  if(!token){run.problem='Guests can view rankings, but this flight will not be ranked.';return;}
   run.queue=old.then(async()=>{
    if(version!==serial)return;
    try{run.nonce=(await request('start',token,{})).nonce;}
-   catch(e){run.problem=e.name==='TimeoutError'?'排行服务响应超时，本次飞行未开启排行计时。':e.message;}
+   catch(e){run.problem=e.name==='TimeoutError'?'Ranking service timed out. This flight is not ranked.':e.message;}
   });
   launchQueue=run.queue.catch(()=>{});
  }
@@ -70,24 +70,24 @@ export function createFlightRanking(){
   run.queue=run.queue.then(async()=>{
    if(run!==current||!run.nonce||run.problem)return;
    try{await request(op,run.token,{nonce:run.nonce});}
-   catch(e){run.problem=e.message||'无法同步排行榜计时。';}
+   catch(e){run.problem=e.message||'Unable to sync ranking timer.';}
   });
  }
  function finish(sim){
   if(!enabled||!current||current.submitted)return;
   const run=current;run.submitted=true;
   if(!run.token){msg(run.problem);return;}
-  msg('正在保存通关用时…');
+  msg('Saving clear time…');
   const result={result:sim.result,firstWave:sim.kills,escaped:sim.carrier.escapeDown,carrierDefeated:sim.carrier.hp===0,clientElapsedMs:Math.round(sim.elapsed*1000)};
   run.queue=run.queue.then(async()=>{
    if(run!==current)return;
-   if(!run.nonce||run.problem){msg(run.problem||'这次飞行未开启排行计时。');return;}
+   if(!run.nonce||run.problem){msg(run.problem||'Ranking timer was not active for this flight.');return;}
    try{
     const data=await request('finish',run.token,{nonce:run.nonce,...result});
     if(run!==current)return;
-    msg(data.updated?'已计入排行 · '+format(data.elapsedMs):'已完成 · 排行保留个人最快 '+format(data.bestMs));
+    msg(data.updated?'Ranked · '+format(data.elapsedMs):'Complete · Personal best '+format(data.bestMs));
     if(!panel.hidden)load();
-   }catch(e){if(run===current)msg(e.message||'本次成绩未能计入排行榜。');}
+   }catch(e){if(run===current)msg(e.message||'This result could not be ranked.');}
   });
  }
  function show(won){if(enabled&&action)action.hidden=!won;}

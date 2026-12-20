@@ -6,7 +6,7 @@ import {makeMine} from './flight-visual.mjs?v=mine11';
 import {MatchNetStats,RemoteFlightBuffer} from './duel-net.mjs?v=net5';
 import {DuelInputHistory} from './duel-reconcile.mjs?v=reconcile13';
 const $=s=>document.getElementById(s),V=T.Vector3,Q=T.Quaternion;
-const SIGNALS={missing:'找不到房间，可能已过期。请核对配对码。',full:'这个房间已满或已经开局。',session:'当前房间的连接已失效，请重新加入。',rate:'操作太频繁，请稍后再试。',capacity:'服务器房间暂时满了，请稍后再试。',server:'配对服务暂时不可用。'};
+const SIGNALS={missing:'Room not found. It may have expired. Check the room code.',full:'This room is full or already in progress.',session:'Your connection to this room expired. Please join again.',rate:'Too many actions. Please wait a moment.',capacity:'Server rooms are full right now. Please try again shortly.',server:'Matchmaking service is temporarily unavailable.'};
 const keys=new Set(), binds=new Set(['KeyW','KeyS','KeyA','KeyD','Space','KeyJ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 let session=null, snap=null, timer=0, pollBusy=false, generation=0, world=null, lastReceive=0, lastHit=0, stageError='', ac, leaving=false;
 let socket=null, socketLive=false, heartbeat=0, retryAt=0, fireUntil=0, transport=null;
@@ -66,7 +66,7 @@ function unlockAudio(){try{ac??=new AudioContext();ac.resume().catch(()=>{});}ca
 async function api(path,body){
  const r=await fetch('./api/duel/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(4500),cache:'no-store'});
  const data=await r.json();
- if(!r.ok){const error=new Error(SIGNALS[data.error]||'连接失败，请重试。');error.status=r.status;throw error;}
+ if(!r.ok){const error=new Error(SIGNALS[data.error]||'Connection failed. Please try again.');error.status=r.status;throw error;}
  return data;
 }
 function control(){
@@ -84,8 +84,8 @@ function remember(data){
 async function enter(op,data){
  unlockAudio();
  $('create').disabled=true;$('join').querySelector('button').disabled=true;
- status(op==='join'?'正在查找房间…':'正在创建房间…');
- try{remember(await api(op,data));}catch(e){status(e.message||'不能连接配对服务器。');}
+ status(op==='join'?'Looking for a room…':'Creating a room…');
+ try{remember(await api(op,data));}catch(e){status(e.message||'Unable to reach the matchmaking server.');}
  finally{$('create').disabled=false;$('join').querySelector('button').disabled=false;}
 }
 function resetUI(){
@@ -100,8 +100,8 @@ async function quit(){
 function startPoll(){clearTimeout(timer);timer=setTimeout(poll,0);}
 function disconnected(e){
  if(e?.status===403||e?.status===404){stopStream();session=null;persist();generation++;clearTimeout(timer);resetUI();status(e.message);}
- else if(snap?.round){$('net-indicator').textContent='正在重连';}
- else status('连接暂时中断，正在重连…');
+ else if(snap?.round){$('net-indicator').textContent='Reconnecting';}
+ else status('Connection interrupted. Reconnecting…');
 }
 async function poll(){
  if(!session)return;
@@ -125,19 +125,19 @@ function paint(data){
  snap=data;
  if(!data.round){
   show('pair');$('setup').hidden=true;$('waiting').hidden=false;$('room-code').textContent=data.code;
-  $('seat-a').textContent='飞行员 A · '+(data.ready[0]?'已准备':'已进入');
-  $('seat-b').textContent=data.count===2?'飞行员 B · '+(data.ready[1]?'已准备':'已进入'):'等待飞行员 B';
-  $('ready').disabled=data.count!==2;$('ready').textContent=data.ready[data.seat]?'取消准备':'准备';
-  status(data.count===2?'双方准备后，倒数 3 秒开始。':'把配对码发给朋友；对方要先打开同一个网址。');
+  $('seat-a').textContent='Pilot A · '+(data.ready[0]?'Ready':'Joined');
+  $('seat-b').textContent=data.count===2?'Pilot B · '+(data.ready[1]?'Ready':'Joined'):'Waiting for Pilot B';
+  $('ready').disabled=data.count!==2;$('ready').textContent=data.ready[data.seat]?'Cancel Ready':'Ready';
+  status(data.count===2?'Match starts after a 3-second countdown once both pilots are ready.':'Share the room code with a friend. They need to open this same page first.');
   return;
  }
  show('arena');
- if(!world&&!stageError){try{world=makeWorld();}catch{stageError='无法启动 3D。请在 Chrome 或 Edge 开启硬件加速后再试。';}}
+ if(!world&&!stageError){try{world=makeWorld();}catch{stageError='Unable to start 3D. Enable hardware acceleration in Chrome or Edge and try again.';}}
  const r=data.round, a=r.ships[data.seat], b=r.ships[1-data.seat];
  meter('own',a.hp);meter('rival',b.hp);
  put('match-time',mmss(r.seconds));put('speed',Math.round(a.speed)+' m/s');
- if(!metrics)$('net-indicator').textContent=(net.rtt||0)>350?'连接波动':'已连接';
- $('briefing').textContent=stageError|| (r.phase==='countdown'?'准备交战 · '+Math.ceil(r.countdown):a.reason==='boundary'&&a.hit!==lastHit?'已碰到竞技区边界':'');
+ if(!metrics)$('net-indicator').textContent=(net.rtt||0)>350?'Unstable':'Connected';
+ $('briefing').textContent=stageError|| (r.phase==='countdown'?'Engaging in '+Math.ceil(r.countdown):a.reason==='boundary'&&a.hit!==lastHit?'Arena boundary reached':'');
  if(a.hit!==lastHit && r.phase==='active'){
   lastHit=a.hit;sound('damage');$('damage').animate([{opacity:.68},{opacity:0}],{duration:360});
  }
@@ -145,9 +145,9 @@ function paint(data){
  $('result').hidden=r.phase!=='ended';
  if(r.phase==='ended'){
   stopStream();
-  $('result-title').textContent=r.winner<0?'平局':r.winner===data.seat?'你赢了':'对手获胜';
-  const cause={hull:'有飞船耐久降为零。',time:'时间到，按剩余耐久判定。',disconnect:'有飞行员离开或连接超时。'};
-  $('result-copy').textContent=(cause[r.reason]||'比赛已结束。')+' 最终耐久 '+a.hp+'% : '+b.hp+'%。';
+  $('result-title').textContent=r.winner<0?'Draw':r.winner===data.seat?'You Win':'Rival Wins';
+  const cause={hull:'A ship\'s hull reached zero.',time:'Time is up. Winner decided by remaining hull.',disconnect:'A pilot left or the connection timed out.'};
+  $('result-copy').textContent=(cause[r.reason]||'Match ended.')+' Final hull '+a.hp+'% : '+b.hp+'%.';
  }
 }
 function duelPlanet(scene){
@@ -465,7 +465,7 @@ document.querySelectorAll('[data-k]').forEach(b=>{
 });
 $('create').onclick=()=>enter('create',{});
 $('join').onsubmit=e=>{e.preventDefault();enter('join',{code:$('code-input').value.trim().toUpperCase()});};
-$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(session.code);status('配对码已复制。把它发给朋友即可。');}catch{status('可手动选中房间码并复制。');}};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(session.code);status('Room code copied. Send it to a friend.');}catch{status('Select the room code and copy it manually.');}};
 $('ready').onclick=async()=>{
  if(!session||!snap)return;
  unlockAudio();$('ready').disabled=true;
@@ -477,7 +477,7 @@ if(wantsDuel){
  resetUI();
  if(new URLSearchParams(location.search).get('reset')==='1'){persist();history.replaceState(null,'','?mode=pk');}
  else {
-  try{const old=JSON.parse(sessionStorage.getItem('ring-duel-session')||'null');if(old?.token&&old?.code){session=old;status('正在恢复房间…');startPoll();}}catch{}
+  try{const old=JSON.parse(sessionStorage.getItem('ring-duel-session')||'null');if(old?.token&&old?.code){session=old;status('Restoring room…');startPoll();}}catch{}
  }
 }else show('lobby');
 

@@ -1475,7 +1475,7 @@
     }
 
     function enterPlanetScene(data) {
-      const typingDelay = document.documentElement.classList.contains('saturn-menu-backdrop') ? 2600 : 620;
+      const typingDelay = document.documentElement.classList.contains('saturn-menu-backdrop') ? 900 : 420;
       currentUser = data.user || currentUser;
       authScene.classList.add('is-dimming');
       try { localStorage.setItem('sweetfrog-session', data.token); } catch {}
@@ -1494,8 +1494,8 @@
             planetScene.classList.add('is-active');
             window.setTimeout(startTypewriter, typingDelay);
           });
-        }, 430);
-      }, 520);
+        }, 260);
+      }, 260);
     }
 
     function primeTypingAudio() {
@@ -2235,6 +2235,7 @@
       const button = registerForm.querySelector('.auth-submit');
       button.disabled = true;
       button.textContent = 'Creating account…';
+      loadCompanionModule().catch(() => { companionModulePromise = null; });
       let registered = false;
       try {
         const data = await postJson('/api/register', { username, password });

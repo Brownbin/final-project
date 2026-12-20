@@ -1,12 +1,12 @@
 import { iconSvg } from './icons.js';
 
-const names={tap:'星港速点',merge:'星云合成',flap:'星翼穿梭',puzzle:'星海2048',aim:'星际定位练习'};
-const choices={random:'随机匹配',...names};
+const names={tap:'Starport Tap',merge:'Nebula Merge',flap:'Starwing Flight',puzzle:'Stellar 2048',aim:'Orbit Aim'};
+const choices={random:'Random Match',...names};
 const page=document.createElement('main');page.id='match-page';page.hidden=true;
-page.innerHTML='<nav class="club-breadcrumb" aria-label="当前位置"><a href="#games">← 游戏大厅</a><span>快速匹配</span></nav><div id="match-content"></div>';
+page.innerHTML='<nav class="club-breadcrumb" aria-label="Breadcrumb"><a href="#games">← Game Lobby</a><span>Quick Match</span></nav><div id="match-content"></div>';
 document.querySelector('#game-screen').before(page);
 const onlinePage=document.createElement('main');onlinePage.id='online-page';onlinePage.hidden=true;
-onlinePage.innerHTML='<nav class="club-breadcrumb" aria-label="当前位置"><a href="#games">← 游戏大厅</a><span>在线玩家</span></nav><div id="online-content"></div>';
+onlinePage.innerHTML='<nav class="club-breadcrumb" aria-label="Breadcrumb"><a href="#games">← Game Lobby</a><span>Online Players</span></nav><div id="online-content"></div>';
 page.after(onlinePage);
 const content=page.querySelector('#match-content');
 const onlineContent=onlinePage.querySelector('#online-content');
@@ -20,7 +20,7 @@ let onlineTimer=0,onlineRouteId=0,onlineRefreshId=0;
 let guestSessionPromise=null,presencePromise=null;
 async function api(path,options={}){
   const response=await fetch('/api/'+path,{method:options.method||'GET',headers:{'Content-Type':'application/json',...(token()?{Authorization:`Bearer ${token()}`}:{})},body:options.body===undefined?undefined:JSON.stringify(options.body),signal:AbortSignal.timeout(8000)});
-  const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'连接失败，请稍后重试');return data;
+  const data=await response.json().catch(()=>({}));if(!response.ok)throw Error(data.error||'Connection failed. Please try again.');return data;
 }
 async function ensureGuestSession(){
   if(localStorage.getItem('sweetfrog-session')){
@@ -48,7 +48,7 @@ async function presence(){
       updateCounts(await api('presence',{method:'POST',body:{visitorId,game}}));
     }catch{
       const total=document.querySelector('#online-total');
-      if(total&&!latestCounts){total.textContent='\u2014';total.title='\u65e0\u6cd5\u8fde\u63a5\u5728\u7ebf\u670d\u52a1\uff0c\u8bf7\u5237\u65b0\u9875\u9762\u91cd\u8bd5';}
+      if(total&&!latestCounts){total.textContent='\u2014';total.title='Unable to reach online presence. Please refresh and try again.';}
     }
   })();
   try{await presencePromise;}finally{presencePromise=null;}
@@ -67,18 +67,18 @@ function setMessage(value){const node=content.querySelector('#match-message');if
 function choose(game){
   if(queue||requesting)return;selected=game;
   for(const card of content.querySelectorAll('[data-match-game]')){const active=card.dataset.matchGame===game;card.classList.toggle('selected',active);card.setAttribute('aria-pressed',String(active));}
-  const button=content.querySelector('#match-start');if(button)button.textContent=game==='random'?'开始随机匹配 →':`匹配「${names[game]}」对手 →`;
+  const button=content.querySelector('#match-start');if(button)button.textContent=game==='random'?'Start Random Match →':`Find a ${names[game]} opponent →`;
   presence();
 }
 function showSearching(){
   const panel=content.querySelector('#match-searching');if(!panel)return;
   const wasHidden=panel.hidden;
   panel.hidden=false;content.querySelector('#match-modes').hidden=true;content.querySelector('#match-start').hidden=true;
-  panel.querySelector('.match-search-title').textContent=queue.mode==='random'?`随机匹配中 · 当前候选「${names[queue.game]}」`:`正在寻找「${names[queue.game]}」对手`;
-  panel.querySelector('.match-search-sub').textContent=queue.mode==='random'?'有其他模式的玩家加入时，也可能切换到他们的游戏。':'找到玩家后会自动进入同一场对局。';
+  panel.querySelector('.match-search-title').textContent=queue.mode==='random'?`Random matching · Candidate: ${names[queue.game]}`:`Looking for a ${names[queue.game]} opponent`;
+  panel.querySelector('.match-search-sub').textContent=queue.mode==='random'?'If another player joins from a different mode, the match may switch to their game.':'Once another player is found, you will enter the same match automatically.';
   const elapsed=Math.max(0,Math.floor((Date.now()-(queue.joinedAt||Date.now()))/1000));
-  panel.querySelector('.match-wait-time').textContent=`已等待 ${elapsed} 秒`;
-  panel.querySelector('.match-wait-estimate').textContent=(latestCounts?.online?.[queue.game]||0)>1?'预计可能较快，但需其他在线玩家发起匹配。':'暂无可用对手，预计等待时间暂不确定。';
+  panel.querySelector('.match-wait-time').textContent=`Waiting ${elapsed}s`;
+  panel.querySelector('.match-wait-estimate').textContent=(latestCounts?.online?.[queue.game]||0)>1?'A match may be quick if another online player joins the queue.':'No opponent is available yet. Wait time is currently uncertain.';
   panel.querySelector('.match-switch-random').hidden=queue.mode==='random'||elapsed<20;
   page.querySelector('#match-found').hidden=true;
   if(wasHidden)requestAnimationFrame(()=>panel.scrollIntoView({block:'center',behavior:'instant'}));
@@ -91,16 +91,16 @@ async function handleQueue(next,id=routeId,version=queueVersion){
   if(id!==routeId||version!==queueVersion||page.hidden)return;
   if(next?.status==='matched'&&next.roomCode===shownRoom)return;
   queue=next;
-  if(!next){clearInterval(queueTimer);queueTimer=0;showIdle();setMessage('匹配已结束，可以重新开始。');return;}
+  if(!next){clearInterval(queueTimer);queueTimer=0;showIdle();setMessage('Matching ended. You can start again.');return;}
   if(next.status==='matched'&&next.roomCode){
     shownRoom=next.roomCode;
     clearInterval(queueTimer);queueTimer=0;
     const found=page.querySelector('#match-found');found.hidden=false;content.querySelector('#match-searching').hidden=true;content.querySelector('#match-modes').hidden=true;content.querySelector('#match-start').hidden=true;
     found.querySelector('.match-found-game').textContent=names[next.game];
-    found.querySelector('.match-found-copy').textContent='对手已就位，准备进入对局…';
+    found.querySelector('.match-found-copy').textContent='Opponent found. Preparing the match…';
     const self=found.querySelector('.match-duel-self'),opponent=found.querySelector('.match-duel-opponent');
-    self.querySelector('strong').textContent=user?.username||'你';self.querySelector('img').src=user?`/api/avatars/${user.id}`:'./assets/player-avatar.svg';
-    opponent.querySelector('strong').textContent='新对手';opponent.querySelector('img').src='./assets/player-avatar.svg';
+    self.querySelector('strong').textContent=user?.username||'You';self.querySelector('img').src=user?`/api/avatars/${user.id}`:'./assets/player-avatar.svg';
+    opponent.querySelector('strong').textContent='New Opponent';opponent.querySelector('img').src='./assets/player-avatar.svg';
     api('pk/rooms/'+next.roomCode).then(data=>{
       if(page.hidden||queue?.roomCode!==next.roomCode)return;
       const other=data.room.host.id===user?.id?data.room.guest:data.room.host;
@@ -122,37 +122,37 @@ async function pollQueue(){
   finally{polling=false;}
 }
 async function start(){
-  if(!user){setMessage('暂时无法创建游客身份，请刷新页面重试。');return;}if(requesting||queue)return;requesting=true;const id=routeId,version=++queueVersion;const button=content.querySelector('#match-start');button.disabled=true;setMessage('正在加入匹配…');
+  if(!user){setMessage('Unable to create a guest session. Please refresh and try again.');return;}if(requesting||queue)return;requesting=true;const id=routeId,version=++queueVersion;const button=content.querySelector('#match-start');button.disabled=true;setMessage('Joining the queue…');
   try{await handleQueue((await api('match/queue',{method:'POST',body:{game:selected}})).queue,id,version);if(id===routeId&&version===queueVersion)setMessage('');}
   catch(error){setMessage(error.message);}finally{requesting=false;button.disabled=false;}
 }
 async function cancel(){
   if(!queue||requesting)return;requesting=true;const id=routeId,version=++queueVersion;
-  try{await api('match/queue',{method:'DELETE'});if(id!==routeId||version!==queueVersion)return;clearInterval(queueTimer);queueTimer=0;queue=null;shownRoom='';showIdle();setMessage('已取消匹配。');}
+  try{await api('match/queue',{method:'DELETE'});if(id!==routeId||version!==queueVersion)return;clearInterval(queueTimer);queueTimer=0;queue=null;shownRoom='';showIdle();setMessage('Match cancelled.');}
   catch(error){if(id===routeId&&version===queueVersion){setMessage(error.message);try{await handleQueue((await api('match/queue')).queue,id,version);}catch{}}}
   finally{requesting=false;}
 }
 function render(){
   content.replaceChildren();
-  const head=make('div','club-heading');head.innerHTML='<span class="eyebrow">QUICK MATCH</span><h1>快速匹配</h1><p>选一款游戏，找到同场对手。游客也能直接开局；登录后可登上排行榜。</p>';
-  const stats=make('div','match-summary');stats.innerHTML=`<span class="match-summary-icon">${iconSvg('people')}</span><span>大厅在线 <strong id="match-total">—</strong> 人</span><small>约 1 分钟内活跃</small><a class="match-online-link" href="#online">看看谁在线 →</a>`;
+  const head=make('div','club-heading');head.innerHTML='<span class="eyebrow">QUICK MATCH</span><h1>Quick Match</h1><p>Choose a game and find an opponent in the same arena. Guests can play instantly; sign in to record scores.</p>';
+  const stats=make('div','match-summary');stats.innerHTML=`<span class="match-summary-icon">${iconSvg('people')}</span><span>Online in Lobby <strong id="match-total">—</strong></span><small>Active within ~1 min</small><a class="match-online-link" href="#online">See who is online →</a>`;
   const modes=make('div','match-modes');modes.id='match-modes';
   for(const [game,name] of Object.entries(choices)){
     const button=make('button','match-mode');button.type='button';button.dataset.matchGame=game;
-    button.innerHTML=game==='random'?`<span class="match-mode-icon">${iconSvg('stars')}</span><strong>${name}</strong><span class="match-mode-online">优先加入已有玩家等待的游戏</span><span class="match-mode-waiting">无人等待时随机选一款开局</span>`:`<span class="match-mode-icon">${iconSvg(game==='aim'?'target':game==='tap'?'stars':game==='merge'?'add':game==='flap'?'stars':'match')}</span><strong>${name}</strong><span class="match-mode-online"><i></i><strong>0</strong> 人在此模式</span><span class="match-mode-waiting"><strong>0</strong> 人正在匹配</span>`;
+    button.innerHTML=game==='random'?`<span class="match-mode-icon">${iconSvg('stars')}</span><strong>${name}</strong><span class="match-mode-online">Join a game another player is waiting for</span><span class="match-mode-waiting">Start a random game if nobody is waiting</span>`:`<span class="match-mode-icon">${iconSvg(game==='aim'?'target':game==='tap'?'stars':game==='merge'?'add':game==='flap'?'stars':'match')}</span><strong>${name}</strong><span class="match-mode-online"><i></i><strong>0</strong> in this mode</span><span class="match-mode-waiting"><strong>0</strong> matching</span>`;
     if(game==='random')button.classList.add('match-mode-random');
     button.addEventListener('click',()=>choose(game));modes.append(button);
   }
   const searching=make('section','match-searching');searching.id='match-searching';searching.hidden=true;
-  searching.innerHTML=`<div class="match-orbit"><span>${iconSvg('stars')}</span><i></i><i></i></div><h2 class="match-search-title"></h2><p class="match-search-sub"></p><div class="match-wait-status"><strong class="match-wait-time">已等待 0 秒</strong><span class="match-wait-estimate">正在查看等待情况…</span></div>`;
-  const switchButton=make('button','match-switch-random','等得有点久？试试随机匹配 →');switchButton.type='button';switchButton.hidden=true;switchButton.addEventListener('click',switchToRandom);searching.append(switchButton);
-  const cancelButton=make('button','match-cancel','取消匹配');cancelButton.type='button';cancelButton.addEventListener('click',cancel);searching.append(cancelButton);
+  searching.innerHTML=`<div class="match-orbit"><span>${iconSvg('stars')}</span><i></i><i></i></div><h2 class="match-search-title"></h2><p class="match-search-sub"></p><div class="match-wait-status"><strong class="match-wait-time">Waiting 0s</strong><span class="match-wait-estimate">Checking queue availability…</span></div>`;
+  const switchButton=make('button','match-switch-random','Waiting a while? Try Random Match →');switchButton.type='button';switchButton.hidden=true;switchButton.addEventListener('click',switchToRandom);searching.append(switchButton);
+  const cancelButton=make('button','match-cancel','Cancel Match');cancelButton.type='button';cancelButton.addEventListener('click',cancel);searching.append(cancelButton);
   const found=make('section','match-found');found.id='match-found';found.hidden=true;
-  found.innerHTML=`<div class="match-found-rays" aria-hidden="true"></div><div class="match-found-icon">${iconSvg('match')}</div><h2>匹配成功！</h2><strong class="match-found-game"></strong><div class="match-duel"><span class="match-duel-self"><img alt="" src="./assets/player-avatar.svg"><strong>你</strong></span><b>VS</b><span class="match-duel-opponent"><img alt="" src="./assets/player-avatar.svg"><strong>新对手</strong></span></div><p class="match-found-copy"></p>`;
+  found.innerHTML=`<div class="match-found-rays" aria-hidden="true"></div><div class="match-found-icon">${iconSvg('match')}</div><h2>Match Found!</h2><strong class="match-found-game"></strong><div class="match-duel"><span class="match-duel-self"><img alt="" src="./assets/player-avatar.svg"><strong>You</strong></span><b>VS</b><span class="match-duel-opponent"><img alt="" src="./assets/player-avatar.svg"><strong>New Opponent</strong></span></div><p class="match-found-copy"></p>`;
   const startButton=make('button','pk-main-button match-start');startButton.id='match-start';startButton.type='button';startButton.addEventListener('click',start);
   const message=make('p','match-message','');message.id='match-message';message.setAttribute('role','status');
   content.append(head,stats,modes,startButton,searching,found,message);
-  if(!user){startButton.disabled=true;message.textContent='暂时无法创建游客身份，请刷新页面重试。';}
+  if(!user){startButton.disabled=true;message.textContent='Unable to create a guest session. Please refresh and try again.';}
   choose(selected);if(latestCounts)updateCounts(latestCounts);
 }
 async function route(){
@@ -163,7 +163,7 @@ async function route(){
     queue=null;shownRoom='';page.hidden=true;presence();return;
   }
   page.hidden=false;document.querySelector('#lobby').hidden=true;document.querySelector('#game-screen').hidden=true;document.querySelector('#club-page').hidden=true;
-  content.replaceChildren(make('p','club-notice','正在打开匹配大厅…'));
+  content.replaceChildren(make('p','club-notice','Opening the matchmaking lobby…'));
   try{
     await ensureGuestSession();
     user=(await api('session')).user;
@@ -176,45 +176,45 @@ async function route(){
 window.addEventListener('hashchange',route);
 function renderOnlineShell(){
   onlineContent.replaceChildren();
-  const head=make('div','club-heading');head.innerHTML='<span class="eyebrow">WHO IS HERE</span><h1>在线玩家</h1><p>看看此刻谁也在 Stellafolk。</p>';
-  const summary=make('section','online-summary');summary.innerHTML=`<span class="online-summary-icon">${iconSvg('people')}</span><div><strong id="online-page-total">—</strong><span>人在线</span><p id="online-page-breakdown">正在读取…</p></div><a href="#match">去快速匹配 →</a>`;
-  const title=make('div','online-list-heading');title.append(make('h2','','正在这里的玩家'));
-  const refresh=make('button','online-refresh','刷新名单');refresh.type='button';refresh.addEventListener('click',()=>refreshOnline());title.append(refresh);
-  const note=make('p','online-note','显示最近约 1 分钟有活动的玩家；游客使用临时昵称和专属头像。');
+  const head=make('div','club-heading');head.innerHTML='<span class="eyebrow">WHO IS HERE</span><h1>Online Players</h1><p>See who is exploring Stellafolk right now.</p>';
+  const summary=make('section','online-summary');summary.innerHTML=`<span class="online-summary-icon">${iconSvg('people')}</span><div><strong id="online-page-total">—</strong><span>online</span><p id="online-page-breakdown">Loading…</p></div><a href="#match">Go to Quick Match →</a>`;
+  const title=make('div','online-list-heading');title.append(make('h2','','Players Here Now'));
+  const refresh=make('button','online-refresh','Refresh List');refresh.type='button';refresh.addEventListener('click',()=>refreshOnline());title.append(refresh);
+  const note=make('p','online-note','Shows players active within the last minute. Guests use temporary names and avatars.');
   const list=make('div','online-player-list');list.id='online-player-list';list.setAttribute('aria-live','polite');
-  const status=make('p','online-status','正在加载在线名单…');status.id='online-status';status.setAttribute('role','status');
+  const status=make('p','online-status','Loading online players…');status.id='online-status';status.setAttribute('role','status');
   onlineContent.append(head,summary,title,note,list,status);
 }
 async function switchToRandom(){
   if(!queue||queue.mode==='random'||requesting)return;requesting=true;const id=routeId,version=++queueVersion;
-  try{const data=await api('match/queue',{method:'POST',body:{game:'random'}});if(id!==routeId||version!==queueVersion)return;selected='random';await handleQueue(data.queue,id,version);setMessage('已切换为随机匹配。');}
+  try{const data=await api('match/queue',{method:'POST',body:{game:'random'}});if(id!==routeId||version!==queueVersion)return;selected='random';await handleQueue(data.queue,id,version);setMessage('Switched to Random Match.');}
   catch(error){setMessage(error.message);try{await handleQueue((await api('match/queue')).queue,id,version);}catch{}}
   finally{requesting=false;}
 }
 function showOnlinePlayers(data){
   onlineContent.querySelector('#online-page-total').textContent=String(data.total);
-  onlineContent.querySelector('#online-page-breakdown').textContent=`已登录 ${data.registered} 人 · 游客 ${data.guests} 人`;
+  onlineContent.querySelector('#online-page-breakdown').textContent=`Signed in: ${data.registered} · Guests: ${data.guests}`;
   const list=onlineContent.querySelector('#online-player-list');list.replaceChildren();
-  if(!data.players.length){list.append(make('p','online-empty','暂时没有玩家在线。'));return;}
+  if(!data.players.length){list.append(make('p','online-empty','No players are online right now.'));return;}
   const ownId=user?.id;
   for(const player of data.players){
     const card=make('article','online-player-card');
     const avatar=make('img','online-player-avatar');avatar.src=`/api/avatars/${player.id}`;avatar.alt='';avatar.loading='lazy';avatar.onerror=()=>{avatar.onerror=null;avatar.src=player.role==='guest'?'./assets/visitor-avatar.svg':'./assets/player-avatar.svg';};
-    const detail=make('div','online-player-detail');detail.append(make('strong','',player.username+(player.id===ownId?' · 你':'')),make('span','',player.game&&names[player.game]?`正在看「${names[player.game]}」匹配`:'在游戏厅里'));
-    const badge=make('span','online-player-badge',player.role==='guest'?'游客':'在线');card.append(avatar,detail,badge);list.append(card);
+    const detail=make('div','online-player-detail');detail.append(make('strong','',player.username+(player.id===ownId?' · You':'')),make('span','',player.game&&names[player.game]?`Viewing ${names[player.game]} matchmaking`:'In the Game Lobby'));
+    const badge=make('span','online-player-badge',player.role==='guest'?'Guest':'Online');card.append(avatar,detail,badge);list.append(card);
   }
-  if(data.remaining)list.append(make('p','online-more',`还有 ${data.remaining} 位玩家在线`));
+  if(data.remaining)list.append(make('p','online-more',`${data.remaining} more players online`));
 }
 async function refreshOnline(id=onlineRouteId){
   if(document.hidden||onlinePage.hidden||id!==onlineRouteId)return;
   const refreshId=++onlineRefreshId;
-  const refresh=onlineContent.querySelector('.online-refresh'),status=onlineContent.querySelector('#online-status');refresh.disabled=true;status.textContent='正在更新名单…';
+  const refresh=onlineContent.querySelector('.online-refresh'),status=onlineContent.querySelector('#online-status');refresh.disabled=true;status.textContent='Updating player list…';
   try{
     await presence();const [data,session]=await Promise.all([api('presence/players'),api('session')]);
     if(onlinePage.hidden||id!==onlineRouteId||refreshId!==onlineRefreshId)return;
     user=session.user;
-    showOnlinePlayers(data);status.textContent='名单已更新';
-  }catch(error){if(!onlinePage.hidden&&id===onlineRouteId&&refreshId===onlineRefreshId)status.textContent=`读取失败：${error.message}`;}
+    showOnlinePlayers(data);status.textContent='Player list updated';
+  }catch(error){if(!onlinePage.hidden&&id===onlineRouteId&&refreshId===onlineRefreshId)status.textContent=`Load failed: ${error.message}`;}
   finally{if(!onlinePage.hidden&&id===onlineRouteId&&refreshId===onlineRefreshId)refresh.disabled=false;}
 }
 function onlineRoute(){

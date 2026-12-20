@@ -337,9 +337,14 @@ export async function handleApi(request, env) {
     if (method === 'GET' && path === '/api/session') return json({ user });
     const avatarPath=/^\/api\/avatars\/(\d+)$/.exec(path);
     if (method==='GET' && avatarPath) {
-      const account=await first('SELECT avatar_data,role FROM users WHERE id=?',Number(avatarPath[1]));
+      const account=await first('SELECT avatar_data,role,companion FROM users WHERE id=?',Number(avatarPath[1]));
       if(!account)fail(404,'玩家不存在');
-      if(!account.avatar_data)return Response.redirect(new URL(account.role==='guest'?'/assets/visitor-avatar.svg':'/assets/player-avatar.svg',request.url),302);
+      if(!account.avatar_data){
+        const companions=['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'];
+        const companion=companions.includes(account.companion)?account.companion:null;
+        const fallback=companion?'/assets/companion-avatars/'+companion+'.png':account.role==='guest'?'/assets/visitor-avatar.svg':'/assets/player-avatar.svg';
+        return Response.redirect(new URL(fallback,request.url),302);
+      }
       const match=/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(account.avatar_data);
       if(!match)fail(500,'头像暂时无法读取');
       const bytes=Uint8Array.from(atob(match[2]),char=>char.charCodeAt(0));
@@ -385,7 +390,7 @@ export async function handleApi(request, env) {
       if (method === 'POST') {
         const data = await body(request);
         if (typeof data.companion !== 'string' || !['mercury','venus','earth','mars','jupiter','saturn','uranus','neptune'].includes(data.companion)) fail(400, '请选择有效的星球伙伴');
-        try { await run('UPDATE users SET companion=? WHERE id=?', data.companion, user.id); return json({ok:true, companion:data.companion}); }
+        try { await run('UPDATE users SET companion=?, avatar_data=NULL WHERE id=?', data.companion, user.id); return json({ok:true, companion:data.companion}); }
         catch { return json({ok:false, error:'伙伴设置暂不可用'}, 503); }
       }
       fail(405, '请求方法不支持');

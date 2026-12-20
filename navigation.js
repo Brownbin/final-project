@@ -6,9 +6,7 @@ const sections = [
     label: 'Lobby',
     href: '#games',
     items: [
-      { label: 'Level Directory', href: '#games' },
-      { label: 'Daily Challenge', href: '#daily-challenge' },
-      { label: 'Events', href: '#events' }
+      { label: 'Level Directory', href: '#games' }
     ]
   },
   {
@@ -84,7 +82,7 @@ const toolDirectories = {
   }
 };
 
-const pageSelectors = ['#lobby', '#game-screen', '#club-page', '#pk-page', '#match-page', '#online-page', '#friends-page', '#daily-briefing-page', '#sky-calendar-page', '#star-map-page', '#night-sky-page', '#daily-challenge-page'];
+const pageSelectors = ['#lobby', '#game-screen', '#club-page', '#pk-page', '#match-page', '#online-page', '#friends-page', '#daily-briefing-page', '#sky-calendar-page', '#star-map-page', '#night-sky-page'];
 const placeholder = document.querySelector('#route-placeholder');
 const directoryList = document.querySelector('#sf-directory-list');
 const directoryLabel = document.querySelector('#sf-directory-label');
@@ -123,8 +121,6 @@ function resolveRoute(route) {
 
   if (!clean || clean === 'games' || clean === 'lobby') return sectionResult('lobby', '#games');
   if (['tap', 'merge', 'flap', 'puzzle', 'aim'].includes(clean)) return sectionResult('lobby', '#games');
-  if (clean === 'daily-challenge' || clean === 'daily-challenge/play') return sectionResult('lobby', '#daily-challenge');
-  if (clean === 'events') return { ...sectionResult('lobby', '#events'), placeholder: true };
 
   if (clean === 'star-map') return sectionResult('star-map', '#star-map');
   if (clean === 'star-map/profiles') return sectionResult('star-map', '#star-map/profiles');
@@ -194,9 +190,6 @@ function syncPrimaryNavigation(context) {
 
 function syncPlaceholder(context) {
   if (!placeholder) return;
-  const events = context.active === '#events';
-  placeholder.querySelector('.events-empty').hidden = !events;
-  placeholder.querySelector('.route-placeholder-note').hidden = events;
   placeholder.hidden = !context.placeholder;
   document.body.classList.toggle('sf-placeholder-route', context.placeholder);
   if (!context.placeholder) return;
@@ -213,7 +206,12 @@ function closeDirectoryMobile() {
 }
 
 function syncRoute() {
-  const context = resolveRoute(location.hash.slice(1));
+  const route = location.hash.slice(1);
+  if (/^(?:daily-challenge(?:\/.*)?|events(?:\/.*)?)$/i.test(route)) {
+    location.hash = 'games';
+    return;
+  }
+  const context = resolveRoute(route);
   renderDirectory(context);
   syncPrimaryNavigation(context);
   syncPlaceholder(context);

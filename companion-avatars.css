@@ -1,0 +1,36 @@
+/* Companion character artwork used as account avatars. */
+.account-chip-avatar,
+.club-avatar,
+.club-rank-avatar,
+.profile-avatar,
+.profile-history-avatar,
+.friend-avatar,
+.pk-avatar,
+.online-player-avatar,
+.match-duel img {
+  object-fit: cover !important;
+  object-position: center !important;
+  padding: 1px !important;
+  background: radial-gradient(circle at 50% 36%, rgba(127, 182, 255, 0.24), rgba(6, 18, 44, 0.94) 72%) !important;
+}
+
+.account-chip-avatar {
+  padding: 1px !important;
+}
+
+.club-rank-avatar,
+.profile-history-avatar,
+.match-duel img {
+  padding: 1px !important;
+}
+
+.friend-avatar,
+.pk-avatar,
+.online-player-avatar {
+  padding: 2px !important;
+}
+
+.profile-avatar {
+  padding: 5px !important;
+  background: radial-gradient(circle at 50% 36%, rgba(127, 182, 255, 0.26), rgba(6, 18, 44, 0.96) 73%) !important;
+}

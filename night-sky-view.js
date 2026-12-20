@@ -5,7 +5,7 @@ const azmod=x=>(x%360+360)%360;
 const lerp=(a,b,v)=>a+(b-a)*v;
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 const color=(a,b,f)=>'rgb('+a.map((x,i)=>Math.round(lerp(x,b[i],f))).join(',')+')';
-const compass=['北','东北','东','东南','南','西南','西','西北'];
+const compass=['N','NE','E','SE','S','SW','W','NW'];
 export const bearing=a=>compass[Math.round(azmod(a)/45)%8];
 
 export function makeNightView(view,pick,onPose){
@@ -43,7 +43,8 @@ export function makeNightView(view,pick,onPose){
    };
    const inside=(s,b=18)=>s&&s[0]>-b&&s[0]<W+b&&s[1]>-b&&s[1]<H+b;
    const horizon=Y+f*Math.tan(p);
-   const twi=between((sunAlt+18)/18,0,1),day=between((sunAlt+1)/22,0,1);
+   const sceneDamp=overlay?.2:1;
+   const twi=between((sunAlt+18)/18,0,1)*sceneDamp,day=between((sunAlt+1)/22,0,1)*sceneDamp;
    const top=color([3,8,24],[46,105,167],day*.83+twi*.17);
    const edge=color([27,54,87],[208,193,164],day*.64+twi*.36);
    const fill=ctx.createLinearGradient(0,0,0,between(horizon,100,H*1.55));
@@ -67,7 +68,7 @@ export function makeNightView(view,pick,onPose){
       ctx.stroke();
    }
    ctx.setLineDash([]);
-   ctx.font='600 11px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.font='700 10px "Public Sans Web",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
    for(let i=0;i<8;i++){
      const v=project(vec(i*45,1.8));
      if(!inside(v))continue;
@@ -99,7 +100,7 @@ export function makeNightView(view,pick,onPose){
       const [x,y]=s, sun=o.id==='Sun',moon=o.id==='Moon', isFocus=o.id===selected;
       const highlight=isFocus||sun||moon||o.mag<.45;
       const radius=sun?maxScreenR:moon?maxScreenR*.6:o.body?2.8:between(3.1-o.mag*.52,.95,4.3);
-      const alpha=sun||moon?1:overlay&&sunAlt>=-6?.8:between(1-o.mag*.11,.30,1);
+      const alpha=sun||moon?1:overlay?Math.max(.58,between(1-o.mag*.1,.38,1)):between(1-o.mag*.11,.30,1);
       if(highlight||o.body){
         const halo=ctx.createRadialGradient(x,y,0,x,y,sun?radius*4:radius*3);
         halo.addColorStop(0,o.color+'b0');halo.addColorStop(.4,o.color+'35');halo.addColorStop(1,o.color+'00');
@@ -108,11 +109,11 @@ export function makeNightView(view,pick,onPose){
       ctx.globalAlpha=alpha;
       if(moon)drawMoon(x,y,radius,o.phase);else{ctx.fillStyle=o.color;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();}
       ctx.globalAlpha=1;
-      if(isFocus){ctx.strokeStyle='#ffdfa8';ctx.lineWidth=1.25;ctx.beginPath();ctx.arc(x,y,Math.max(radius+6,12),0,2*Math.PI);ctx.stroke();}
+      if(isFocus){ctx.strokeStyle='#7fb6ff';ctx.lineWidth=1.25;ctx.beginPath();ctx.arc(x,y,Math.max(radius+6,12),0,2*Math.PI);ctx.stroke();}
       hits.push({x,y,o,radius});
       if(isFocus||o.body||o.named&&o.mag<=1.75)labels.push({x,y,o,radius,isFocus});
    }
-   ctx.font='650 '+(mobile?10:11)+'px system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='left';
+   ctx.font='700 '+(mobile?10:11)+'px "Public Sans Web",system-ui,sans-serif';ctx.textBaseline='middle';ctx.textAlign='left';
    labels.sort((a,b)=>Number(b.isFocus)-Number(a.isFocus)||a.o.mag-b.o.mag);
    const placed=[];
    for(const {x,y,o,radius,isFocus} of labels){
@@ -121,7 +122,7 @@ export function makeNightView(view,pick,onPose){
       if(!isFocus&&placed.some(([px,py,pw])=>Math.abs(py-vy)<15&&vx<px+pw+6&&vx+width+6>px))continue;
       placed.push([vx,vy,width]);
       ctx.fillStyle='rgba(4,12,30,.76)';ctx.beginPath();ctx.roundRect(vx-2,vy-8,width,16,5);ctx.fill();
-      ctx.fillStyle=isFocus?'#ffe1ad':'#f1f6ff';ctx.fillText(text,vx+2,vy+.4);
+      ctx.fillStyle=isFocus?'#a9ccff':'#f1f6ff';ctx.fillText(text,vx+2,vy+.4);
    }
  }
  function loop(t){

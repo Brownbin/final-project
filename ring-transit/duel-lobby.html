@@ -1,55 +1,55 @@
 <!doctype html>
-<html lang="zh-CN">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07101e"><title>穿越土星环 · 航行大厅</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2032%2032%27%3E%3Ccircle%20cx=%2716%27%20cy=%2716%27%20r=%278%27%20fill=%27%23e8be8d%27/%3E%3Cellipse%20cx=%2716%27%20cy=%2716%27%20rx=%2715%27%20ry=%275%27%20transform=%27rotate(-28%2016%2016)%27%20fill=%27none%27%20stroke=%27%23bedfff%27%20stroke-width=%272%27/%3E%3C/svg%3E"><link rel="stylesheet" href="./duel.css?v=cinema2"></head>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#07101e"><title>Through the Rings · Flight Terminal</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2032%2032%27%3E%3Ccircle%20cx=%2716%27%20cy=%2716%27%20r=%278%27%20fill=%27%23e8be8d%27/%3E%3Cellipse%20cx=%2716%27%20cy=%2716%27%20rx=%2715%27%20ry=%275%27%20transform=%27rotate(-28%2016%2016)%27%20fill=%27none%27%20stroke=%27%23bedfff%27%20stroke-width=%272%27/%3E%3C/svg%3E"><link rel="stylesheet" href="./duel.css?v=cinema2"></head>
 <body data-view="lobby">
 <div class="space" aria-hidden="true"><i></i><b></b><canvas id="lobby-cinema"></canvas></div>
-<header class="nav"><a href="/?enter=1#lobby" aria-label="返回 Stellafolk 大厅"><span class="mark">◎</span> RING TRANSIT</a><span class="chapter">SATURN / OUTER RING</span></header>
+<header class="nav"><a href="/?enter=1#lobby" aria-label="Return to Stellafolk Lobby"><span class="mark">◎</span> RING TRANSIT</a><span class="chapter">SATURN / OUTER RING</span></header>
 <main id="lobby" class="lobby portal">
  <div class="portal-inner">
   <div class="portal-copy">
-   <div class="eyebrow portal-kicker"><i></i> 土星轨道 · 外环航站 <span>08</span></div>
-   <h1>穿越土星环</h1><p class="portal-subline" lang="en">RING TRANSIT</p>
-   <p class="lead">土星外环的航道已经开启。独自穿过碎冰带，或邀请一位飞行员，在环带另一侧与你会合。</p>
+   <div class="eyebrow portal-kicker"><i></i> SATURN ORBIT · OUTER RING TERMINAL <span>08</span></div>
+   <h1>Through the Rings</h1><p class="portal-subline" lang="en">RING TRANSIT</p>
+   <p class="lead">The outer-ring lanes are open. Fly solo through the ice belt, or invite another pilot to meet you on the far side of the rings.</p>
   </div>
   <div class="portal-choices">
-   <h2>选择飞行模式</h2>
+   <h2>Choose Flight Mode</h2>
    <div class="options">
-    <a href="./index.html" class="option"><span class="index">01 <i></i> SOLO FLIGHT</span><strong>单机模式</strong><span>沿原航线完成远征，迎战敌方主舰。</span><b>进入航道 <i aria-hidden="true">↗</i></b></a>
-    <a href="?mode=pk" class="option alternate"><span class="index">02 <i></i> PRIVATE DUEL</span><strong>PK 模式</strong><span>建房取码，邀请好友进入双人竞技区。</span><b>进入配对 <i aria-hidden="true">↗</i></b></a>
+    <a href="./index.html" class="option"><span class="index">01 <i></i> SOLO FLIGHT</span><strong>Solo Flight</strong><span>Fly the original route, complete the expedition and defeat the enemy capital ship.</span><b>Enter Lane <i aria-hidden="true">↗</i></b></a>
+    <a href="?mode=pk" class="option alternate"><span class="index">02 <i></i> PRIVATE DUEL</span><strong>Private Duel</strong><span>Create a room, share the code and invite a friend to the two-player arena.</span><b>Enter Matchmaking <i aria-hidden="true">↗</i></b></a>
    </div>
   </div>
  </div>
- <div class="orbital-id" aria-hidden="true"><span class="orbital-line"></span><small>ORBITAL SECTOR</small><strong>SATURN / RING B</strong><span>远征 08 · 外环局部</span></div>
- <footer class="portal-footer"><span>RING TRANSIT / FLIGHT TERMINAL</span><span>独立 3D 太空飞行游戏</span></footer>
+ <div class="orbital-id" aria-hidden="true"><span class="orbital-line"></span><small>ORBITAL SECTOR</small><strong>SATURN / RING B</strong><span>EXPEDITION 08 · OUTER RING LOCAL</span></div>
+ <footer class="portal-footer"><span>RING TRANSIT / FLIGHT TERMINAL</span><span>Standalone 3D space flight game</span></footer>
 </main>
 <main id="pair" class="lobby" hidden>
- <a class="back" href="./duel-lobby.html">← 返回模式选择</a>
- <div class="eyebrow">02 / PRIVATE DUEL</div><h1>土星环对决</h1><p class="lead">直径约 2.8 公里。中段废弃站、陨石和冰块能挡住激光，撞上会损伤船体。</p>
+ <a class="back" href="./duel-lobby.html">← Back to Mode Select</a>
+ <div class="eyebrow">02 / PRIVATE DUEL</div><h1>Saturn Ring Duel</h1><p class="lead">About 2.8 km across. Abandoned stations, meteors and ice can block lasers; collisions damage the hull.</p>
  <div id="setup" class="pair-box">
-  <button id="create" class="primary" type="button">创建房间</button>
-  <form id="join"><label for="code-input">或输入朋友的配对码</label><div class="entry"><input id="code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" pattern="[A-Za-z2-9]{6}" placeholder="6 位配对码" required><button type="submit" class="secondary">加入</button></div></form>
+  <button id="create" class="primary" type="button">Create Room</button>
+  <form id="join"><label for="code-input">Or enter a friend's room code</label><div class="entry"><input id="code-input" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="6" pattern="[A-Za-z2-9]{6}" placeholder="6-character room code" required><button type="submit" class="secondary">Join</button></div></form>
  </div>
  <div id="waiting" class="pair-box" hidden>
-  <div class="eyebrow">配对码</div><div class="entry room-code"><strong id="room-code"></strong><button id="copy" type="button" class="secondary">复制</button></div>
-  <div class="seats"><span id="seat-a">飞行员 A</span><span id="seat-b">等待飞行员 B</span></div>
-  <div class="entry"><button id="ready" type="button" class="primary" disabled>准备</button><button id="leave" type="button" class="secondary">离开房间</button></div>
+  <div class="eyebrow">Room Code</div><div class="entry room-code"><strong id="room-code"></strong><button id="copy" type="button" class="secondary">Copy</button></div>
+  <div class="seats"><span id="seat-a">Pilot A</span><span id="seat-b">Waiting for Pilot B</span></div>
+  <div class="entry"><button id="ready" type="button" class="primary" disabled>Ready</button><button id="leave" type="button" class="secondary">Leave Room</button></div>
  </div>
  <p class="status" id="status" aria-live="polite"></p>
 </main>
 <main id="arena" hidden>
- <canvas id="stage" aria-label="双人飞船竞技区"></canvas>
+ <canvas id="stage" aria-label="Two-player ship arena"></canvas>
  <div class="combat-hud">
-  <div class="hull own"><div><strong>你的飞船</strong><span id="own-hp">100%</span></div><div class="track" id="own-bar" role="progressbar" aria-label="你的飞船耐久" aria-valuemin="0" aria-valuemax="100"><i id="own-fill"></i></div></div>
-  <div class="clock"><small>土星环对决</small><strong id="match-time">03:00</strong><span id="net-indicator">同步中</span></div>
-  <div class="hull rival"><div><span id="rival-hp">100%</span><strong>对手飞船</strong></div><div class="track" id="rival-bar" role="progressbar" aria-label="对手飞船耐久" aria-valuemin="0" aria-valuemax="100"><i id="rival-fill"></i></div></div>
+  <div class="hull own"><div><strong>Your Ship</strong><span id="own-hp">100%</span></div><div class="track" id="own-bar" role="progressbar" aria-label="Your ship hull integrity" aria-valuemin="0" aria-valuemax="100"><i id="own-fill"></i></div></div>
+  <div class="clock"><small>Saturn Ring Duel</small><strong id="match-time">03:00</strong><span id="net-indicator">Syncing</span></div>
+  <div class="hull rival"><div><span id="rival-hp">100%</span><strong>Rival Ship</strong></div><div class="track" id="rival-bar" role="progressbar" aria-label="Rival ship hull integrity" aria-valuemin="0" aria-valuemax="100"><i id="rival-fill"></i></div></div>
  </div>
- <button id="arena-leave" type="button" class="arena-leave secondary">退出本局</button>
+ <button id="arena-leave" type="button" class="arena-leave secondary">Leave Match</button>
  <div id="crosshair" aria-hidden="true">＋</div><div id="target" hidden><small id="range"></small></div>
  <div id="briefing" role="status" aria-live="polite"></div>
  <div id="damage" aria-hidden="true"></div>
- <div id="touch" aria-label="触屏操控"><div class="dpad"><button data-k="KeyW" aria-label="抬头">↑</button><button data-k="KeyA" aria-label="左转">←</button><button data-k="KeyS" aria-label="低头">↓</button><button data-k="KeyD" aria-label="右转">→</button></div><div><button data-k="Space">推进</button><button data-k="KeyJ">发射</button></div></div>
- <div class="hint"><span>W / S 俯仰</span><span>A / D 转向</span><span>空格 推进</span><span>J 发射</span><span id="speed">0 m/s</span></div>
- <div class="result" id="result" hidden><div class="pair-box"><div class="eyebrow">FLIGHT REPORT</div><h2 id="result-title"></h2><p id="result-copy"></p><button id="again" type="button" class="primary">返回配对</button></div></div>
+ <div id="touch" aria-label="Touch controls"><div class="dpad"><button data-k="KeyW" aria-label="Pitch Up">↑</button><button data-k="KeyA" aria-label="Turn Left">←</button><button data-k="KeyS" aria-label="Pitch Down">↓</button><button data-k="KeyD" aria-label="Turn Right">→</button></div><div><button data-k="Space">Thrust</button><button data-k="KeyJ">Fire</button></div></div>
+ <div class="hint"><span>W / S Pitch</span><span>A / D Yaw</span><span>SPACE Thrust</span><span>J Fire</span><span id="speed">0 m/s</span></div>
+ <div class="result" id="result" hidden><div class="pair-box"><div class="eyebrow">FLIGHT REPORT</div><h2 id="result-title"></h2><p id="result-copy"></p><button id="again" type="button" class="primary">Back to Matchmaking</button></div></div>
 </main>
-<script type="module" src="./duel-client.mjs?v=reconcile13"></script>
+<script type="module" src="./duel-client.mjs?v=en2"></script>
 </body></html>

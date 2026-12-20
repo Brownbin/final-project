@@ -9,9 +9,9 @@ const wrap=(n,d)=>((n%d)+d)%d;
 const TAU=Math.PI*2;
 const SKY=['#d3ecff','#9be7f8','#a4baff','#fff1d4'];
 const statusText={
- transit:['WARP CORRIDOR','跃迁通道 · 正在穿越'],
- crossing:['TRANSIT CONFIRMED','已穿越土星环'],
- quiet:['FLIGHT COMPLETE','星海航程 · 完成']
+ transit:['WARP CORRIDOR','WARP CORRIDOR · TRANSITING'],
+ crossing:['TRANSIT CONFIRMED','SATURN RINGS CROSSED'],
+ quiet:['FLIGHT COMPLETE','STELLAR TRANSIT · COMPLETE']
 };
 export function victoryCue(t) {
  return {stage:t<2.52?'transit':t<4.52?'crossing':'quiet',
@@ -172,7 +172,7 @@ function fallbackShip(ctx,w,h,c,t) {
 }
 function makeOverlay(doc) {
  const host=doc.createElement('div');host.className='victory-cinema';
- host.innerHTML='<canvas class="victory-space" aria-hidden="true"></canvas><canvas class="victory-model" aria-hidden="true"></canvas><div class="victory-vignette" aria-hidden="true"></div><div class="victory-heading"><span></span><strong role="status"></strong></div><div class="victory-footer" aria-hidden="true"><span>VT–08&nbsp; / &nbsp;远征任务</span><i></i></div>';
+ host.innerHTML='<canvas class="victory-space" aria-hidden="true"></canvas><canvas class="victory-model" aria-hidden="true"></canvas><div class="victory-vignette" aria-hidden="true"></div><div class="victory-heading"><span></span><strong role="status"></strong></div><div class="victory-footer" aria-hidden="true"><span>VT–08&nbsp; / &nbsp;EXPEDITION MISSION</span><i></i></div>';
  return {host,space:host.querySelector('.victory-space'),model:host.querySelector('.victory-model'),
   title:host.querySelector('.victory-heading span'),label:host.querySelector('.victory-heading strong'),line:host.querySelector('.victory-footer i')};
 }

@@ -17,7 +17,7 @@ let sound = true, audioCtx, toastTimer, ambientTimer, ambientStep=0;
 try { sound = localStorage.getItem('sweetfrog-sound') !== 'off'; } catch {}
 const records = {};
 for (const key of Object.keys(descriptions)) { try { records[key] = Math.max(0, Number(localStorage.getItem('sweetfrog-best-' + key)) || 0); } catch { records[key] = 0; } }
-function updateRecords() { document.querySelectorAll('[data-best]').forEach(el => { el.textContent = '最高 ' + records[el.dataset.best] + ' 分'; }); }
+function updateRecords() { document.querySelectorAll('[data-best]').forEach(el => { el.textContent = 'Best ' + records[el.dataset.best] + ' pts'; }); }
 updateRecords();
 function setScore(value) { score = value; $('#score').textContent = value; if(dailyMode)return; if(pkMode){if(running)window.dispatchEvent(new CustomEvent('sweetfrog:pk-score',{detail:{game:active,score:value}}));return;} if (value > records[active]) { records[active] = value; try { localStorage.setItem('sweetfrog-best-' + active, value); } catch {} } $('#best').textContent = records[active]; }
 function extra(value) { $('#extra').textContent = value; }
@@ -35,7 +35,7 @@ window.addEventListener('sweetfrog:pk-result',event=>{
 window.addEventListener('sweetfrog:match-found',()=>{const ctx=ensureAudio();if(!ctx)return;const at=ctx.currentTime+.02;[392,523.25,659.25,783.99].forEach((frequency,index)=>note(frequency,at+index*.11,.33,.045,'triangle'));});
 
 function toast(message) { $('#toast').textContent = message; $('#toast').classList.add('visible'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 1800); }
-function syncSound(){const toggle=$('#sound-toggle');toggle.innerHTML=iconSvg('music')+'<span class="nav-label">音效</span>';toggle.setAttribute('aria-pressed',String(sound));toggle.setAttribute('aria-label',sound?'关闭音乐和音效':'开启音乐和音效');}
+function syncSound(){const toggle=$('#sound-toggle');toggle.innerHTML=iconSvg('music')+'<span class="nav-label">Sound</span>';toggle.setAttribute('aria-pressed',String(sound));toggle.setAttribute('aria-label',sound?'Mute music and sound effects':'Enable music and sound effects');}
 syncSound();
 $('#sound-toggle').onclick=()=>{sound=!sound;try{localStorage.setItem('sweetfrog-sound',sound?'on':'off');}catch{}syncSound();if(sound){ensureAudio();beep(660,.08);}else audioCtx?.suspend();};
 document.addEventListener('pointerdown',ensureAudio,{once:true});

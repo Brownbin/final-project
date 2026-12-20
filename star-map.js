@@ -1,4 +1,4 @@
-import { bodies, SOURCE } from './star-map-data.js';
+import { bodies, SOURCE } from './star-map-data.js?v=5';
 import { createSolarScene } from './star-map-scene.js?v=4';
 
 const card=document.querySelector('#star-map-page');
@@ -9,15 +9,14 @@ const info=card.querySelector('.sm-details');
 const status=card.querySelector('.sm-status');
 let selected=-1, solar=null, attempted=false;
 const labels=[], buttons=[];
-const fmt=(n,d=0)=>new Intl.NumberFormat('zh-CN',{maximumFractionDigits:d}).format(n);
+const fmt=(n,d=0)=>new Intl.NumberFormat('en-US',{maximumFractionDigits:d}).format(n);
 const text=(tag,str,cls)=>{const n=document.createElement(tag);n.textContent=str;if(cls)n.className=cls;return n;};
 const btn=(label,cls,handler)=>{const n=text('button',label,cls);n.type='button';n.addEventListener('click',handler);return n;};
 
 for(const [i,p] of bodies.entries()){
-  const b=btn(p.zh,'sm-planet-label',()=>choose(i,true));b.tabIndex=-1;b.setAttribute('aria-hidden','true');b.dataset.planet=p.id;
+  const b=btn(p.name,'sm-planet-label',()=>choose(i,true));b.tabIndex=-1;b.setAttribute('aria-hidden','true');b.dataset.planet=p.id;
   labels.push(b);hotspotLayer.append(b);
-  const n=btn(p.zh,'',()=>choose(i));n.title=p.en;n.dataset.planet=p.id;
-  const dot=text('span','','sm-dot');dot.style.setProperty('--sm-color',p.tint);dot.setAttribute('aria-hidden','true');n.prepend(dot);
+  const n=btn(p.name,'',()=>choose(i));n.title=p.catalog;n.dataset.planet=p.id;
   buttons.push(n);nav.append(n);
 }
 
@@ -25,23 +24,28 @@ function renderInfo(){
   const p=bodies[selected];
   card.classList.toggle('sm-inspecting',selected>=0);
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
-  status.textContent=p?'正在观察 · '+p.zh:'太阳系总览';
+  status.textContent=p?'Observing · '+p.name:'Solar System Overview';
   info.replaceChildren();
-  info.append(text('p',p?p.type:'观测站 / 01','sm-label'),text('h2',p?p.zh:'太阳系总览'),text('p',p?p.en:'SOLAR SYSTEM','sm-en'));
   if(!p){
-    info.append(text('p','从太阳出发，沿轨道认识八大行星。点击画面上的行星，或从下方名单中选择任意一颗。','sm-intro'));
-    info.append(text('p','往内看，是岩质世界；越过小行星带，则是巨行星和更遥远的冰巨行星。','sm-highlight'));
+    info.append(text('p','OBSERVATORY / 01','sm-label'),text('h2','Solar System Overview','sm-title'),text('p','SOL SYSTEM','sm-en'));
+    info.append(text('p','Start at the Sun and follow the orbits outward. Select a planet in the view or from the atlas index below.','sm-intro'));
+    info.append(text('p','Inner rocky worlds, the asteroid belt, gas giants, and the distant ice giants form the Solar System.','sm-highlight'));
+    const dl=text('dl','','sm-facts');
+    for(const [k,v] of [['Bodies','Sun + 8 planets'],['Scale','Illustrative'],['Data source','NASA NSSDC']]){const d=text('div','');d.append(text('dt',k),text('dd',v));dl.append(d);}
+    info.append(dl);
+    const link=text('a','Data: NASA NSSDC ↗','sm-source');link.href=SOURCE;link.target='_blank';link.rel='noopener noreferrer';info.append(link);
     return;
   }
+  info.append(text('p',p.type,'sm-label'),text('h2',p.name,'sm-title'),text('p',p.catalog,'sm-en'));
   info.append(text('p',p.copy,'sm-intro'));
   const dl=text('dl','','sm-facts');
-  const year=p.period===null?'不适用':(p.period<1000?fmt(p.period,1)+' 个地球日':fmt(p.period/365.25,1)+' 个地球年');
-  const pairs=[['直径',fmt(p.diameter)+' km'],['公转周期',year]];
-  if(p.au!==null)pairs.push(['距太阳约',fmt(p.au,2)+' AU']);
+  const year=p.period===null?'Not applicable':(p.period<1000?fmt(p.period,1)+' Earth days':fmt(p.period/365.25,1)+' Earth years');
+  const pairs=[['Diameter',fmt(p.diameter)+' km'],['Orbital period',year]];
+  if(p.au!==null)pairs.push(['Distance from Sun',fmt(p.au,2)+' AU']);
   for(const [k,v] of pairs){const d=text('div','');d.append(text('dt',k),text('dd',v));dl.append(d);}
   info.append(dl,text('p',p.feature,'sm-highlight'));
-  const link=text('a','数据：NASA NSSDC ↗','sm-source');link.href=p.id==='sun'?SOURCE+'ves.html':SOURCE;link.target='_blank';link.rel='noopener noreferrer';info.append(link);
-  const back=btn('← 返回太阳系','sm-return',()=>choose(-1,true));back.dataset.starAction='overview';info.append(back);
+  const link=text('a','Data: NASA NSSDC ↗','sm-source');link.href=p.id==='sun'?SOURCE+'sunfact.html':SOURCE;link.target='_blank';link.rel='noopener noreferrer';info.append(link);
+  const back=btn('← Back to Solar System','sm-return',()=>choose(-1,true));back.dataset.starAction='overview';info.append(back);
 }
 
 function choose(i,focusView=false){
@@ -65,7 +69,7 @@ function route(){
       view.querySelector('.sm-fallback').hidden=true;
     }catch(error){
       console.warn('Star Map WebGL fallback:',error);
-      view.querySelector('.sm-fallback').textContent='这个浏览器未能启动 3D 视图。你仍可以用下方名单查看每颗行星的资料。';
+      view.querySelector('.sm-fallback').textContent='This browser could not start the 3D view. You can still browse every celestial body from the atlas index below.';
       card.querySelectorAll('[data-star-action=zoom-in],[data-star-action=zoom-out]').forEach(b=>b.disabled=true);
     }
   }

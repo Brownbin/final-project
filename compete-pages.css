@@ -1,151 +1,213 @@
-/* Compete — Leaderboard, Quick Match, Friend PK, Online Players.
-   Shared floating NASA-style white panel over the starfield. */
+/* Compete + Profile — unified deep-space glass theme for Leaderboard, Quick Match, Friend PK, Online Players and Profile. */
 
-.club-page.compete-scope,
-#pk-page.compete-scope,
-#match-page.compete-scope,
-#online-page.compete-scope {
+:is(.club-page.compete-scope, .club-page.profile-scope, #pk-page.compete-scope, #match-page.compete-scope, #online-page.compete-scope, #friends-page.compete-scope, .club-page.inbox-scope) {
   max-width: 1400px;
   min-height: 70vh;
   margin: 24px auto 72px;
   padding: 0 20px;
-  color: #111 !important;
+  color: #f3f7ff !important;
 }
 
-.club-page.compete-scope .club-breadcrumb,
-#pk-page.compete-scope .club-breadcrumb,
-#match-page.compete-scope .club-breadcrumb,
-#online-page.compete-scope .club-breadcrumb {
+:is(.club-page.compete-scope, .club-page.profile-scope, #pk-page.compete-scope, #match-page.compete-scope, #online-page.compete-scope, #friends-page.compete-scope, .club-page.inbox-scope) .club-breadcrumb {
   display: none !important;
 }
 
 .compete-panel {
   width: 100%;
   padding: 42px 46px 44px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.87);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 34px 96px rgba(0, 0, 0, 0.55), 0 10px 30px rgba(0, 0, 0, 0.32);
-  color: #111 !important;
+  border: 1px solid rgba(180, 209, 252, 0.18);
+  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(20, 42, 74, 0.64), rgba(7, 18, 42, 0.54));
+  box-shadow: 0 26px 74px rgba(0, 0, 0, 0.32), inset 0 1px rgba(255, 255, 255, 0.07);
+  color: #f3f7ff !important;
   font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --compete-blue: #0b3d91;
-  --compete-ink: #111;
-  --compete-muted: #5d626a;
-  --compete-line: #c4c8ce;
+  backdrop-filter: blur(22px) saturate(115%);
+  -webkit-backdrop-filter: blur(22px) saturate(115%);
+  --compete-blue: #7fb6ff;
+  --compete-blue-strong: #2568d2;
+  --compete-ink: #f3f7ff;
+  --compete-muted: #a8bcdb;
+  --compete-line: rgba(165, 195, 240, 0.2);
+  --compete-card: rgba(210, 230, 255, 0.04);
+  --compete-card-hover: rgba(127, 182, 255, 0.11);
   --compete-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 }
 
-.club-page.compete-scope .compete-panel :is(h1, h2, h3, strong),
-:is(#pk-page, #match-page, #online-page) .compete-panel :is(h1, h2, h3, strong) {
-  color: #111 !important;
+.compete-panel :is(h1, h2, h3, strong) {
+  color: #f6f9ff !important;
 }
 
-.club-page.compete-scope .compete-panel :is(p, label),
-:is(#pk-page, #match-page, #online-page) .compete-panel :is(p, label) {
-  color: #373b42 !important;
+.compete-panel :is(p, label, li, time, dt, dd) {
+  color: #c4d5ec;
 }
 
-:is(.club-page.compete-scope, #pk-page.compete-scope, #match-page.compete-scope, #online-page.compete-scope) .compete-panel .club-heading {
+.compete-panel a {
+  color: #a9ccff;
+}
+
+.compete-panel .club-heading {
   margin: 0 0 28px;
 }
 
-:is(.club-page.compete-scope, #pk-page.compete-scope, #match-page.compete-scope, #online-page.compete-scope) .compete-panel .club-heading .eyebrow {
+.compete-panel .club-heading .eyebrow {
   display: block;
   margin-bottom: 8px;
   color: var(--compete-blue) !important;
   font-family: var(--compete-mono);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 3px;
   line-height: 1;
+  text-transform: uppercase;
 }
 
-:is(.club-page.compete-scope, #pk-page.compete-scope, #match-page.compete-scope, #online-page.compete-scope) .compete-panel .club-heading h1 {
+.compete-panel .club-heading h1 {
   margin: 0 0 14px;
   padding: 0;
   background: none !important;
-  color: #000 !important;
-  -webkit-text-fill-color: #000 !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
   font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
-  font-size: clamp(2.3rem, 4.2vw, 3.15rem) !important;
+  font-size: clamp(2.25rem, 4vw, 3.05rem) !important;
   font-weight: 700 !important;
   line-height: 1.02;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.04em;
 }
 
-:is(.club-page.compete-scope, #pk-page.compete-scope, #match-page.compete-scope, #online-page.compete-scope) .compete-panel .club-heading p {
-  max-width: 860px;
+.compete-panel .club-heading p {
+  max-width: 880px;
   margin: 0;
-  color: #343940 !important;
-  font-size: 1rem !important;
+  color: #b9cbe6 !important;
+  font-size: 0.98rem !important;
   line-height: 1.65 !important;
 }
 
 .compete-panel .forum-back {
   display: inline-block;
-  margin: 0 0 14px;
+  margin: 0 0 16px;
   color: var(--compete-blue) !important;
   font-family: var(--compete-mono);
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 1px;
+  letter-spacing: 0.9px;
   text-decoration: none;
   text-transform: uppercase;
 }
 
-.compete-panel .club-notice {
+.compete-panel .forum-back:hover {
+  color: #cfe3ff !important;
+  text-decoration: underline;
+}
+
+.compete-panel .club-notice,
+.compete-panel .club-gate {
   margin: 0 !important;
-  padding: 15px 17px !important;
-  border: 1px solid var(--compete-line) !important;
+  padding: 16px 18px !important;
+  border: 1px dashed rgba(165, 195, 240, 0.24) !important;
   border-radius: 0 !important;
-  background: rgba(255, 255, 255, 0.45) !important;
-  color: #555b63 !important;
-  font-size: 0.86rem;
+  background: var(--compete-card) !important;
   box-shadow: none !important;
+  color: #c7d6ea !important;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  backdrop-filter: none !important;
 }
 
-/* Primary and quiet controls */
-:is(#pk-page, #match-page) .compete-panel .pk-main-button,
-.club-page.compete-scope .compete-panel .club-action {
-  border: 1px solid var(--compete-blue) !important;
+.compete-panel .club-gate p {
+  color: #c7d6ea !important;
+}
+
+/* Shared buttons and form controls. */
+.compete-panel :is(.pk-main-button, .club-action, .online-summary > a, .profile-more-button, .profile-more-link),
+.compete-panel .profile-avatar-form button:not(.profile-avatar-reset),
+.compete-panel .profile-panel button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  border: 1px solid rgba(143, 189, 255, 0.62) !important;
   border-radius: 0 !important;
-  background: var(--compete-blue) !important;
+  background: linear-gradient(180deg, rgba(52, 117, 216, 0.82), rgba(27, 82, 170, 0.8)) !important;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.16) !important;
   color: #fff !important;
-  box-shadow: none !important;
   font-family: var(--compete-mono);
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 700;
-  letter-spacing: 1.1px;
+  letter-spacing: 0.85px;
+  text-decoration: none;
   text-transform: uppercase;
+  cursor: pointer;
 }
 
-:is(#pk-page, #match-page) .compete-panel .pk-main-button:hover {
-  background: #082d6d !important;
-  filter: none !important;
-}
-
-:is(#pk-page, #match-page, #online-page) .compete-panel :is(.pk-quiet-button, .match-cancel, .match-switch-random, .online-refresh) {
-  border: 1px solid var(--compete-blue) !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  color: var(--compete-blue) !important;
-  box-shadow: none !important;
-  font-family: var(--compete-mono);
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
-}
-
-:is(#pk-page, #match-page, #online-page) .compete-panel :is(.pk-quiet-button, .match-cancel, .match-switch-random, .online-refresh):hover {
-  background: var(--compete-blue) !important;
+.compete-panel :is(.pk-main-button, .club-action, .online-summary > a, .profile-more-button, .profile-more-link):hover,
+.compete-panel .profile-avatar-form button:not(.profile-avatar-reset):hover,
+.compete-panel .profile-panel button:hover {
+  border-color: #b7d5ff !important;
+  background: linear-gradient(180deg, rgba(67, 134, 232, 0.94), rgba(33, 95, 191, 0.92)) !important;
   color: #fff !important;
+}
+
+.compete-panel :is(.pk-quiet-button, .match-cancel, .match-switch-random, .online-refresh, .profile-avatar-reset, .profile-logout) {
+  min-height: 38px;
+  border: 1px solid rgba(165, 195, 240, 0.26) !important;
+  border-radius: 0 !important;
+  background: rgba(210, 230, 255, 0.035) !important;
+  box-shadow: none !important;
+  color: #d8e6f8 !important;
+  font-family: var(--compete-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.75px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.compete-panel :is(.pk-quiet-button, .match-cancel, .match-switch-random, .online-refresh, .profile-avatar-reset):hover {
+  border-color: rgba(143, 189, 255, 0.7) !important;
+  background: var(--compete-card-hover) !important;
+  color: #fff !important;
+}
+
+.compete-panel .profile-logout {
+  border-color: rgba(255, 154, 138, 0.34) !important;
+  color: #ffb6a9 !important;
+}
+
+.compete-panel .profile-logout:hover {
+  border-color: rgba(255, 154, 138, 0.66) !important;
+  background: rgba(173, 64, 51, 0.18) !important;
+  color: #ffd4cd !important;
+}
+
+.compete-panel button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed !important;
+}
+
+.compete-panel :is(.profile-panel input, .pk-join-form input, .pk-invite-panel input) {
+  border: 1px solid rgba(165, 195, 240, 0.24) !important;
+  border-radius: 0 !important;
+  background: rgba(2, 8, 22, 0.58) !important;
+  color: #f4f8ff !important;
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  outline-offset: 2px;
+}
+
+.compete-panel :is(.profile-panel input, .pk-join-form input, .pk-invite-panel input):focus {
+  border-color: rgba(143, 189, 255, 0.72) !important;
+  box-shadow: 0 0 0 1px rgba(127, 182, 255, 0.2);
+}
+
+.compete-panel :is(.profile-panel input, .pk-join-form input, .pk-invite-panel input)::placeholder {
+  color: #6f84a3;
+}
+
+.compete-panel :is(.profile-panel [role="status"], .profile-avatar-status, .profile-file-name, .profile-avatar-controls > p) {
+  color: #b8cbe5 !important;
 }
 
 /* Leaderboard */
-.club-page.compete-scope .compete-panel .club-tabs {
+.compete-panel .club-tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -156,51 +218,57 @@
   box-shadow: none !important;
 }
 
-.club-page.compete-scope .compete-panel .club-tab {
+.compete-panel .club-tab {
   min-height: 38px;
-  border: 1px solid #bfc3c9 !important;
+  border: 1px solid rgba(165, 195, 240, 0.2) !important;
   border-radius: 0 !important;
-  background: rgba(255, 255, 255, 0.45) !important;
-  color: #373b42 !important;
+  background: var(--compete-card) !important;
+  color: #c9d9ee !important;
   box-shadow: none !important;
   font-family: var(--compete-mono);
-  font-size: 0.63rem;
+  font-size: 0.61rem;
   font-weight: 700;
-  letter-spacing: 0.9px;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
 }
 
-.club-page.compete-scope .compete-panel .club-tab.selected {
-  border-color: var(--compete-blue) !important;
-  background: var(--compete-blue) !important;
+.compete-panel .club-tab:hover {
+  border-color: rgba(143, 189, 255, 0.62) !important;
+  background: var(--compete-card-hover) !important;
   color: #fff !important;
 }
 
-.club-page.compete-scope .compete-panel .club-ranks {
+.compete-panel .club-tab.selected {
+  border-color: #8fbdff !important;
+  background: linear-gradient(180deg, rgba(52, 117, 216, 0.82), rgba(27, 82, 170, 0.8)) !important;
+  color: #fff !important;
+}
+
+.compete-panel .club-ranks {
   max-width: none;
   margin: 0 !important;
   padding: 0 !important;
   border: 1px solid var(--compete-line) !important;
   border-radius: 0 !important;
-  background: rgba(255, 255, 255, 0.45) !important;
+  background: var(--compete-card) !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
 }
 
-.club-page.compete-scope .compete-panel .club-rank {
+.compete-panel .club-rank {
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 14px 18px !important;
-  border-bottom: 1px solid #d0d3d8 !important;
+  border-bottom: 1px solid rgba(165, 195, 240, 0.14) !important;
   background: transparent !important;
 }
 
-.club-page.compete-scope .compete-panel .club-rank:last-child {
+.compete-panel .club-rank:last-child {
   border-bottom: 0 !important;
 }
 
-.club-page.compete-scope .compete-panel .club-rank-num {
+.compete-panel .club-rank-num {
   width: 30px;
   flex: none;
   color: var(--compete-blue) !important;
@@ -210,408 +278,986 @@
   letter-spacing: 1px;
 }
 
-.club-page.compete-scope .compete-panel .club-rank-avatar {
+.compete-panel .club-rank-avatar {
   width: 40px;
   height: 40px;
-  border: 1px solid #b8c0cc !important;
-  border-radius: 4px !important;
-  background: #e9edf4 !important;
+  border: 1px solid rgba(165, 195, 240, 0.28) !important;
+  border-radius: 0 !important;
+  background: rgba(210, 230, 255, 0.07) !important;
 }
 
-.club-page.compete-scope .compete-panel .club-rank-name {
+.compete-panel .club-rank-name {
   flex: 1;
   min-width: 0;
-  color: #111 !important;
+  color: #f3f8ff !important;
   font-size: 0.9rem;
   font-weight: 700;
 }
 
-.club-page.compete-scope .compete-panel .club-rank-score {
-  color: #111 !important;
+.compete-panel .club-rank-score {
+  color: #f3f8ff !important;
   font-family: var(--compete-mono);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 700;
 }
 
-.club-page.compete-scope .compete-panel .club-my-rank {
+.compete-panel .club-my-rank {
   margin-top: 14px;
   padding: 14px 16px;
   border: 1px solid var(--compete-line) !important;
   border-left: 3px solid var(--compete-blue) !important;
   border-radius: 0 !important;
-  background: rgba(255, 255, 255, 0.45) !important;
+  background: rgba(58, 120, 210, 0.1) !important;
   box-shadow: none !important;
-  color: #373b42 !important;
-  font-size: 0.86rem;
+  color: #d5e4f8 !important;
+  font-size: 0.84rem;
   line-height: 1.6;
 }
-
 /* Friend PK */
-#pk-page .compete-panel :is(.pk-intro-card, .pk-entry-card, .pk-room-card, .pk-game, .pk-invite-panel, .pk-result) {
+.compete-panel :is(.pk-intro-card, .pk-entry-card, .pk-room-card, .pk-game, .pk-invite-panel, .pk-result) {
   border: 1px solid var(--compete-line) !important;
   border-radius: 0 !important;
-  background: rgba(255, 255, 255, 0.45) !important;
-  color: #111 !important;
+  background: var(--compete-card) !important;
+  color: #eef4ff !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
 }
 
-#pk-page .compete-panel .pk-result.is-win {
-  border-color: #c6a55b !important;
-  background: rgba(255, 248, 230, 0.62) !important;
+.compete-panel .pk-result.is-win {
+  border-color: rgba(143, 189, 255, 0.62) !important;
+  background: rgba(62, 129, 222, 0.11) !important;
 }
 
-#pk-page .compete-panel .pk-result.is-lose {
-  border-color: #aeb8c8 !important;
-  background: rgba(244, 247, 251, 0.62) !important;
+.compete-panel .pk-result.is-lose {
+  border-color: rgba(165, 185, 215, 0.24) !important;
+  background: rgba(255, 255, 255, 0.025) !important;
 }
 
-#pk-page .compete-panel :is(.pk-entry-icon, .pk-room-game) {
-  border: 1px solid rgba(11, 61, 145, 0.2) !important;
+.compete-panel :is(.pk-entry-icon, .pk-room-game) {
+  border: 1px solid rgba(143, 189, 255, 0.24) !important;
   border-radius: 0 !important;
-  background: rgba(11, 61, 145, 0.1) !important;
-  color: var(--compete-blue) !important;
+  background: rgba(127, 182, 255, 0.1) !important;
+  color: #a9ccff !important;
   box-shadow: none !important;
 }
 
-#pk-page .compete-panel .pk-game-choice legend {
-  color: #555b63 !important;
+.compete-panel .pk-intro-card h2,
+.compete-panel .pk-entry-card h2,
+.compete-panel .pk-invite-heading h2,
+.compete-panel .pk-player-name {
+  color: #f5f9ff !important;
+}
+
+.compete-panel .pk-intro-card p,
+.compete-panel .pk-entry-card p,
+.compete-panel .pk-invite-note,
+.compete-panel .pk-rematch-note,
+.compete-panel .pk-result-copy,
+.compete-panel .pk-room-info,
+.compete-panel .pk-player-label {
+  color: #b6c9e4 !important;
+}
+
+.compete-panel .pk-game-choice legend {
+  color: #98b1d4 !important;
   font-family: var(--compete-mono);
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   font-weight: 700;
   letter-spacing: 1px;
   text-transform: uppercase;
 }
 
-#pk-page .compete-panel .pk-game-option {
-  border: 1px solid #bfc4cb !important;
+.compete-panel .pk-game-option {
+  border: 1px solid rgba(165, 195, 240, 0.18) !important;
   border-radius: 0 !important;
-  background: rgba(255, 255, 255, 0.5) !important;
-  color: #292d33 !important;
-  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.03) !important;
+  color: #dce8f8 !important;
+  font-size: 0.78rem;
 }
 
-#pk-page .compete-panel .pk-game-option:has(input:checked) {
-  border-color: var(--compete-blue) !important;
-  background: rgba(11, 61, 145, 0.1) !important;
-  color: #111 !important;
-  box-shadow: inset 0 0 0 1px var(--compete-blue) !important;
+.compete-panel .pk-game-option:has(input:checked) {
+  border-color: #8fbdff !important;
+  background: rgba(67, 133, 228, 0.16) !important;
+  color: #fff !important;
+  box-shadow: inset 0 0 0 1px rgba(143, 189, 255, 0.5) !important;
 }
 
-#pk-page .compete-panel .pk-game-option input {
+.compete-panel .pk-game-option input {
   accent-color: var(--compete-blue) !important;
 }
 
-#pk-page .compete-panel :is(.pk-join-form input, .pk-invite-panel input) {
-  border: 1px solid #afb5be !important;
+.compete-panel .pk-game-option span {
+  color: inherit !important;
+}
+
+.compete-panel .pk-room-info strong {
+  color: #f7faff !important;
+}
+
+.compete-panel .pk-share {
+  min-height: 38px;
+  border: 1px solid rgba(165, 195, 240, 0.24) !important;
   border-radius: 0 !important;
-  background: #fff !important;
-  color: #111 !important;
+  background: rgba(210, 230, 255, 0.035) !important;
+  color: #d4e4f8 !important;
+  font-family: var(--compete-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.65px;
+  text-transform: uppercase;
+}
+
+.compete-panel .pk-share:hover {
+  border-color: rgba(143, 189, 255, 0.7) !important;
+  background: var(--compete-card-hover) !important;
+  color: #fff !important;
+}
+
+.compete-panel .pk-status {
+  border: 1px solid var(--compete-line) !important;
+  border-radius: 0 !important;
+  background: rgba(210, 230, 255, 0.035) !important;
+  color: #c7d7ec !important;
+}
+
+.compete-panel .pk-player {
+  border: 1px solid var(--compete-line) !important;
+  border-radius: 0 !important;
+  background: rgba(255, 255, 255, 0.025) !important;
+}
+
+.compete-panel .pk-player.is-self {
+  border-color: rgba(143, 189, 255, 0.7) !important;
+  background: rgba(67, 133, 228, 0.12) !important;
+  box-shadow: inset 0 0 0 1px rgba(143, 189, 255, 0.32) !important;
+}
+
+.compete-panel .pk-avatar {
+  border: 1px solid rgba(165, 195, 240, 0.28) !important;
+  border-radius: 0 !important;
+  background: rgba(210, 230, 255, 0.07) !important;
+}
+
+.compete-panel :is(.pk-room-info, .pk-game-top) {
+  color: #a8bcda !important;
+}
+
+.compete-panel :is(.pk-player-name, .pk-room-info strong, .pk-player-score, .pk-timer, .pk-versus) {
+  color: #f5f9ff !important;
+}
+
+.compete-panel .pk-player-score,
+.compete-panel .pk-timer,
+.compete-panel .pk-versus {
   font-family: var(--compete-mono);
 }
 
-#pk-page .compete-panel .pk-status {
+.compete-panel .pk-board {
   border: 1px solid var(--compete-line) !important;
   border-radius: 0 !important;
-  background: rgba(255, 255, 255, 0.5) !important;
-  color: #373b42 !important;
+  background: rgba(2, 8, 22, 0.48) !important;
 }
 
-#pk-page .compete-panel .pk-player {
+.compete-panel .pk-row:last-child {
+  outline-color: rgba(143, 189, 255, 0.6) !important;
+}
+
+.compete-panel .pk-cell {
+  border-radius: 0 !important;
+  background: rgba(210, 230, 255, 0.055) !important;
+}
+
+.compete-panel .pk-cell.face {
+  background: rgba(127, 182, 255, 0.14) !important;
+  box-shadow: inset 0 0 0 2px rgba(143, 189, 255, 0.4) !important;
+}
+
+.compete-panel .pk-invite-friend {
   border: 1px solid var(--compete-line) !important;
   border-radius: 0 !important;
-  background: rgba(255, 255, 255, 0.5) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
 }
 
-#pk-page .compete-panel .pk-player.is-self {
-  border-color: var(--compete-blue) !important;
-  background: rgba(11, 61, 145, 0.08) !important;
-  box-shadow: inset 0 0 0 1px var(--compete-blue) !important;
+.compete-panel .pk-invite-friend strong {
+  color: #f2f7ff !important;
 }
 
-#pk-page .compete-panel .pk-avatar {
-  border: 1px solid #b8c0cc !important;
-  border-radius: 4px !important;
-  background: #e9edf4 !important;
+.compete-panel .pk-error {
+  color: #ff9f91 !important;
+  font-weight: 700;
 }
 
-#pk-page .compete-panel :is(.pk-player-label, .pk-room-info, .pk-game-top) {
-  color: #5d626a !important;
-}
-
-#pk-page .compete-panel :is(.pk-player-name, .pk-room-info strong, .pk-player-score, .pk-timer, .pk-versus) {
-  color: #111 !important;
-}
-
-#pk-page .compete-panel .pk-player-score,
-#pk-page .compete-panel .pk-timer,
-#pk-page .compete-panel .pk-versus {
-  font-family: var(--compete-mono);
-}
-
-#pk-page .compete-panel .pk-board {
-  border: 1px solid var(--compete-line) !important;
-  border-radius: 0 !important;
-  background: #eef0f3 !important;
-}
-
-#pk-page .compete-panel .pk-row:last-child {
-  outline-color: var(--compete-blue) !important;
-}
-
-#pk-page .compete-panel .pk-cell {
-  border-radius: 0 !important;
-  background: #e0e3e8 !important;
-}
-
-#pk-page .compete-panel .pk-cell.face {
-  background: rgba(11, 61, 145, 0.14) !important;
-  box-shadow: inset 0 0 0 2px rgba(11, 61, 145, 0.42) !important;
-}
-
-#pk-page .compete-panel .pk-invite-friend {
-  border: 1px solid var(--compete-line) !important;
-  border-radius: 0 !important;
-  background: rgba(255, 255, 255, 0.5) !important;
-}
-
-#pk-page .compete-panel .pk-invite-friend strong {
-  color: #111 !important;
-}
-
-#pk-page .compete-panel .pk-error {
-  color: #a4342b !important;
-}
-
-#pk-page .compete-panel .pk-result-icon {
+.compete-panel .pk-result-icon {
   border-radius: 0 !important;
   box-shadow: none !important;
 }
 
-#pk-page .compete-panel .pk-result.is-win .pk-result-icon {
-  background: linear-gradient(140deg, #0b3d91, #d89b3c) !important;
+.compete-panel .pk-result.is-win .pk-result-icon {
+  background: linear-gradient(140deg, #2c6fd5, #79b4ff) !important;
   color: #fff !important;
 }
 
-#pk-page .compete-panel .pk-result.is-lose .pk-result-icon {
-  background: linear-gradient(140deg, #31588a, #74889c) !important;
+.compete-panel .pk-result.is-lose .pk-result-icon {
+  background: linear-gradient(140deg, #31588a, #667d9d) !important;
 }
 
-#pk-page .compete-panel :is(.pk-result-title, .pk-result-copy, .pk-rematch-note, .pk-invite-note) {
-  color: #373b42 !important;
+.compete-panel .pk-result-title {
+  color: #fff !important;
 }
-
 /* Quick Match */
-#match-page .compete-panel :is(.match-summary, .match-mode, .match-searching, .match-found, .match-wait-status) {
+.compete-panel :is(.match-summary, .match-mode, .match-searching, .match-found, .match-wait-status) {
   border: 1px solid var(--compete-line) !important;
   border-radius: 0 !important;
-  background: rgba(255, 255, 255, 0.45) !important;
-  color: #111 !important;
+  background: var(--compete-card) !important;
+  color: #edf4ff !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
 }
 
-#match-page .compete-panel .match-mode {
+.compete-panel .match-mode {
   transition: border-color 160ms ease, background 160ms ease;
 }
 
-#match-page .compete-panel .match-mode:hover {
-  border-color: #8f9eb8 !important;
+.compete-panel .match-mode:hover {
+  border-color: rgba(143, 189, 255, 0.56) !important;
+  background: var(--compete-card-hover) !important;
 }
 
-#match-page .compete-panel .match-mode.selected {
-  border-color: var(--compete-blue) !important;
-  background: rgba(11, 61, 145, 0.08) !important;
-  box-shadow: inset 0 0 0 1px var(--compete-blue) !important;
+.compete-panel .match-mode.selected {
+  border-color: #8fbdff !important;
+  background: rgba(67, 133, 228, 0.14) !important;
+  box-shadow: inset 0 0 0 1px rgba(143, 189, 255, 0.42) !important;
 }
 
-#match-page .compete-panel .match-mode-random {
-  border-color: #b7c2d1 !important;
-  background: rgba(11, 61, 145, 0.05) !important;
+.compete-panel .match-mode-random {
+  border-color: rgba(143, 189, 255, 0.3) !important;
+  background: rgba(75, 139, 230, 0.08) !important;
 }
 
-#match-page .compete-panel .match-mode-icon,
-#match-page .compete-panel .match-summary-icon {
-  border: 1px solid rgba(11, 61, 145, 0.2) !important;
+.compete-panel :is(.match-mode-icon, .match-summary-icon) {
+  border: 1px solid rgba(143, 189, 255, 0.24) !important;
   border-radius: 0 !important;
-  background: rgba(11, 61, 145, 0.1) !important;
-  color: var(--compete-blue) !important;
+  background: rgba(127, 182, 255, 0.1) !important;
+  color: #a9ccff !important;
   box-shadow: none !important;
 }
 
-#match-page .compete-panel .match-mode.selected .match-mode-icon {
-  background: var(--compete-blue) !important;
+.compete-panel .match-mode.selected .match-mode-icon {
+  border-color: rgba(178, 211, 255, 0.75) !important;
+  background: linear-gradient(180deg, rgba(52, 117, 216, 0.9), rgba(27, 82, 170, 0.86)) !important;
   color: #fff !important;
 }
 
-#match-page .compete-panel .match-mode > strong {
-  color: #000 !important;
+.compete-panel .match-mode > strong {
+  color: #f4f8ff !important;
   font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 1.16rem;
+  font-size: 1.12rem;
   font-weight: 700;
 }
 
-#match-page .compete-panel :is(.match-mode-online, .match-mode-waiting, .match-summary small) {
-  color: #5d626a !important;
+.compete-panel :is(.match-mode-online, .match-mode-waiting, .match-summary small, .match-summary > span) {
+  color: #a8bcda !important;
 }
 
-#match-page .compete-panel :is(.match-mode-online strong, .match-mode-waiting strong) {
-  color: var(--compete-blue) !important;
+.compete-panel :is(.match-mode-online strong, .match-mode-waiting strong, .match-summary strong) {
+  color: #c2dcff !important;
 }
 
-#match-page .compete-panel .match-online-link {
-  border: 1px solid var(--compete-blue) !important;
+.compete-panel .match-mode-online i {
+  background: #78c7a6 !important;
+}
+
+.compete-panel :is(.match-online-link, .match-switch-random, .match-cancel, .online-refresh) {
+  border: 1px solid rgba(143, 189, 255, 0.4) !important;
   border-radius: 0 !important;
-  background: transparent !important;
-  color: var(--compete-blue) !important;
+  background: rgba(210, 230, 255, 0.03) !important;
+  color: #c9e0ff !important;
   box-shadow: none !important;
   font-family: var(--compete-mono);
-  font-size: 0.64rem;
+  font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: 0.9px;
+  letter-spacing: 0.75px;
   text-transform: uppercase;
 }
 
-#match-page .compete-panel .match-online-link:hover {
-  background: var(--compete-blue) !important;
+.compete-panel :is(.match-online-link, .match-switch-random, .match-cancel, .online-refresh):hover {
+  border-color: #9bc6ff !important;
+  background: rgba(67, 133, 228, 0.22) !important;
   color: #fff !important;
 }
 
-#match-page .compete-panel :is(.match-search-title, .match-found h2) {
-  color: #000 !important;
+.compete-panel :is(.match-search-title, .match-found h2) {
+  color: #fff !important;
   font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-weight: 700;
 }
 
-#match-page .compete-panel :is(.match-search-sub, .match-found-copy, .match-login, .match-wait-status) {
-  color: #545a62 !important;
+.compete-panel :is(.match-search-sub, .match-found-copy, .match-login, .match-wait-status) {
+  color: #b4c7e2 !important;
 }
 
-#match-page .compete-panel .match-message {
-  color: #a4342b !important;
+.compete-panel .match-message {
+  color: #ff9f91 !important;
+  font-weight: 700;
 }
 
-#match-page .compete-panel .match-found {
-  border-color: var(--compete-blue) !important;
-  background: rgba(255, 255, 255, 0.54) !important;
+.compete-panel .match-found {
+  border-color: rgba(143, 189, 255, 0.58) !important;
+  background: rgba(64, 129, 222, 0.09) !important;
 }
 
-#match-page .compete-panel .match-found-icon {
+.compete-panel .match-found-icon {
   border-radius: 0 !important;
-  background: linear-gradient(140deg, #0b3d91, #d89b3c) !important;
+  background: linear-gradient(140deg, #2c6fd5, #79b4ff) !important;
   color: #fff !important;
   box-shadow: none !important;
 }
 
-#match-page .compete-panel .match-orbit {
-  border-color: rgba(11, 61, 145, 0.35) !important;
+.compete-panel .match-orbit {
+  border-color: rgba(143, 189, 255, 0.4) !important;
 }
 
-#match-page .compete-panel .match-orbit::before {
-  border-color: rgba(11, 61, 145, 0.18) !important;
+.compete-panel .match-orbit::before {
+  border-color: rgba(143, 189, 255, 0.22) !important;
 }
 
-#match-page .compete-panel .match-orbit::after {
-  background: rgba(11, 61, 145, 0.08) !important;
+.compete-panel .match-orbit::after {
+  background: rgba(127, 182, 255, 0.1) !important;
 }
 
-#match-page .compete-panel .match-orbit > span {
+.compete-panel .match-orbit > span {
   border-radius: 0 !important;
-  background: var(--compete-blue) !important;
+  background: rgba(44, 102, 198, 0.72) !important;
   color: #fff !important;
   box-shadow: none !important;
 }
 
-#match-page .compete-panel .match-orbit i {
-  background: var(--compete-blue) !important;
-  box-shadow: 0 0 0 5px rgba(11, 61, 145, 0.15) !important;
+.compete-panel .match-orbit i {
+  background: #8fbdff !important;
+  box-shadow: 0 0 0 5px rgba(127, 182, 255, 0.14) !important;
 }
 
-#match-page .compete-panel .match-duel {
-  color: #5d626a !important;
+.compete-panel .match-duel {
+  color: #a8bcda !important;
 }
 
-#match-page .compete-panel .match-duel b {
-  color: var(--compete-blue) !important;
+.compete-panel .match-duel b {
+  color: #a9ccff !important;
 }
 
-#match-page .compete-panel .match-duel img {
-  border: 1px solid #b8c0cc !important;
-  border-radius: 4px !important;
-  background: #e9edf4 !important;
+.compete-panel .match-duel img {
+  border: 1px solid rgba(165, 195, 240, 0.28) !important;
+  border-radius: 0 !important;
+  background: rgba(210, 230, 255, 0.07) !important;
 }
 
 /* Online Players */
-#online-page .compete-panel .online-summary {
+.compete-panel .online-summary {
   border: 1px solid var(--compete-line) !important;
   border-radius: 0 !important;
-  background: rgba(255, 255, 255, 0.45) !important;
-  color: #343940 !important;
+  background: var(--compete-card) !important;
+  color: #eaf2ff !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
 }
 
-#online-page .compete-panel .online-summary-icon {
-  border: 1px solid rgba(11, 61, 145, 0.2) !important;
+.compete-panel .online-summary-icon {
+  border: 1px solid rgba(143, 189, 255, 0.24) !important;
   border-radius: 0 !important;
-  background: rgba(11, 61, 145, 0.1) !important;
-  color: var(--compete-blue) !important;
+  background: rgba(127, 182, 255, 0.1) !important;
+  color: #a9ccff !important;
   box-shadow: none !important;
 }
 
-#online-page .compete-panel .online-summary strong {
-  color: #000 !important;
+.compete-panel .online-summary > div > span,
+.compete-panel .online-summary p {
+  color: #adc0dd !important;
 }
 
-#online-page .compete-panel .online-summary > a {
-  border: 1px solid var(--compete-blue) !important;
-  border-radius: 0 !important;
-  background: var(--compete-blue) !important;
+.compete-panel .online-list-heading h2 {
   color: #fff !important;
-  font-family: var(--compete-mono);
-  font-size: 0.64rem;
   font-weight: 700;
-  letter-spacing: 0.9px;
+}
+
+.compete-panel .online-note,
+.compete-panel .online-status {
+  color: #9fb4d2 !important;
+}
+
+.compete-panel .online-player-card {
+  border: 1px solid var(--compete-line) !important;
+  border-radius: 0 !important;
+  background: var(--compete-card) !important;
+  box-shadow: none !important;
+}
+
+.compete-panel .online-player-avatar {
+  border: 1px solid rgba(165, 195, 240, 0.28) !important;
+  border-radius: 0 !important;
+  background: rgba(210, 230, 255, 0.07) !important;
+  box-shadow: none !important;
+}
+
+.compete-panel .online-player-detail strong {
+  color: #f4f8ff !important;
+}
+
+.compete-panel .online-player-detail span {
+  color: #a8bcda !important;
+}
+
+.compete-panel .online-player-badge {
+  color: #a9ccff !important;
+}
+
+.compete-panel .online-player-badge::before {
+  background: #8fbdff !important;
+  box-shadow: 0 0 8px rgba(127, 182, 255, 0.5) !important;
+}
+
+.compete-panel :is(.online-empty, .online-more) {
+  border: 1px dashed rgba(165, 195, 240, 0.24) !important;
+  border-radius: 0 !important;
+  background: rgba(210, 230, 255, 0.025) !important;
+  color: #a9bcda !important;
+}
+/* Profile and account pages. */
+.club-page.profile-scope .compete-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.club-page.profile-scope .compete-panel > :is(.club-heading, .club-gate, .profile-settings, .profile-logout, .forum-back, .profile-history, .profile-achievements) {
+  grid-column: 1 / -1;
+}
+
+.club-page.profile-scope.collection-scope .compete-panel {
+  grid-template-columns: 1fr;
+}
+
+.club-page.profile-scope .profile-logout {
+  justify-self: start;
+  margin-top: 0;
+}
+
+.compete-panel :is(.profile-overview, .profile-avatar-panel, .profile-settings) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 22px 24px;
+  border: 1px solid var(--compete-line) !important;
+  border-radius: 0 !important;
+  background: var(--compete-card) !important;
+  box-shadow: none !important;
+  color: #eef4ff !important;
+  backdrop-filter: none !important;
+}
+
+.compete-panel .profile-eyebrow,
+.compete-panel .profile-section-kicker {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--compete-blue) !important;
+  font-family: var(--compete-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 1.7px;
+  line-height: 1.4;
   text-transform: uppercase;
 }
 
-#online-page .compete-panel .online-list-heading h2 {
-  color: #000 !important;
+.compete-panel .profile-overview h2,
+.compete-panel .profile-avatar-controls h2,
+.compete-panel .profile-settings > h2,
+.compete-panel .profile-panel h2,
+.compete-panel .profile-history h2,
+.compete-panel .profile-achievements h2 {
+  margin: 5px 0 12px;
+  color: #fff !important;
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+.compete-panel .profile-overview h2 {
+  font-size: clamp(1.75rem, 2.6vw, 2.25rem);
+}
+
+.compete-panel .profile-current-title {
+  display: inline-flex;
+  margin: -3px 0 14px;
+  padding: 5px 10px;
+  border: 1px solid rgba(143, 189, 255, 0.34);
+  border-radius: 999px;
+  background: rgba(127, 182, 255, 0.1);
+  color: #c9e2ff !important;
+  font-family: var(--compete-mono);
+  font-size: 0.56rem;
+  font-weight: 700;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+}
+
+.compete-panel .profile-facts {
+  grid-template-columns: 100px 1fr;
+  gap: 9px 16px;
+  margin: 0;
+  padding: 13px 0;
+  border-top: 1px solid rgba(165, 195, 240, 0.18);
+  border-bottom: 1px solid rgba(165, 195, 240, 0.18);
+}
+
+.compete-panel .profile-facts dt {
+  color: #91a9ce !important;
+  font-family: var(--compete-mono);
+  font-size: 0.54rem;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+
+.compete-panel .profile-facts dd {
+  margin: 0;
+  color: #f5f9ff !important;
+  font-size: 0.82rem;
   font-weight: 700;
 }
 
-#online-page .compete-panel .online-player-card {
+.compete-panel .profile-match-record {
+  margin-top: 17px;
+}
+
+.compete-panel .profile-match-record h3 {
+  margin: 0 0 10px;
+  color: #dbe8fa !important;
+  font-family: var(--compete-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.compete-panel .profile-match-values {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.compete-panel .profile-match-value {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 11px 12px;
+  border: 1px solid rgba(165, 195, 240, 0.16);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.025);
+  color: #9fb5d4;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.compete-panel .profile-match-value strong {
+  color: #f6f9ff !important;
+  font-family: var(--compete-mono);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.compete-panel .profile-avatar-panel {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.compete-panel .profile-avatar {
+  width: 98px;
+  height: 98px;
+  border: 1px solid rgba(165, 195, 240, 0.28) !important;
+  border-radius: 0 !important;
+  background: rgba(210, 230, 255, 0.07) !important;
+  box-shadow: none !important;
+}
+
+.compete-panel .profile-avatar-controls {
+  flex: 1;
+  min-width: 0;
+}
+
+.compete-panel .profile-avatar-controls > p {
+  margin: 0 0 12px;
+  font-size: 0.76rem;
+  line-height: 1.55;
+}
+
+.compete-panel .profile-file-picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.compete-panel .profile-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+
+.compete-panel .profile-file-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 13px;
+  border: 1px solid rgba(143, 189, 255, 0.46);
+  border-radius: 0;
+  background: rgba(210, 230, 255, 0.035);
+  color: #cfe2ff;
+  font-family: var(--compete-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.65px;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.compete-panel .profile-file-trigger:hover {
+  border-color: #9bc6ff;
+  background: var(--compete-card-hover);
+  color: #fff;
+  box-shadow: none;
+  transform: none;
+}
+
+.compete-panel .profile-file-trigger .sf-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.compete-panel .profile-file-name {
+  font-size: 0.7rem;
+}
+
+.compete-panel .profile-avatar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.compete-panel .profile-avatar-form button {
+  min-height: 38px;
+  padding: 8px 13px;
+}
+
+.compete-panel .profile-avatar-status {
+  margin-top: 7px;
+  min-height: 1.2em;
+  font-size: 0.7rem;
+}
+.compete-panel .profile-friends-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(143, 189, 255, 0.24);
+  border-radius: 0;
+  background: rgba(127, 182, 255, 0.06);
+  color: #dbe9fb;
+  text-decoration: none;
+  font-size: 0.78rem;
+}
+
+.compete-panel .profile-friends-link:hover {
+  border-color: rgba(143, 189, 255, 0.62);
+  background: rgba(127, 182, 255, 0.12);
+}
+
+.compete-panel .profile-friends-link .sf-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--compete-blue);
+}
+
+.compete-panel .profile-friends-link strong {
+  color: #f2f7ff !important;
+}
+
+.compete-panel .profile-friends-link b {
+  margin-left: auto;
+  color: #a9ccff;
+  font-family: var(--compete-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.compete-panel .profile-friends-count {
+  color: #a9ccff;
+  font-family: var(--compete-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+}
+
+.compete-panel #profile-friends-badge {
+  color: #ffb6a9 !important;
+  font-size: 0.66rem;
+}
+
+.compete-panel :is(.profile-history, .profile-achievements) {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 22px 24px;
   border: 1px solid var(--compete-line) !important;
   border-radius: 0 !important;
-  background: rgba(255, 255, 255, 0.45) !important;
+  background: var(--compete-card) !important;
   box-shadow: none !important;
 }
 
-#online-page .compete-panel .online-player-avatar {
-  border: 1px solid #b8c0cc !important;
-  border-radius: 4px !important;
-  background: #e9edf4 !important;
+.compete-panel .profile-history .profile-section-copy,
+.compete-panel .profile-achievements .profile-section-copy,
+.compete-panel .profile-settings-intro {
+  margin: 0 0 16px;
+  color: #a9bdd9 !important;
+  font-size: 0.74rem;
+  line-height: 1.55;
+}
+
+.compete-panel :is(.profile-history-list, .profile-title-list) {
+  display: grid;
+  gap: 8px;
+}
+
+.compete-panel .profile-history-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border: 1px solid rgba(165, 195, 240, 0.16);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.compete-panel .profile-history-avatar {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border: 1px solid rgba(165, 195, 240, 0.25);
+  border-radius: 0;
+  object-fit: cover;
+}
+
+.compete-panel .profile-history-detail {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.compete-panel .profile-history-detail strong {
+  overflow-wrap: anywhere;
+  color: #eef5ff !important;
+  font-size: 0.78rem;
+}
+
+.compete-panel .profile-history-detail time {
+  color: #8fa8cc !important;
+  font-family: var(--compete-mono);
+  font-size: 0.52rem;
+}
+
+.compete-panel .profile-history-score {
+  color: #dbe8fb !important;
+  font-family: var(--compete-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.compete-panel .profile-history-result {
+  min-width: 42px;
+  padding: 4px 7px;
+  border: 1px solid rgba(165, 195, 240, 0.18);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.035);
+  color: #b9cbe5;
+  font-family: var(--compete-mono);
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.compete-panel .profile-history-result.win {
+  border-color: rgba(119, 208, 170, 0.4);
+  background: rgba(76, 170, 135, 0.14);
+  color: #a5e0c8;
+}
+
+.compete-panel .profile-history-result.loss {
+  border-color: rgba(255, 154, 138, 0.34);
+  background: rgba(173, 64, 51, 0.14);
+  color: #ffb6a9;
+}
+
+.compete-panel .profile-history-result.draw {
+  border-color: rgba(143, 189, 255, 0.34);
+  background: rgba(67, 133, 228, 0.12);
+  color: #b9d8ff;
+}
+
+.compete-panel .profile-title-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.compete-panel .profile-title-card {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px;
+  border: 1px solid rgba(165, 195, 240, 0.16);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.compete-panel .profile-title-card.is-locked {
+  opacity: 0.48;
+}
+
+.compete-panel .profile-title-card > div {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.compete-panel .profile-title-card strong {
+  color: #f0f6ff !important;
+  font-size: 0.78rem;
+}
+
+.compete-panel .profile-title-card span {
+  color: #9fb5d4 !important;
+  font-size: 0.64rem;
+  line-height: 1.45;
+}
+
+.compete-panel .profile-title-button {
+  min-height: 34px;
+  padding: 6px 9px;
+  font-size: 0.53rem;
+  white-space: nowrap;
+}
+
+.compete-panel .profile-title-button:disabled {
+  border-color: rgba(165, 195, 240, 0.18) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
   box-shadow: none !important;
+  color: #91a6c5 !important;
+  opacity: 0.72;
 }
 
-#online-page .compete-panel .online-player-detail strong {
-  color: #000 !important;
+.compete-panel .profile-settings {
+  margin-top: 0;
 }
 
-#online-page .compete-panel .online-player-badge {
-  color: var(--compete-blue) !important;
+.compete-panel .profile-settings-tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border: 1px solid var(--compete-line);
+  border-radius: 0;
+  background: rgba(2, 8, 22, 0.28);
 }
 
-#online-page .compete-panel .online-player-badge::before {
-  background: var(--compete-blue) !important;
-  box-shadow: none !important;
+.compete-panel .profile-settings-tab {
+  min-height: 36px;
+  padding: 7px 15px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #a8bcda;
+  font-family: var(--compete-mono);
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  cursor: pointer;
 }
 
-#online-page .compete-panel :is(.online-empty, .online-more) {
-  border: 1px dashed #b8bec7 !important;
-  border-radius: 0 !important;
-  background: rgba(255, 255, 255, 0.42) !important;
-  color: #555b63 !important;
+.compete-panel .profile-settings-tab:hover:not([aria-selected="true"]) {
+  background: var(--compete-card-hover);
+  color: #fff;
+}
+
+.compete-panel .profile-settings-tab[aria-selected="true"] {
+  border-color: rgba(143, 189, 255, 0.52);
+  background: rgba(44, 102, 198, 0.54);
+  color: #fff;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.compete-panel .profile-grid {
+  display: block;
+  max-width: none;
+}
+
+.compete-panel .profile-grid .profile-panel {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.compete-panel .profile-panel label {
+  display: block;
+  margin: 0 0 14px;
+  color: #b8cbe4 !important;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.compete-panel .profile-panel input {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  min-height: 42px;
+  margin-top: 6px;
+  padding: 9px 12px;
+  font-size: 0.8rem;
+}
+
+.compete-panel .profile-panel button {
+  min-height: 38px;
+  padding: 8px 14px;
+}
+
+.compete-panel .profile-panel [role="status"] {
+  min-height: 1.3em;
+  margin: 10px 0 0;
+  color: #b8cbe5 !important;
+  font-size: 0.7rem;
 }
 
 @media (max-width: 1050px) {
@@ -620,32 +1266,375 @@
   }
 }
 
+@media (max-width: 900px) {
+  .club-page.profile-scope .compete-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .club-page.profile-scope .compete-panel > * {
+    grid-column: 1 !important;
+  }
+}
+
 @media (max-width: 760px) {
-  :is(.club-page.compete-scope, #pk-page.compete-scope, #match-page.compete-scope, #online-page.compete-scope) {
+  :is(.club-page.compete-scope, .club-page.profile-scope, #pk-page.compete-scope, #match-page.compete-scope, #online-page.compete-scope, #friends-page.compete-scope, .club-page.inbox-scope) {
     margin: 16px auto 46px;
     padding: 0 10px;
   }
 
   .compete-panel {
-    padding: 26px 18px 24px;
+    padding: 25px 16px 24px;
     border-radius: 10px;
   }
 
-  :is(.club-page.compete-scope, #pk-page.compete-scope, #match-page.compete-scope, #online-page.compete-scope) .compete-panel .club-heading h1 {
+  .compete-panel .club-heading h1 {
     font-size: 2rem !important;
   }
 
-  :is(.club-page.compete-scope, #pk-page.compete-scope, #match-page.compete-scope, #online-page.compete-scope) .compete-panel .club-heading p {
-    font-size: 0.94rem !important;
+  .compete-panel .club-heading p {
+    font-size: 0.88rem !important;
   }
 
-  .club-page.compete-scope .compete-panel .club-tab {
+  .compete-panel .club-tab {
     flex: 1 1 calc(50% - 8px);
+  }
+
+  .compete-panel .profile-title-list {
+    grid-template-columns: 1fr;
+  }
+
+  .compete-panel .profile-match-values {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .compete-panel .profile-avatar-panel {
+    align-items: flex-start;
+    gap: 15px;
+    padding: 18px 16px;
+  }
+
+  .compete-panel .profile-avatar {
+    width: 82px;
+    height: 82px;
+  }
+
+  .compete-panel .profile-friends-link b {
+    margin-left: 0;
+  }
+
+  .compete-panel .profile-more-link,
+  .compete-panel .profile-more-button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  .compete-panel .profile-avatar-panel {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .compete-panel .profile-avatar-controls {
+    width: 100%;
+  }
+
+  .compete-panel .profile-file-picker,
+  .compete-panel .profile-avatar-actions {
+    justify-content: center;
+  }
+
+  .compete-panel .profile-settings-tabs {
+    display: flex;
+    width: 100%;
+  }
+
+  .compete-panel .profile-settings-tab {
+    flex: 1;
+  }
+
+  .compete-panel .profile-history-row {
+    flex-wrap: wrap;
+  }
+
+  .compete-panel .profile-history-detail {
+    flex-basis: calc(100% - 52px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .compete-panel * {
     transition: none !important;
+  }
+}
+/* High-specificity bridge for the legacy cosmic lobby theme. */
+#pk-page.compete-scope .compete-panel :is(.pk-intro-card, .pk-entry-card, .pk-room-card, .pk-game, .pk-invite-panel, .pk-result),
+#match-page.compete-scope .compete-panel :is(.match-summary, .match-mode, .match-searching, .match-found, .match-wait-status),
+#online-page.compete-scope .compete-panel :is(.online-summary, .online-player-card, .online-empty, .online-more) {
+  border: 1px solid var(--compete-line) !important;
+  border-radius: 0 !important;
+  background: var(--compete-card) !important;
+  box-shadow: none !important;
+  color: #eef4ff !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#pk-page.compete-scope .compete-panel :is(.pk-entry-icon, .pk-room-game),
+#match-page.compete-scope .compete-panel :is(.match-summary-icon, .match-mode-icon),
+#online-page.compete-scope .compete-panel .online-summary-icon {
+  border: 1px solid rgba(143, 189, 255, 0.24) !important;
+  border-radius: 0 !important;
+  background: rgba(127, 182, 255, 0.1) !important;
+  color: #a9ccff !important;
+  box-shadow: none !important;
+}
+
+#match-page.compete-scope .compete-panel .match-mode.selected .match-mode-icon {
+  border-color: rgba(178, 211, 255, 0.75) !important;
+  background: linear-gradient(180deg, rgba(52, 117, 216, 0.9), rgba(27, 82, 170, 0.86)) !important;
+  color: #fff !important;
+}
+
+#pk-page.compete-scope .compete-panel :is(.pk-room-info strong, .pk-timer, .pk-player-score),
+#match-page.compete-scope .compete-panel :is(.match-mode-online strong, .match-mode-waiting strong, .match-wait-time),
+#online-page.compete-scope .compete-panel .online-player-badge {
+  color: #b8d6ff !important;
+}
+
+#pk-page.compete-scope .compete-panel :is(.pk-game-option, .pk-player, .pk-invite-friend),
+#match-page.compete-scope .compete-panel .match-mode-random,
+#online-page.compete-scope .compete-panel .online-player-card {
+  border-color: var(--compete-line) !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+}
+
+#pk-page.compete-scope .compete-panel .pk-player.is-self,
+#match-page.compete-scope .compete-panel .match-mode.selected {
+  border-color: rgba(143, 189, 255, 0.7) !important;
+  background: rgba(67, 133, 228, 0.14) !important;
+  box-shadow: inset 0 0 0 1px rgba(143, 189, 255, 0.38) !important;
+}
+
+#pk-page.compete-scope .compete-panel .pk-game-option:has(input:checked) {
+  border-color: #8fbdff !important;
+  background: rgba(67, 133, 228, 0.16) !important;
+  box-shadow: inset 0 0 0 1px rgba(143, 189, 255, 0.45) !important;
+  color: #fff !important;
+}
+
+#pk-page.compete-scope .compete-panel .pk-status {
+  border: 1px solid var(--compete-line) !important;
+  background: rgba(210, 230, 255, 0.035) !important;
+  color: #c7d7ec !important;
+}
+
+#pk-page.compete-scope .compete-panel .pk-board {
+  border-color: var(--compete-line) !important;
+  background: rgba(2, 8, 22, 0.48) !important;
+}
+
+#pk-page.compete-scope .compete-panel .pk-row:last-child {
+  outline-color: rgba(143, 189, 255, 0.62) !important;
+}
+
+#pk-page.compete-scope .compete-panel .pk-cell {
+  background: rgba(210, 230, 255, 0.055) !important;
+}
+
+#pk-page.compete-scope .compete-panel .pk-cell.face {
+  background: rgba(127, 182, 255, 0.14) !important;
+  box-shadow: inset 0 0 0 2px rgba(143, 189, 255, 0.42) !important;
+}
+
+#pk-page.compete-scope .compete-panel .pk-main-button,
+#match-page.compete-scope .compete-panel .pk-main-button,
+#online-page.compete-scope .compete-panel .online-summary > a,
+.club-page.compete-scope .compete-panel .club-action,
+.club-page.profile-scope .compete-panel .club-action {
+  border: 1px solid rgba(143, 189, 255, 0.62) !important;
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, rgba(52, 117, 216, 0.82), rgba(27, 82, 170, 0.8)) !important;
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.16) !important;
+  color: #fff !important;
+  font-family: var(--compete-mono) !important;
+  font-size: 0.62rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.85px !important;
+  text-transform: uppercase !important;
+}
+
+#pk-page.compete-scope .compete-panel .pk-main-button:hover,
+#match-page.compete-scope .compete-panel .pk-main-button:hover,
+#online-page.compete-scope .compete-panel .online-summary > a:hover,
+.club-page.compete-scope .compete-panel .club-action:hover,
+.club-page.profile-scope .compete-panel .club-action:hover {
+  border-color: #b7d5ff !important;
+  background: linear-gradient(180deg, rgba(67, 134, 232, 0.94), rgba(33, 95, 191, 0.92)) !important;
+  filter: none !important;
+}
+
+#pk-page.compete-scope .compete-panel .pk-share {
+  border: 1px solid rgba(165, 195, 240, 0.24) !important;
+  border-radius: 0 !important;
+  background: rgba(210, 230, 255, 0.035) !important;
+  box-shadow: none !important;
+  color: #d4e4f8 !important;
+  font-family: var(--compete-mono) !important;
+  font-size: 0.58rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.65px !important;
+  text-transform: uppercase !important;
+}
+
+#pk-page.compete-scope .compete-panel .pk-share:hover,
+#pk-page.compete-scope .compete-panel .pk-quiet-button:hover,
+#match-page.compete-scope .compete-panel :is(.match-cancel, .match-switch-random):hover,
+#online-page.compete-scope .compete-panel .online-refresh:hover {
+  border-color: rgba(143, 189, 255, 0.7) !important;
+  background: var(--compete-card-hover) !important;
+  color: #fff !important;
+  filter: none !important;
+}
+
+#pk-page.compete-scope .compete-panel :is(.pk-quiet-button, .pk-share),
+#match-page.compete-scope .compete-panel :is(.match-cancel, .match-switch-random),
+#online-page.compete-scope .compete-panel .online-refresh {
+  border: 1px solid rgba(165, 195, 240, 0.26) !important;
+  border-radius: 0 !important;
+  background: rgba(210, 230, 255, 0.035) !important;
+  box-shadow: none !important;
+  color: #d8e6f8 !important;
+  font-family: var(--compete-mono) !important;
+  font-size: 0.6rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.75px !important;
+  text-transform: uppercase !important;
+}
+
+#pk-page.compete-scope .compete-panel .pk-join-form input,
+#pk-page.compete-scope .compete-panel .pk-invite-panel input {
+  border: 1px solid rgba(165, 195, 240, 0.24) !important;
+  border-radius: 0 !important;
+  background: rgba(2, 8, 22, 0.58) !important;
+  color: #f4f8ff !important;
+}
+
+#pk-page.compete-scope .compete-panel .pk-avatar,
+#online-page.compete-scope .compete-panel .online-player-avatar,
+#match-page.compete-scope .compete-panel .match-duel img {
+  border: 1px solid rgba(165, 195, 240, 0.28) !important;
+  border-radius: 0 !important;
+  background: rgba(210, 230, 255, 0.07) !important;
+}
+
+#match-page.compete-scope .compete-panel .match-orbit {
+  border-color: rgba(143, 189, 255, 0.4) !important;
+}
+
+#match-page.compete-scope .compete-panel .match-orbit::before {
+  border-color: rgba(143, 189, 255, 0.22) !important;
+}
+
+#match-page.compete-scope .compete-panel .match-orbit::after {
+  background: rgba(127, 182, 255, 0.1) !important;
+}
+
+#match-page.compete-scope .compete-panel .match-orbit > span {
+  border-radius: 0 !important;
+  background: rgba(44, 102, 198, 0.72) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+#match-page.compete-scope .compete-panel .match-found {
+  border-color: rgba(143, 189, 255, 0.58) !important;
+  background: rgba(64, 129, 222, 0.09) !important;
+}
+
+#match-page.compete-scope .compete-panel .match-found-icon {
+  border-radius: 0 !important;
+  background: linear-gradient(140deg, #2c6fd5, #79b4ff) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+}
+
+#match-page.compete-scope .compete-panel .match-duel b {
+  color: #a9ccff !important;
+}
+
+#online-page.compete-scope .compete-panel .online-player-badge::before {
+  background: #8fbdff !important;
+  box-shadow: 0 0 8px rgba(127, 182, 255, 0.5) !important;
+}
+/* Unified typography and layout refinements. */
+.compete-panel :is(.pk-intro-card h2, .pk-entry-card h2, .pk-invite-heading h2, .pk-result-title, .match-search-title, .match-found h2, .online-list-heading h2) {
+  font-family: "Public Sans Web", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.025em !important;
+}
+
+.compete-panel .match-summary,
+.compete-panel .match-modes {
+  max-width: none;
+}
+
+.compete-panel .match-modes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.compete-panel .match-mode-random {
+  grid-column: 1 / -1;
+}
+
+.compete-panel .online-summary,
+.compete-panel .online-list-heading,
+.compete-panel .online-note,
+.compete-panel .online-status,
+.compete-panel .online-player-list {
+  max-width: none;
+}
+
+.club-page.profile-scope .compete-panel {
+  align-items: stretch;
+}
+
+.club-page.profile-scope .compete-panel > .profile-avatar-panel {
+  align-self: stretch;
+}
+
+#pk-page.compete-scope .compete-panel .pk-join-form input {
+  width: 210px !important;
+  min-width: 210px !important;
+  font-family: var(--compete-mono) !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 1px !important;
+  text-transform: uppercase !important;
+}
+
+#pk-page.compete-scope .compete-panel .pk-share {
+  margin-right: 6px !important;
+}
+
+@media (max-width: 1050px) {
+  .compete-panel .match-modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 650px) {
+  .compete-panel .match-modes {
+    grid-template-columns: 1fr;
+  }
+
+  .compete-panel .online-player-list {
+    grid-template-columns: 1fr;
+  }
+
+  #pk-page.compete-scope .compete-panel .pk-join-form input {
+    width: auto !important;
+    min-width: 0 !important;
   }
 }
