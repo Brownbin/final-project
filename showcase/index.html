@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#02050c">
+  <meta name="description" content="Stellafolk 星际游戏厅 · 项目展示档案">
+  <title>Stellafolk · Mission File</title>
+  <link rel="icon" href="../assets/arcade-icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/landing/PublicSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/landing/PublicSans-Bold.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳转到主要内容</a>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+
+  <div class="ambient" aria-hidden="true">
+    <canvas id="starCanvas"></canvas>
+    <div class="ambient__glow"></div>
+    <div class="ambient__grid"></div>
+    <div class="ambient__grain"></div>
+  </div>
+
+  <header class="topbar" id="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#home" aria-label="返回 Stellafolk 页面顶部">
+        <img src="../assets/arcade-icon.svg" alt="">
+        <span class="brand__name">STELLAFOLK</span>
+        <span class="brand__file">MISSION FILE / 2026</span>
+      </a>
+      <nav class="topnav" aria-label="主要章节">
+        <a href="#overview" data-nav="overview">OVERVIEW</a>
+        <a href="#entry" data-nav="entry">ENTRY</a>
+        <a href="#companions" data-nav="companions">COMPANIONS</a>
+        <a href="#lobby" data-nav="lobby">GAMES</a>
+        <a href="#rings" data-nav="rings">RINGS</a>
+        <a href="#explore" data-nav="explore">EXPLORATION</a>
+        <a href="#systems" data-nav="systems">SYSTEMS</a>
+        <a href="#architecture" data-nav="architecture">ARCHITECTURE</a>
+      </nav>
+      <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="false">SOUND / OFF</button>
+    </div>
+  </header>
+
+  <nav class="section-index" aria-label="章节索引">
+    <a href="#home" data-index="home"><span>HOME</span></a>
+    <a href="#overview" data-index="overview"><span>OVERVIEW</span></a>
+    <a href="#entry" data-index="entry"><span>ENTRY</span></a>
+    <a href="#companions" data-index="companions"><span>COMPANIONS</span></a>
+    <a href="#lobby" data-index="lobby"><span>LOBBY</span></a>
+    <a href="#rings" data-index="rings"><span>THROUGH THE RINGS</span></a>
+    <a href="#starmap" data-index="starmap"><span>STAR MAP</span></a>
+    <a href="#nightsky" data-index="nightsky"><span>NIGHT SKY</span></a>
+    <a href="#news" data-index="news"><span>NEWS</span></a>
+    <a href="#systems" data-index="systems"><span>SYSTEMS</span></a>
+    <a href="#architecture" data-index="architecture"><span>ARCHITECTURE</span></a>
+    <a href="#evidence" data-index="evidence"><span>EVIDENCE</span></a>
+  </nav>
+
+  <main id="main">
+    <section class="hero chapter" id="home" data-section="home">
+      <div class="chapter__inner hero__inner">
+        <div class="hero__copy" data-reveal>
+          <p class="meta-line">厦门大学 · 计算思维导论 · 双人期末项目</p>
+          <h1>STELLAFOLK</h1>
+          <p class="hero__subtitle">INTERSTELLAR ARCADE / INTERACTIVE PRODUCT DOSSIER</p>
+          <p class="hero__intro">Stellafolk 是一个运行在浏览器中的星际游戏社区。项目从欢迎页开始，依次连接账号注册、星球伙伴抽取、游戏大厅、实时竞技、天文探索与社区交流，并通过本机与云端两套运行环境支持课程演示和公网访问。</p>
+          <div class="hero__actions">
+            <a class="text-link" href="#overview">进入项目档案 <span>↓</span></a>
+            <button class="text-link" id="heroSound" type="button">播放欢迎爵士</button>
+          </div>
+        </div>
+
+        <div class="hero__visual" id="heroVisual" data-reveal>
+          <span class="hero__axis hero__axis--x"></span>
+          <span class="hero__axis hero__axis--y"></span>
+          <div class="orbit orbit--one"></div>
+          <div class="orbit orbit--two"></div>
+          <div class="orbit orbit--three"></div>
+          <button class="saturn-object" id="saturnObject" type="button" aria-label="点击土星轨道对象">
+            <span class="saturn-object__halo"></span>
+            <img src="../assets/companion-avatars/saturn.png" alt="Saturn 星球角色">
+          </button>
+          <span class="hero__readout hero__readout--top">OBJECT / SATURN</span>
+          <span class="hero__readout hero__readout--bottom">ORBIT STATUS / STABLE</span>
+        </div>
+      </div>
+      <div class="hero__footer">
+        <span>STELLAFOLK / INTERSTELLAR ARCADE</span>
+        <span>XMUN · COMPUTATIONAL THINKING</span>
+        <span>2026</span>
+      </div>
+    </section>
+
+    <section class="chapter" id="overview" data-section="overview">
+      <div class="chapter__inner">
+        <header class="chapter-head" data-reveal>
+          <span class="chapter-code">ARCHIVE 01 / OVERVIEW</span>
+          <h2>一条连续的用户路径，<br>以及能够长期保存的身份。</h2>
+        </header>
+        <div class="overview__layout">
+          <div class="prose-large" data-reveal>
+            <p>网站围绕一个连续的用户身份组织内容：用户完成注册或登录后抽取并选定星球伙伴，所选角色会成为头像与大厅形象，随后进入五款小游戏、好友约战、随机匹配、星图与观星等模块。所有主要行为都会进入同一套数据体系，包括成绩、排行榜、好友、消息、通知、帖子与成就，使一次访问能够沉淀为长期档案。</p>
+          </div>
+          <nav class="route-index" aria-label="主要体验路径" data-reveal>
+            <a href="#entry"><strong>ENTRY</strong><span>欢迎页、账号系统与伙伴抽取流程</span></a>
+            <a href="#companions"><strong>COMPANION</strong><span>八大星球角色、语音与持续身份</span></a>
+            <a href="#lobby"><strong>LOBBY</strong><span>个人大厅、五款小游戏与互动演示</span></a>
+            <a href="#rings"><strong>THROUGH THE RINGS</strong><span>三维单机任务与实时双人竞技</span></a>
+            <a href="#explore"><strong>EXPLORATION</strong><span>三维太阳系星图与实时观星</span></a>
+            <a href="#systems"><strong>SYSTEMS</strong><span>社区、竞技、个人档案与社交关系</span></a>
+          </nav>
+        </div>
+        <div class="overview__statement" data-reveal>
+          <p>项目的设计重点放在不同功能之间的连续性。欢迎页、账号、伙伴、游戏与社交模块共享同一套视觉语言和身份数据，用户不必在不同页面重复建立关系；本机模式负责稳定演示，云端模式负责跨网络访问与实时通信。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="entry" data-section="entry">
+      <div class="chapter__inner">
+        <header class="chapter-head" data-reveal>
+          <span class="chapter-code">ARCHIVE 02 / ENTRY</span>
+          <h2>进入、身份与伙伴抽取。</h2>
+        </header>
+
+        <div class="entry-layout">
+          <figure class="plate" data-reveal data-lightbox data-caption="欢迎入口页面：音乐控制、动态土星与进入提示">
+            <img src="./assets/screens/welcome.webp" alt="Stellafolk 欢迎入口截图">
+            <figcaption>FIG. 01 / WELCOME GATE</figcaption>
+          </figure>
+          <div class="entry-notes" data-reveal>
+            <article class="text-block">
+              <h3>欢迎页与音乐</h3>
+              <p>欢迎页采用深空背景、动态土星和爵士配乐建立第一印象，音乐在进入后自动尝试播放，圆环控制重播，右侧按钮控制暂停与继续；顶部英文快讯与简介在不同屏幕尺寸下保持统一排版。</p>
+            </article>
+            <article class="text-block">
+              <h3>账号与返回用户</h3>
+              <p>注册与登录页面使用真实后端校验，昵称在数据库中保持唯一，注册密码要求六至一百二十八位，登录失败会返回明确提示并引导新用户前往注册。老用户登录后会看到上次选择的伙伴，并可决定是否更换后进入大厅；密码在线上使用 PBKDF2-HMAC-SHA-256 加盐迭代存储，在本机使用 scrypt，浏览器只保存随机会话令牌。</p>
+            </article>
+            <article class="text-block">
+              <h3>伙伴抽取流程</h3>
+              <p>注册完成后的抽取流程由音乐渐隐、黑色蒙版、逐字文字、光标闪烁和敲击音效构成，字符在关键语句处停顿并逐渐放慢，最终显示带有流动边缘光效的圆形按钮；点击后会随机获得一颗星球，再决定保留或切换。</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="draw-console" id="drawConsole" data-reveal>
+          <div class="draw-console__label">INTERACTIVE SEQUENCE / COMPANION DRAW</div>
+          <div class="draw-console__stage">
+            <div class="draw-console__text" id="drawText"></div>
+            <button class="circle-action" id="runDraw" type="button" aria-label="运行伙伴抽取演示"><span>DRAW</span></button>
+            <div class="draw-console__result" id="drawResult">
+              <img id="drawPlanetImage" src="../assets/companion-avatars/mars.png" alt="">
+              <span id="drawPlanetName">MARS</span>
+            </div>
+          </div>
+          <div class="draw-console__status" id="drawStatus">SEQUENCE READY</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="companions" data-section="companions">
+      <div class="chapter__inner">
+        <header class="chapter-head" data-reveal>
+          <span class="chapter-code">ARCHIVE 03 / COMPANIONS</span>
+          <h2>行星角色、语音与持续身份。</h2>
+        </header>
+
+        <div class="companion-layout">
+          <div class="companion-stage" data-reveal>
+            <div class="companion-orbit companion-orbit--a"></div>
+            <div class="companion-orbit companion-orbit--b"></div>
+            <div class="companion-orbit companion-orbit--c"></div>
+            <span class="companion-stage__coordinate">TARGET / <b id="companionCoordinate">MERCURY</b></span>
+            <button class="companion-object" id="companionMain" type="button" aria-label="点击当前星球伙伴播放语音">
+              <span class="companion-object__halo"></span>
+              <img id="companionImage" src="../assets/companion-avatars/mercury.png" alt="Mercury">
+            </button>
+            <span class="companion-stage__hint">CLICK TO PLAY VOICE / DRAG TO ROTATE</span>
+          </div>
+
+          <div class="companion-copy" data-reveal>
+            <p class="companion-role" id="companionRole">THE SPEEDY ERRAND RUNNER</p>
+            <h3 id="companionName">MERCURY</h3>
+            <p class="companion-description">系统为八颗行星分别建立角色身份、专属动作和三条英文问候语，总计二十四个语音文件可由用户逐条试听。交互支持点击反馈、横向拖拽、随机切换与查看进度，最终选择会写入账号并作为头像、大厅形象与社交身份持续出现。</p>
+            <blockquote class="companion-greeting"><span>VOICE LINE</span><p id="companionGreeting">Zoom! Mercury here—bet I can beat you to the fun!</p></blockquote>
+            <div class="companion-actions">
+              <button class="text-link" id="playVoice" type="button">播放当前语音</button>
+              <button class="text-link" id="nextVoice" type="button">切换语音</button>
+              <button class="text-link" id="randomCompanion" type="button">随机更换伙伴</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="planet-list" id="planetList" data-reveal aria-label="选择星球伙伴"></div>
+      </div>
+    </section>
+
+    <section class="chapter" id="lobby" data-section="lobby">
+      <div class="chapter__inner">
+        <header class="chapter-head" data-reveal>
+          <span class="chapter-code">ARCHIVE 04 / LOBBY</span>
+          <h2>游戏大厅与五款小游戏。</h2>
+        </header>
+
+        <figure class="plate plate--wide" data-reveal data-lightbox data-caption="游戏大厅完整页面：伙伴展示、在线人数、五款小游戏与主打游戏入口">
+          <img src="./assets/screens/lobby.webp" alt="Stellafolk 游戏大厅完整截图">
+          <figcaption>FIG. 02 / LOBBY OVERVIEW</figcaption>
+        </figure>
+
+        <div class="lobby-intro">
+          <div class="prose-large" data-reveal>
+            <p>大厅集中展示当前伙伴、在线人数、五款小游戏、好友 PK、随机匹配以及主打游戏入口，并保留近期最佳成绩与统一导航。五款小游戏共享开始、暂停、重开、结算和成绩提交流程，分别提供速点、合成、飞行、数字合并和瞄准训练等玩法，同时支持键盘、鼠标与触屏操作。</p>
+          </div>
+          <div class="game-list" data-reveal>
+            <article>
+              <h3>STARPORT TAP</h3>
+              <p>限时三十秒，从最底下一排开始依次点击星友头像，命中得分，误触扣除时间，并支持 D、F、J、K 四个键位。</p>
+              <span>D / F / J / K</span>
+            </article>
+            <article>
+              <h3>NEBULA MERGE</h3>
+              <p>相同等级的星球头像碰撞后合成更高等级，玩家选择落点投放并控制堆叠高度，超过警戒线后结束本局。</p>
+              <span>← → / SPACE</span>
+            </article>
+            <article>
+              <h3>STARWING FLIGHT</h3>
+              <p>通过点击或空格控制星翼上升，在连续出现的星环之间保持节奏，碰撞障碍或边界后结束。</p>
+              <span>CLICK / SPACE</span>
+            </article>
+            <article>
+              <h3>STELLAR 2048</h3>
+              <p>使用方向键或滑动手势移动数字方块，相同数字合并生成新方块，并记录本局得分和最高方块。</p>
+              <span>ARROWS / SWIPE</span>
+            </article>
+            <article>
+              <h3>ORBIT AIM</h3>
+              <p>支持静态定位与移动追点、四档靶子大小以及三十秒或六十秒训练，并统计命中率、平均用时、连击与误击。</p>
+              <span>MOUSE / TOUCH</span>
+            </article>
+          </div>
+        </div>
+
+        <div class="aim-instrument" id="aimInstrument" data-reveal>
+          <div class="aim-instrument__header">
+            <span>LIVE INSTRUMENT / ORBIT AIM</span>
+            <span id="aimStatus">AWAITING TARGET ACQUISITION</span>
+          </div>
+          <div class="aim-instrument__stage">
+            <span class="aim-instrument__line aim-instrument__line--x"></span>
+            <span class="aim-instrument__line aim-instrument__line--y"></span>
+            <span class="aim-instrument__ring aim-instrument__ring--one"></span>
+            <span class="aim-instrument__ring aim-instrument__ring--two"></span>
+            <button class="aim-target" id="aimTarget" type="button" aria-label="点击移动目标"><img src="../assets/game-planets/avatar-3.png" alt=""></button>
+            <span class="aim-decoy"><img src="../assets/game-planets/avatar-6.png" alt=""></span>
+          </div>
+          <p class="aim-instrument__note">点击移动中的行星目标可重新定位目标并更新状态，演示区对应 Orbit Aim 的移动追点模式。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter chapter--wide" id="rings" data-section="rings">
+      <div class="chapter__inner">
+        <header class="chapter-head" data-reveal>
+          <span class="chapter-code">ARCHIVE 05 / THROUGH THE RINGS</span>
+          <h2>三维单机任务<br>与实时双人竞技。</h2>
+        </header>
+      </div>
+
+      <figure class="rings-plate" data-reveal data-lightbox data-caption="Through the Rings 主视觉：三维驾驶舱、土星环与 Launch Now 入口">
+        <img src="./assets/screens/rings-banner.webp" alt="Through the Rings 主视觉截图">
+        <figcaption>FIG. 03 / FLAGSHIP GAME</figcaption>
+      </figure>
+
+      <div class="chapter__inner">
+        <div class="mode-tabs" role="tablist" aria-label="Through the Rings 模式" data-reveal>
+          <button class="mode-tab active" type="button" data-ring-mode="solo" role="tab" aria-selected="true">SOLO MISSION</button>
+          <button class="mode-tab" type="button" data-ring-mode="pk" role="tab" aria-selected="false">REAL-TIME DUEL</button>
+        </div>
+
+        <div class="ring-panel" data-ring-panel="solo" data-reveal>
+          <div class="ring-panel__prose">
+            <h3>单机任务</h3>
+            <p>单机任务使用 Three.js 构建三维驾驶舱，玩家通过 W、S、A、D、空格和 J 控制俯仰、转向、推进与开火，穿越陨石带、敌机和主舰后提交完成用时。排行榜只保留同一玩家的最快成绩，并提供电影画质与均衡画质两档，以适配不同设备性能。</p>
+          </div>
+          <div class="key-layout">
+            <span><kbd>W</kbd><kbd>S</kbd> 俯仰控制</span>
+            <span><kbd>A</kbd><kbd>D</kbd> 左右转向</span>
+            <span><kbd>SPACE</kbd> 推进</span>
+            <span><kbd>J</kbd> 开火</span>
+          </div>
+        </div>
+
+        <div class="ring-panel" data-ring-panel="pk" hidden data-reveal>
+          <div class="ring-panel__prose">
+            <h3>双人实时对战</h3>
+            <p>双人模式通过六位房间码建立独立对局，双方完成准备后进入直径二点八公里、包含七百零八个物体的球形战场。客户端负责即时输入与本地预测，Cloudflare Worker 与 Durable Objects 维护房间状态并确认碰撞、扣血和胜负，浏览器、本机 Node 服务与 Worker 共用同一套规则模块以保持行为一致。</p>
+          </div>
+          <div class="network-flow" aria-label="实时对战数据流">
+            <div class="network-track"><i></i><i></i><i></i><i></i></div>
+            <div class="network-nodes">
+              <span>CLIENT INPUT</span>
+              <span>LOCAL PREDICTION</span>
+              <span>WEBSOCKET</span>
+              <span>DURABLE OBJECT</span>
+              <span>STATE RECONCILE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <span id="explore" class="anchor-target" aria-hidden="true"></span>
+    <section class="chapter" id="starmap" data-section="starmap">
+      <div class="chapter__inner">
+        <header class="chapter-head" data-reveal>
+          <span class="chapter-code">ARCHIVE 06 / STAR MAP</span>
+          <h2>三维太阳系星图。</h2>
+        </header>
+
+        <div class="media-split">
+          <figure class="plate" data-reveal data-lightbox data-caption="Stellafolk 三维太阳系星图与右侧资料区">
+            <img src="./assets/screens/starmap.webp" alt="Stellafolk 三维太阳系星图截图">
+            <figcaption>FIG. 04 / SOLAR SYSTEM VIEW</figcaption>
+          </figure>
+          <div class="prose-large" data-reveal>
+            <p>星图以全屏三维场景呈现太阳、八大行星、轨道线和小行星带，支持旋转、缩放、触屏手势以及点击行星后自动飞行到目标。右侧资料区展示天体类型、直径、公转周期、距离与轴倾角等数据，底部保留全部星体索引，并在 WebGL 无法启用时提供完整的文本降级页面。</p>
+          </div>
+        </div>
+
+        <div class="body-atlas" data-reveal>
+          <div class="body-atlas__tabs" id="bodyTabs" role="tablist" aria-label="太阳系星体"></div>
+          <div class="body-atlas__detail">
+            <div class="body-atlas__visual" id="bodyVisual"><span class="body-atlas__orbit"></span><img id="bodyImage" src="../assets/companion-avatars/mercury.png" alt="Mercury"></div>
+            <div class="body-atlas__copy">
+              <span class="chapter-code" id="bodyType">01 / ROCKY PLANET</span>
+              <h3 id="bodyName">MERCURY</h3>
+              <p id="bodyDescription">The closest planet to the Sun and the smallest of the eight planets. Its surface is covered with impact craters.</p>
+              <dl class="body-facts">
+                <div><dt>DIAMETER</dt><dd id="bodyDiameter">4,879 km</dd></div>
+                <div><dt>ORBIT PERIOD</dt><dd id="bodyPeriod">88 days</dd></div>
+                <div><dt>DISTANCE</dt><dd id="bodyDistance">0.39 AU</dd></div>
+                <div><dt>AXIAL TILT</dt><dd id="bodyTilt">0°</dd></div>
+              </dl>
+              <p class="body-facts__note" id="bodyFeature"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="nightsky" data-section="nightsky">
+      <div class="chapter__inner">
+        <header class="chapter-head" data-reveal>
+          <span class="chapter-code">ARCHIVE 07 / NIGHT SKY</span>
+          <h2>实时观星与可见夜空。</h2>
+        </header>
+
+        <div class="sky-instrument" data-reveal>
+          <div class="sky-instrument__header">
+            <span>LIVE SKY / XIAMEN</span>
+            <label>OBSERVATION TIME <input id="skyTime" type="range" min="18" max="30" value="23" step="0.25"><strong id="skyTimeLabel">23:00</strong></label>
+          </div>
+          <div class="sky-instrument__canvas">
+            <canvas id="skyCanvas" width="1400" height="620" aria-label="实时夜空交互画布"></canvas>
+            <span class="sky-instrument__horizon">HORIZON / 0°</span>
+          </div>
+          <div class="sky-instrument__footer">
+            <span>CLICK A CELESTIAL OBJECT FOR DETAILS</span>
+            <span id="skyStatus">SIMULATED SKY POSITIONS</span>
+          </div>
+        </div>
+
+        <div class="night-detail">
+          <div class="prose-large" data-reveal>
+            <p>实时观星根据所选城市与当前时间计算太阳、月球、行星和亮星的地平方位及高度，使用 Astronomy Engine 与 HYG 亮星子集绘制可交互夜空。界面会区分地平线以上和以下天体，展示方位高度、月相、昼夜色彩和当前可见对象，并提供时间模拟、城市切换、拖拽、方向键与缩放控制。</p>
+          </div>
+          <div class="sky-readout" id="skyReadout" data-reveal>
+            <span class="chapter-code">SELECTED OBJECT</span>
+            <h3 id="skySelectedName">SIRIUS</h3>
+            <p id="skySelectedType">Bright star · The brightest star in the night sky, located in Canis Major.</p>
+            <dl><div><dt>DIRECTION</dt><dd id="skySelectedDirection">S</dd></div><div><dt>ALTITUDE</dt><dd id="skySelectedAltitude">48°</dd></div></dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="news" data-section="news">
+      <div class="chapter__inner">
+        <header class="chapter-head" data-reveal>
+          <span class="chapter-code">ARCHIVE 08 / SIGNAL</span>
+          <h2>NASA 资讯与天文日历。</h2>
+        </header>
+
+        <div class="text-tabs" role="tablist" aria-label="NASA 资讯与天文日历" data-reveal>
+          <button class="text-tab active" type="button" data-news-tab="daily" role="tab" aria-selected="true">DAILY BRIEFING</button>
+          <button class="text-tab" type="button" data-news-tab="calendar" role="tab" aria-selected="false">SKY CALENDAR</button>
+        </div>
+
+        <div class="news-panel" data-news-panel="daily" data-reveal>
+          <p class="section-intro">Daily Briefing 自动请求 NASA 最新五条内容，以标题、图片、摘要、日期、阅读时间和原文链接组成列表，并通过本地缓存与离线快照应对网络异常。</p>
+          <article class="news-feature">
+            <img src="./assets/screens/nasa-nebula.jpg" alt="NASA 星云图片">
+            <div>
+              <span class="chapter-code">IMAGE ARTICLE / 1 MIN READ</span>
+              <h3>APOD: LBN 777 — the Baby Eagle Nebula</h3>
+              <p>From Baby Eagle to baby stars: starlight scatters off dust grains inside the Taurus Molecular Cloud, where young stars continue to form around a faint reflection nebula.</p>
+              <span class="news-source">NASA SOURCE ↗</span>
+            </div>
+          </article>
+          <div class="news-rows">
+            <article><img src="./assets/screens/nasa-hubble.jpg" alt=""><div><span>ARTICLE / 2 MIN READ</span><h3>NASA’s Hubble Catches an Exploding Star</h3><p>Hubble observations build on one of the mission’s defining scientific legacies.</p></div></article>
+            <article><img src="./assets/screens/nasa-earth.jpg" alt=""><div><span>ARTICLE / 6 MIN READ</span><h3>Aqua Satellite Eyes Punjab Fires</h3><p>A changing orbit offered an unusual glimpse of late-afternoon crop fires.</p></div></article>
+            <article><img src="./assets/screens/nasa-people.jpg" alt=""><div><span>ARTICLE / 3 MIN READ</span><h3>Contractor to Civil Servant: NASA Welcomes Micah Jones</h3><p>Meet the specialists who assemble and test hardware for rocket propulsion systems.</p></div></article>
+            <article><img src="./assets/screens/nightsky.webp" alt=""><div><span>IMAGE ARTICLE / 4 MIN READ</span><h3>What’s Up: A Sky Full of Winter Stars</h3><p>A visual guide to bright stars, planets and constellations above the horizon.</p></div></article>
+          </div>
+        </div>
+
+        <div class="news-panel" data-news-panel="calendar" hidden data-reveal>
+          <p class="section-intro">Sky Calendar 按月展示天文事件，提供日期详情、未来七天列表、本地时区信息和 `.ics` 文件导出，所有 NASA 内容均保留来源链接。</p>
+          <div class="calendar-layout">
+            <div class="calendar-main">
+              <div class="calendar-head"><h3>DECEMBER 2026</h3><span>LOCAL TIME / UTC+8</span></div>
+              <div class="calendar-weekdays"><span>SUN</span><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span></div>
+              <div class="calendar-grid" id="calendarGrid"></div>
+            </div>
+            <aside class="calendar-detail" id="calendarDetail"></aside>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="systems" data-section="systems">
+      <div class="chapter__inner">
+        <header class="chapter-head" data-reveal>
+          <span class="chapter-code">ARCHIVE 09 / SYSTEMS</span>
+          <h2>社区、竞技与个人档案。</h2>
+        </header>
+
+        <div class="systems-ledger">
+          <article class="ledger-row" data-reveal>
+            <h3>COMMUNITY</h3>
+            <div>
+              <p>Community 包含 Q&amp;A、Discussions、Site Feedback 与 Rules &amp; Safety 四个板块，支持发帖、回复、点赞、登录校验和后台管理，并将首次发帖与建议获赞纳入成就体系。</p>
+              <span>Q&amp;A / DISCUSSIONS / SITE FEEDBACK / RULES &amp; SAFETY</span>
+            </div>
+          </article>
+          <article class="ledger-row" data-reveal>
+            <h3>COMPETE</h3>
+            <div>
+              <p>Compete 提供五款小游戏的独立排行榜、好友 PK、Quick Match 公共队列、在线人数和比赛历史，不同竞技模式使用独立房间体系，使配对码、队列和结果互不干扰。</p>
+              <span>LEADERBOARD / FRIEND PK / QUICK MATCH / FLIGHT DUEL</span>
+            </div>
+          </article>
+          <article class="ledger-row" data-reveal>
+            <h3>PROFILE &amp; SOCIAL</h3>
+            <div>
+              <p>个人中心整合头像、昵称、密码、称号、成就、比赛历史、好友申请、备注、私信与通知，所选星球会同步出现在导航头像、好友列表、排行榜和大厅中，消息与通知图标实时显示未读数量。</p>
+              <span>AVATAR / HISTORY / FRIENDS / MESSAGES / NOTIFICATIONS</span>
+            </div>
+          </article>
+        </div>
+
+        <figure class="plate plate--wide" data-reveal data-lightbox data-caption="个人中心页面结构">
+          <img src="./assets/screens/profile.webp" alt="Stellafolk 个人中心截图">
+          <figcaption>FIG. 05 / PLAYER PROFILE</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="architecture" data-section="architecture">
+      <div class="chapter__inner">
+        <header class="chapter-head" data-reveal>
+          <span class="chapter-code">ARCHIVE 10 / ARCHITECTURE</span>
+          <h2>系统架构与数据安全。</h2>
+        </header>
+
+        <div class="architecture-flow" data-reveal aria-label="Stellafolk 技术架构">
+          <div class="arch-column">
+            <span class="arch-label">CLIENT</span>
+            <p>HTML / CSS / ES Modules</p>
+            <p>Canvas / WebGL / Three.js</p>
+            <p>Keyboard / Touch / Audio</p>
+          </div>
+          <div class="arch-link"><i></i><i></i><i></i></div>
+          <div class="arch-column">
+            <span class="arch-label">EDGE / SERVER</span>
+            <p>Cloudflare Pages Functions</p>
+            <p>Flight Worker / Durable Objects</p>
+            <p>Node.js Local Server</p>
+          </div>
+          <div class="arch-link"><i></i><i></i><i></i></div>
+          <div class="arch-column">
+            <span class="arch-label">DATA / EXTERNAL</span>
+            <p>Cloudflare D1 / SQLite</p>
+            <p>NASA RSS / Offline Snapshot</p>
+            <p>Astronomy Engine / HYG</p>
+          </div>
+        </div>
+
+        <div class="architecture-notes">
+          <article data-reveal>
+            <h3>双运行环境</h3>
+            <p>项目采用原生 HTML、CSS 与 JavaScript ES Modules 组织前端，并按大厅、游戏、社区、好友、匹配、PK、星图、观星、新闻与日历拆分模块。本机环境使用 Node.js 与 SQLite 提供完整演示，线上环境使用 Cloudflare Pages、Pages Functions、D1、Worker 与 Durable Objects 支持公网访问和 WebSocket 实时对战。</p>
+          </article>
+          <article data-reveal>
+            <h3>数据安全与可用性</h3>
+            <p>账号系统在后端完成输入校验、密码慢哈希、令牌哈希存储和会话过期管理，修改密码后旧会话会失效。访客会话、登录拦截、后台权限和外部数据降级机制共同保证公开环境下核心流程的可用性。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="chapter" id="evidence" data-section="evidence">
+      <div class="chapter__inner">
+        <header class="chapter-head" data-reveal>
+          <span class="chapter-code">ARCHIVE 11 / EVIDENCE</span>
+          <h2>工程验证与项目文档。</h2>
+        </header>
+
+        <div class="evidence-layout">
+          <div class="prose-large" data-reveal>
+            <p>项目建立了覆盖游戏逻辑、社区接口、好友匹配、实时对战、排行榜、观星计算与数据库迁移的自动化测试，共包含四十三项用例，并完成 Cloudflare 本地集成、浏览器交互与移动端布局检查。界面提供语义化结构、ARIA 标签、键盘快捷键、触屏手势与减少动态效果适配，仓库同时保留部署说明、本地验证指引、素材许可与团队协作文档。</p>
+          </div>
+          <div class="evidence-rows" data-reveal>
+            <div><span>VERIFICATION</span><p>自动化测试、Cloudflare 本地集成、实时对战流程与移动端布局检查。</p></div>
+            <div><span>ACCESSIBILITY</span><p>语义化结构、ARIA 标签、键盘操作、触屏适配与减少动态效果支持。</p></div>
+            <div><span>DOCUMENTATION</span><p>README、部署说明、本地验证指引、测试脚本、素材来源与许可记录。</p></div>
+            <div><span>ASSETS</span><p>自制行星渲染、游戏头像、站点图标、字体文件与 NASA 新闻图片。</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing" id="closing" data-section="closing">
+      <div class="closing__inner" data-reveal>
+        <span class="chapter-code">MISSION FILE / COMPLETE</span>
+        <h2>STELLAFOLK</h2>
+        <p>Stellafolk 通过统一的视觉系统、完整的账号与社交数据、可交互的星球伙伴、三维飞行对战、实时天文计算和稳定的工程验证，形成了一个可以在浏览器中持续访问的星际游戏社区。</p>
+        <div class="closing__links">
+          <a class="text-link" href="https://stellafolk.pages.dev/" target="_blank" rel="noopener">访问正式网站 ↗</a>
+          <a class="text-link" href="https://github.com/Brownbin/final-project" target="_blank" rel="noopener">查看 GitHub 仓库 ↗</a>
+          <a class="text-link" href="#home">返回页面顶部 ↑</a>
+        </div>
+      </div>
+      <footer class="footer">
+        <span>STELLAFOLK / INTERSTELLAR ARCADE</span>
+        <span>厦门大学 · 计算思维导论 · 2026</span>
+      </footer>
+    </section>
+  </main>
+
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="截图预览">
+    <button class="lightbox__close" id="lightboxClose" type="button" aria-label="关闭预览">CLOSE ×</button>
+    <div class="lightbox__inner"><img id="lightboxImage" alt=""><p id="lightboxCaption"></p></div>
+  </div>
+
+  <audio id="jazzAudio" src="../assets/landing/jazz.mp3" loop preload="none"></audio>
+  <audio id="voiceAudio" preload="none"></audio>
+  <script src="./app.js"></script>
+</body>
+</html>
+
+
