@@ -24,3 +24,9 @@
 ## 素材说明
 
 本页本地使用的星球角色、语音、爵士音乐、字体、截图和 NASA 图片均复用自 `Brownbin/final-project`，来源与许可按原项目文档保留。
+
+## PowerPoint
+
+- `Stellafolk-Mission-File.pptx`：17 页、16:9，按当前航天任务档案界面风格生成。
+- `marp/slides.md` 与 `marp/mission.css`：Marp 幻灯片源文件，可继续修改文字、截图或主题。
+- 生成流程使用 `html-to-ppt` 技能推荐的 Marp CLI，原始 HTML 展示页仍保留在 `showcase/index.html`。
