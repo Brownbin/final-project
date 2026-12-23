@@ -48,12 +48,16 @@ export class RemoteFlightBuffer {
  sample(now){
   const latest=this.frames.at(-1);
   if(!latest)return null;
-  const goal=latest.serverMs+minmax(now-latest.arrival,0,160)-this.delay;
+  const goal=latest.serverMs+Math.max(now-latest.arrival,0)-this.delay;
   if(this.cursor===null)this.cursor=goal;
   else{
-   const dt=minmax(now-this.lastRender,0,130);
-   // Retarget gradually as packet arrivals bunch up; never turn game time back.
-   this.cursor+=minmax(goal-(this.cursor+dt)+dt,0,dt*1.18);
+   const dt=Math.max(0,now-this.lastRender);
+   // Slew the playback rate, not the clock. A late packet must not stop the
+   // ship for a frame, and a burst must not make it jump to the newest pose.
+   const offset=goal-(this.cursor+dt);
+   const speed=minmax(1+offset/550,.88,1.12);
+   const target=dt>400||offset>500?Math.max(this.cursor,goal):this.cursor+dt*speed;
+   this.cursor=Math.min(target,latest.serverMs+100);
   }
   this.lastRender=now;
   while(this.frames.length>2&&this.frames[1].serverMs<=this.cursor)this.frames.shift();

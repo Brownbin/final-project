@@ -2,7 +2,9 @@
 
 厦门大学「计算思维导论」双人期末项目。正式站：[stellafolk.pages.dev](https://stellafolk.pages.dev/)。
 
-从土星入场页进入游戏大厅。主打游戏是「穿越土星环」，支持单机任务、单机用时榜和两人配对码 PK。大厅另有五款小游戏、好友 PK、在线名单、每日挑战、太阳系星图和实时观星。好友 PK 和飞船 PK 是不同的房间，配对码不通用。
+从土星入场页进入游戏大厅，可注册登录、选择并互动八大行星伙伴。主打游戏「穿越土星环」支持单机任务、通关用时前十名榜和双人配对码 PK。大厅另有五款小游戏、好友 PK、在线名单、每日挑战、太阳系星图和实时观星。好友 PK 和飞船 PK 是不同的房间，配对码不通用。
+
+**快速入口：** [正式试玩](https://stellafolk.pages.dev/) · [飞船游戏](https://stellafolk.pages.dev/ring-transit/) · [独立展示档案](showcase/README.md) · [素材与许可记录](ASSETS.md)
 
 项目基于 [AuR3L1US07/sweetfrog](https://github.com/AuR3L1US07/sweetfrog) 改编，已向原作者确认本项目可以使用其代码。原作者归属及字体许可保留，素材出处见 [ASSETS.md](ASSETS.md)。
 
@@ -32,11 +34,19 @@ node server/server.mjs
 | 星图、观星和每日挑战 | `star-map*.js`、`night-sky*.js`、`daily-challenge*.js` |
 | 本机后端、Pages API 与飞船房间 Worker | `server/`、`functions/`、`cloudflare/` |
 | 构建与测试 | `scripts/`、`tests/` |
+| 独立项目展示网页与 Marp 演示源文件（不属于正式站构建） | [showcase/](showcase/README.md) |
 | 作业材料和不参与构建的参考原型 | `docs/`、[`docs/references/`](docs/references/README.md) |
+
+## 架构与数据边界
+
+- 前端使用 HTML、CSS、JavaScript；3D 场景由 Three.js 渲染。浏览器处理操作和画面，服务端维护账号、成绩及联机对局结果。
+- 本机使用 Node.js 与 SQLite；正式版使用 Cloudflare Pages、Functions、D1 和独立飞船联机 Worker。二者的运行数据相互隔离。
+- `assets/` 和 `planet-gallery/models/` 已纳入构建，外部早期预览文件夹不需要下载。保留 Blender 工程便于后续修改行星素材。
+- `showcase/` 是独立展示资料，并不是 20×20 PechaKucha 最终提交视频，也不会自动部署到主站。
 
 ## 验证与协作
 
-完整测试包含 Wrangler 本机用例，需要先安装项目指定版本的 pnpm 和对应依赖。
+完整测试包含 Wrangler 本机用例；按 `package.json` 指定的 pnpm 版本安装锁定依赖。仅运行 Node 本机网站不需要配置 Cloudflare 账号。
 
 ```powershell
 pnpm install --frozen-lockfile

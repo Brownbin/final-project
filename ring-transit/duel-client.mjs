@@ -1,24 +1,55 @@
 import * as T from './vendor/three.module.min.js';
-import {artGeometry,artMesh,saturn} from './visual-assets.mjs?v=relay8';
-import {ROCKS,DUEL_COLLIDERS,DUEL_STATION,ROUND_SECONDS,predictFlight,obstacleRay} from './duel-core.mjs?v=reconcile13';
+import {artGeometry,artMesh,saturn} from './visual-assets.mjs?v=pkperf1';
+import {ROCKS,DUEL_COLLIDERS,DUEL_STATION,ROUND_SECONDS,predictFlight,obstacleRay} from './duel-core.mjs?v=pkperf1';
 import {randomFrom} from './flight-math.mjs';
 import {makeMine} from './flight-visual.mjs?v=mine11';
-import {MatchNetStats,RemoteFlightBuffer} from './duel-net.mjs?v=net5';
-import {DuelInputHistory} from './duel-reconcile.mjs?v=reconcile13';
+import {MatchNetStats,RemoteFlightBuffer} from './duel-net.mjs?v=net6';
+import {DuelInputHistory} from './duel-reconcile.mjs?v=reconcile14';
 const $=s=>document.getElementById(s),V=T.Vector3,Q=T.Quaternion;
 const SIGNALS={missing:'Room not found. It may have expired. Check the room code.',full:'This room is full or already in progress.',session:'Your connection to this room expired. Please join again.',rate:'Too many actions. Please wait a moment.',capacity:'Server rooms are full right now. Please try again shortly.',server:'Matchmaking service is temporarily unavailable.'};
 const keys=new Set(), binds=new Set(['KeyW','KeyS','KeyA','KeyD','Space','KeyJ','ArrowUp','ArrowDown','ArrowLeft','ArrowRight']);
 let session=null, snap=null, timer=0, pollBusy=false, generation=0, world=null, lastReceive=0, lastHit=0, stageError='', ac, leaving=false;
 let socket=null, socketLive=false, heartbeat=0, retryAt=0, fireUntil=0, transport=null;
 const net=new MatchNetStats(),inputHistory=new DuelInputHistory();
-function sampleControls(t=performance.now()){const input=control();return {input,t,seq:inputHistory.mark(input,t)};}
+let queuedFire=false, wireFireUntil=0, edgeTimer=0, nextEdge=0, edgesInFlight=0;
+function sampleControls(t=performance.now()){
+ const input=control();
+ // A quick tap can end before the previous HTTP request returns. Carry it
+ // to the next outgoing sample without extending the local firing effect.
+ if(edgeTimer){clearTimeout(edgeTimer);edgeTimer=0;}
+ if(queuedFire){
+  // Preserve the 180 ms pulse from the first HTTP send so a newer
+  // overlapping request cannot immediately overwrite it with a release.
+  if(!socketLive)wireFireUntil=t+180;
+  queuedFire=false;input.fire=true;
+ }
+ if(!socketLive&&t<wireFireUntil)input.fire=true;
+ return {input,t,seq:inputHistory.mark(input,t)};
+}
 function stopStream(){
  const old=socket;socket=null;socketLive=false;clearInterval(heartbeat);heartbeat=0;
  if(old&&old.readyState<2)old.close();
 }
 function sendInput(){
- if(!socketLive||socket?.readyState!==WebSocket.OPEN||socket.bufferedAmount>4096)return;
- socket.send(JSON.stringify(sampleControls()));
+ if(socketLive){
+  if(socket?.readyState===WebSocket.OPEN&&socket.bufferedAmount<=4096)socket.send(JSON.stringify(sampleControls()));
+  return;
+ }
+ // Only input edges come here on HTTP. Bypass a busy poll without building
+ // a request queue. Sequence numbers let the server discard late packets.
+ if(!session||snap?.round?.phase!=='active'||!pollBusy||edgeTimer)return;
+ // Coalesce simultaneous keys. A normal poll sampling first cancels this.
+ edgeTimer=setTimeout(flushEdge,Math.max(6,nextEdge-performance.now()));
+}
+function flushEdge(){
+ edgeTimer=0;
+ if(socketLive||!session||snap?.round?.phase!=='active'||!pollBusy||edgesInFlight>=3)return;
+ const now=performance.now(),id=generation;
+ nextEdge=now+60;edgesInFlight++;
+ api('input',{...session,...sampleControls(now)})
+  .then(data=>receiveHttp(data,id,now))
+  .catch(()=>{}) // The regular poll owns retries and session recovery.
+  .finally(()=>{edgesInFlight--;});
 }
 function tryStream(){
  if(socket||!session||!snap?.round||snap.round.phase==='ended'||performance.now()<retryAt||typeof WebSocket!=='function')return;
@@ -41,14 +72,15 @@ function tryStream(){
  ws.onerror=()=>{if(socket===ws)ws.close();};
 }
 function press(code){
- if(code==='KeyJ'&&!keys.has(code)){
+ if(keys.has(code))return;
+ if(code==='KeyJ'){
   const now=performance.now();fireUntil=now+180;
-  if(snap?.round?.phase==='active')world?.previewFire(now);
+  if(snap?.round?.phase==='active'){queuedFire=true;world?.previewFire(now);}
  }
  keys.add(code);inputHistory.change(control(),performance.now());sendInput();
 }
-function release(code){keys.delete(code);inputHistory.change(control(),performance.now());sendInput();}
-function clearKeys(){keys.clear();fireUntil=0;inputHistory.change(control(),performance.now());sendInput();}
+function release(code){if(!keys.delete(code))return;inputHistory.change(control(),performance.now());sendInput();}
+function clearKeys(){keys.clear();fireUntil=wireFireUntil=0;queuedFire=false;inputHistory.change(control(),performance.now());sendInput();}
 const params=new URLSearchParams(location.search),wantsDuel=params.get('mode')==='pk',metrics=params.get('stats')==='1';
 function status(text){$('status').textContent=text;}
 function show(id){if(document.body.dataset.view===id)return;document.body.dataset.view=id;for(const k of ['lobby','pair','arena'])$(k).hidden=k!==id;}
@@ -78,7 +110,7 @@ function mmss(t){const n=Math.ceil(Math.max(0,t));return [Math.floor(n/60),n%60]
 function put(id,text){const el=$(id);if(el.textContent!==text)el.textContent=text;}
 function meter(id,hp){const bar=$(id+'-bar'),value=String(hp);if(bar.getAttribute('aria-valuenow')===value)return;put(id+'-hp',hp+'%');$(id+'-fill').style.transform='scaleX('+hp/100+')';bar.setAttribute('aria-valuenow',value);}
 function remember(data){
- stopStream();retryAt=0;transport=null;net.reset();inputHistory.clear();fireUntil=0;session={code:data.code,token:data.token,seat:data.seat};persist();
+ stopStream();retryAt=0;transport=null;net.reset();inputHistory.clear();fireUntil=wireFireUntil=0;queuedFire=false;nextEdge=0;session={code:data.code,token:data.token,seat:data.seat};persist();
  lastHit=0;stageError='';generation++;paint(data);startPoll();
 }
 async function enter(op,data){
@@ -89,6 +121,7 @@ async function enter(op,data){
  finally{$('create').disabled=false;$('join').querySelector('button').disabled=false;}
 }
 function resetUI(){
+ clearTimeout(edgeTimer);edgeTimer=0;queuedFire=false;fireUntil=wireFireUntil=0;
  show('pair');$('setup').hidden=false;$('waiting').hidden=true;$('result').hidden=true;$('briefing').textContent='';keys.clear();stageError='';snap=null;
 }
 async function quit(){
@@ -103,6 +136,12 @@ function disconnected(e){
  else if(snap?.round){$('net-indicator').textContent='Reconnecting';}
  else status('Connection interrupted. Reconnecting…');
 }
+function receiveHttp(data,id,t){
+ if(id!==generation||socketLive)return;
+ lastReceive=performance.now();
+ if(transport!=='http'){net.reset();transport='http';}
+ net.recordRtt(lastReceive-t);paint(data);
+}
 async function poll(){
  if(!session)return;
  if(socketLive){
@@ -113,8 +152,8 @@ async function poll(){
  if(pollBusy){timer=setTimeout(poll,60);return;}
  const id=generation, t=performance.now(), active=snap?.round?.phase==='active';
  pollBusy=true;
- try{const data=await api(active?'input':'state',{...session,...(active?sampleControls(t):{})});if(id===generation&&!socketLive){lastReceive=performance.now();if(transport!=='http'){net.reset();transport='http';}net.recordRtt(lastReceive-t);paint(data);}}
- catch(e){if(id===generation)disconnected(e);}
+ try{const data=await api(active?'input':'state',{...session,...(active?sampleControls(t):{})});receiveHttp(data,id,t);}
+ catch(e){if(id===generation&&!socketLive)disconnected(e);}
  finally{pollBusy=false;if(session)timer=setTimeout(poll,Math.max(4,(snap?.round&&snap.round.phase!=='ended'?58:430)-(performance.now()-t)));}
 }
 function paint(data){
@@ -136,8 +175,8 @@ function paint(data){
  const r=data.round, a=r.ships[data.seat], b=r.ships[1-data.seat];
  meter('own',a.hp);meter('rival',b.hp);
  put('match-time',mmss(r.seconds));put('speed',Math.round(a.speed)+' m/s');
- if(!metrics)$('net-indicator').textContent=(net.rtt||0)>350?'Unstable':'Connected';
- $('briefing').textContent=stageError|| (r.phase==='countdown'?'Engaging in '+Math.ceil(r.countdown):a.reason==='boundary'&&a.hit!==lastHit?'Arena boundary reached':'');
+ if(!metrics)put('net-indicator',(net.rtt||0)>350?'Unstable':'Connected');
+ put('briefing',stageError|| (r.phase==='countdown'?'Engaging in '+Math.ceil(r.countdown):a.reason==='boundary'&&a.hit!==lastHit?'Arena boundary reached':''));
  if(a.hit!==lastHit && r.phase==='active'){
   lastHit=a.hit;sound('damage');$('damage').animate([{opacity:.68},{opacity:0}],{duration:360});
  }
@@ -164,7 +203,7 @@ function duelPlanet(scene){
 }
 function duelField(scene,quality){
  const lightMode=quality==='low',cinema=quality==='cinema';
- const dummy=new T.Object3D(), zero=new T.Matrix4().makeScale(0,0,0), groups=[],nearLimit=8;
+ const dummy=new T.Object3D(), groups=[],nearLimit=8;
  const sharedArt=(kind,detail)=>{
   const g=artGeometry(T,kind,'full',detail).clone(),bs=g.boundingSphere.clone();
   g.clearGroups();g.translate(-bs.center.x,-bs.center.y,-bs.center.z);g.scale(1/bs.radius,1/bs.radius,1/bs.radius);return g;
@@ -196,43 +235,77 @@ function duelField(scene,quality){
   if(debris&&metrics)document.getElementById('stage').dataset.relayTriangles=String(g0.attributes.position.count/3);
   const gloss=lightMode?null:cinema?artMesh(T,debris?'relay':kind,{detail:debris?'full':'field'}).material[0]:new T.MeshPhongMaterial({color:0xffffff,vertexColors:true,shininess:ice?43:debris?32:12,specular:ice?0x5a8fa9:debris?0x68778f:0x343847});
   const detailed=gloss?(debris?sharedArt('relay','full'):g0):null;
-  // Smaller spatial batches keep the doubled field out of unrelated views.
-  const sectors=new Map();
-  for(const b of body){
-   const {x,y,z}=b.p,key=debris?'debris':[x,y,z].map(i=>Math.floor(i/620)).join('/');
-   if(!sectors.has(key))sectors.set(key,[]);
-   sectors.get(key).push(b);
+  const distant=gloss&&!debris?sharedArt(kind,'distant'):null;
+  if(distant){const size=g0.boundingBox.getSize(new V()).divide(distant.boundingBox.getSize(new V()));distant.scale(size.x,size.y,size.z);}
+  // A sector intersecting the screen used to submit all of its rocks.
+  // Keep the same meshes and LOD rules, packing visible instances by material.
+  function batch(geometry,material,capacity=body.length){
+   const mesh=new T.InstancedMesh(geometry,material,capacity);
+   mesh.frustumCulled=false;mesh.visible=false;mesh.count=0;
+   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);scene.add(mesh);
+   return {mesh,indices:new Int32Array(capacity).fill(-1),count:0,dirty:false};
   }
-  for(const region of sectors.values()){
-   const low=new T.InstancedMesh(g0,matte,region.length);
-   const matrices=region.map((b,i)=>{
-    dummy.position.copy(b.p);dummy.quaternion.setFromAxisAngle(b.axis,b.angle);dummy.scale.setScalar(b.r);
-    dummy.updateMatrix();low.setMatrixAt(i,dummy.matrix);return dummy.matrix.clone();
-   });
-   low.computeBoundingSphere();scene.add(low);
-   if(!gloss)continue;
-   const high=new T.InstancedMesh(detailed,gloss,nearLimit);
-   high.count=0;high.visible=false;high.frustumCulled=false;scene.add(high);groups.push({body:region,matrices,low,high,selected:new Set()});
+  const low=batch(g0,matte),far=distant?batch(distant,matte):null;
+  const high=gloss?batch(detailed,gloss,Math.min(body.length,nearLimit)):null;
+  // Conservative bound shared by every LOD, including the scaled distant ice.
+  let radius=0;
+  for(const geom of [g0,distant,detailed])if(geom){
+   if(!geom.boundingSphere)geom.computeBoundingSphere();
+   radius=Math.max(radius,geom.boundingSphere.radius+geom.boundingSphere.center.length());
+  }
+  const bounds=body.map(b=>new T.Sphere(b.p,b.r*radius+.01));
+  const matrices=body.map(b=>{
+   dummy.position.copy(b.p);dummy.quaternion.setFromAxisAngle(b.axis,b.angle);dummy.scale.setScalar(b.r);
+   dummy.updateMatrix();return dummy.matrix.clone();
+  });
+  groups.push({body,matrices,bounds,low,high,far,layers:[low,far,high],levels:new Int8Array(body.length),next:new Int8Array(body.length),selected:new Set()});
+ }
+ let changed=true;
+ const frustum=new T.Frustum(),vp=new T.Matrix4(),previous=new T.Matrix4();
+ function draw(camera){
+  camera.updateMatrixWorld();
+  vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  if(!changed&&previous.equals(vp))return;
+  changed=false;previous.copy(vp);frustum.setFromProjectionMatrix(vp);
+  for(const g of groups){
+   for(let i=0;i<g.body.length;i++){
+    if(!frustum.intersectsSphere(g.bounds[i]))continue;
+    const layer=g.layers[g.levels[i]],slot=layer.count++;
+    if(layer.indices[slot]===i)continue;
+    layer.indices[slot]=i;layer.mesh.setMatrixAt(slot,g.matrices[i]);layer.dirty=true;
+   }
+   for(const layer of g.layers)if(layer){
+    layer.mesh.count=layer.count;layer.mesh.visible=layer.count>0;
+    if(layer.dirty)layer.mesh.instanceMatrix.needsUpdate=true;
+    layer.count=0;layer.dirty=false;
+   }
   }
  }
- return function refresh(camera,limit){
+ function refresh(camera,limit,pixelScale){
   const entries=[];
-  for(const g of groups)g.body.forEach((rock,i)=>{
+  for(const g of groups)if(g.high)g.body.forEach((rock,i)=>{
    const d2=rock.p.distanceToSquared(camera);
    const reach=(g.selected.has(i)?178:150)+rock.r;
    if(d2<reach*reach)entries.push({g,i,d2});
+   // Only simplified at a small apparent size; the full shape stays up close.
+   // Separate enter/exit thresholds avoid rapid changes at the boundary.
+   const px=g.far?rock.r*pixelScale/Math.max(1,Math.sqrt(d2)-rock.r):Infinity;
+   g.next[i]=px<(g.levels[i]===1?28:21)?1:0;
   });
   entries.sort((a,b)=>a.d2-b.d2);entries.length=Math.min(entries.length,limit);
+  for(const {g,i} of entries)g.next[i]=2;
+  let farTotal=0;
   for(const g of groups){
-   const chosen=entries.filter(x=>x.g===g).map(x=>x.i);
-   if(chosen.length===g.selected.size&&chosen.every(i=>g.selected.has(i)))continue;
-   for(const i of g.selected)g.low.setMatrixAt(i,g.matrices[i]);
-   chosen.forEach((i,j)=>{g.low.setMatrixAt(i,zero);g.high.setMatrixAt(j,g.matrices[i]);});
-   g.selected=new Set(chosen);g.high.count=chosen.length;g.high.visible=chosen.length>0;
-   g.high.instanceMatrix.needsUpdate=true;g.low.instanceMatrix.needsUpdate=true;
+   if(g.next.some((level,i)=>level!==g.levels[i])){
+    g.selected.clear();
+    g.next.forEach((level,i)=>{if(level===2)g.selected.add(i);});
+    g.levels.set(g.next);changed=true;
+   }
+   if(g.far)for(const level of g.levels)if(level===1)farTotal++;
   }
-  return entries.length;
- };
+  return {near:entries.length,far:farTotal};
+ }
+ return {refresh,draw};
 }
 function makeWorld(){
  const canvas=$('stage'),gl=new T.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});
@@ -254,7 +327,7 @@ function makeWorld(){
  }
  const starGeo=new T.BufferGeometry();starGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));starGeo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
  const starDots=new T.Points(starGeo,new T.PointsMaterial({size:1.55,vertexColors:true,sizeAttenuation:false,fog:false}));scene.add(starDots);
- const detailField=duelField(scene,quality);
+ const field=duelField(scene,quality);
  const updateMine=makeMine(scene,DUEL_STATION.p,{lite:!cinema});
  if(metrics){canvas.dataset.depotKind='K-C17';canvas.dataset.arenaProps=String(ROCKS.length);}
  const paint=lightMode?new T.MeshLambertMaterial({vertexColors:true,color:0xd9e7ff}):new T.MeshPhongMaterial({vertexColors:true,color:0xd9e7ff,shininess:48,specular:0x617890}),lit=new T.MeshBasicMaterial({vertexColors:true,color:0xc6e9ff});
@@ -273,8 +346,10 @@ function makeWorld(){
   predicted.v.addScaledVector(errorV,t);errorV.multiplyScalar(1-t);
   const steering=Boolean(local.yaw||local.pitch),angle=neutralQ.angleTo(errorQ);
   if(angle>1e-5){
-   const cap=(steering?.28:2.3)*dt;
-   const blend=Math.min(1-Math.exp(-dt*(steering?3:7)),cap/angle);
+   // Do not let late turn/release packets yank the sight. Still converge
+   // quickly after a substantial divergence or a resumed connection.
+   const rate=steering?.20:Math.min(2.3,.42+Math.max(0,angle-.16)*4);
+   const blend=Math.min(1-Math.exp(-dt*(steering?3:5)),rate*dt/angle);
    stepQ.identity().slerp(errorQ,blend);
    predicted.q.premultiply(stepQ).normalize();
    errorQ.premultiply(appliedQ.copy(stepQ).invert()).normalize();
@@ -312,13 +387,12 @@ function makeWorld(){
   if(roomKey!==code){roomKey=code;first=true;reconciledTick=-Infinity;hasAnchor=false;resetCorrection();lastShot=0;nextLocalShot=0;lastOwnPreview=-10000;pendingFlash=false;timeline.clear();for(const bank of rays)for(const ray of bank)ray.root.visible=false;}
   const t=performance.now();
   if(r?.phase==='countdown'&&round.phase==='active'){timeline.clear();reconciledTick=-Infinity;hasAnchor=false;}
-  timeline.push((ROUND_SECONDS-round.seconds)*1000,t,round.ships[1-seat]);
+  timeline.push(round.simMs??(ROUND_SECONDS-round.seconds)*1000,t,round.ships[1-seat]);
   r=round;own=seat;
  }
  function track(real,enemyPose){
   const distance=real.p.distanceTo(enemyPose.p);
   if(!Number.isFinite(distance)||r.ships[1-own].hp<=0){marker.hidden=true;return;}
-  camera.updateMatrixWorld();
   point.copy(enemyPose.p).project(camera);
   localTarget.copy(enemyPose.p).applyMatrix4(camera.matrixWorldInverse);
   const visible=localTarget.z<0&&Math.abs(point.x)<.91&&Math.abs(point.y)<.83;
@@ -336,7 +410,7 @@ function makeWorld(){
    x/=n;y/=n;
   }
   marker.hidden=false;marker.classList.toggle('offscreen',!visible);
-  marker.style.left=(50+x*50)+'%';marker.style.top=(50-y*50)+'%';$('range').textContent=Math.round(distance)+' m';
+  marker.style.left=(50+x*50)+'%';marker.style.top=(50-y*50)+'%';put('range',Math.round(distance)+' m');
  }
  function renderBeam(a,b,index,now){
   rayDir.copy(b).sub(a);const distance=rayDir.length();
@@ -365,8 +439,10 @@ function makeWorld(){
    canvas.dataset.blueBolt=String(blue);canvas.dataset.redBolt=String(red);
   }
  }
- function frame(now){
+ function frame(){
   requestAnimationFrame(frame);
+  // Use the event clock: the RAF timestamp can predate the latest key event.
+  const now=performance.now();
   const elapsed=(now-last)/1000;last=now;if(!r||$('arena').hidden){first=true;return;}
   const w=canvas.clientWidth,h=canvas.clientHeight;if(w<=0||h<=0)return;
   slowFrames=elapsed>.025&&elapsed<1?slowFrames+1:Math.max(0,slowFrames-2);
@@ -388,7 +464,7 @@ function makeWorld(){
   }
   if(first||!active){resetPose(predicted,ownState);resetCorrection();hasAnchor=false;reconciledHit=ownState.hit;}
   else{
-   for(let remain=dt;remain>.0001;){const h=Math.min(remain,1/60);predictFlight(predicted,h,local);remain-=h;}
+   inputHistory.integrate(now-dt*1000,now,(h,input)=>predictFlight(predicted,h,input));
    const tick=Number.isFinite(r.simMs)?r.simMs:(ROUND_SECONDS-r.seconds)*1000;
    if(tick>reconciledTick&&now-lastReceive<700){
     reconciledTick=tick;
@@ -397,7 +473,10 @@ function makeWorld(){
     const collision=ownState.hit!==reconciledHit&&(ownState.reason==='obstacle'||ownState.reason==='boundary');
     reconciledHit=ownState.hit;
     if(collision||predicted.p.distanceToSquared(reference.p)>120**2){
-     resetPose(predicted,ownState);resetCorrection();
+     // Impacts change position/velocity, never heading. Keep the camera
+     // turning while snapping translation back to the authoritative track.
+     predicted.p.copy(reference.p);predicted.v.copy(reference.v);resetCorrection();
+     if(reply)errorQ.copy(reference.q).multiply(appliedQ.copy(predicted.q).invert()).normalize();
     }else if(reply){
      errorP.copy(reference.p).sub(predicted.p);errorV.copy(reference.v).sub(predicted.v);
      errorQ.copy(reference.q).multiply(appliedQ.copy(predicted.q).invert()).normalize();
@@ -436,9 +515,10 @@ function makeWorld(){
   updateMine(now/1000,camera);
   if(now>=nextDetail){
    nextDetail=now+145;
-   const count=detailField(camera.position,fieldFrame>55?2:fieldFrame>36?5:8);
-   if(metrics){canvas.dataset.nearDetail=String(count);canvas.dataset.objectQuality=quality;}
+   const detail=field.refresh(camera.position,fieldFrame>55?2:fieldFrame>36?5:8,Math.min(height,1080)*.5/Math.tan(67*Math.PI/360));
+   if(metrics){canvas.dataset.nearDetail=String(detail.near);canvas.dataset.farDetail=String(detail.far);canvas.dataset.objectQuality=quality;}
   }
+  field.draw(camera);
   for(const s of r.shots){
    if(s.id<=lastShot)continue;
    lastShot=s.id;
@@ -447,13 +527,14 @@ function makeWorld(){
   }
   animateBeams(now);
   if(now>=nextSight){nextSight=now+48;track(ownPose,e);}gl.render(scene,camera);
+  if(metrics&&now>=nextMetric-350&&now<nextMetric-325){canvas.dataset.triangles=String(gl.info.render.triangles);canvas.dataset.drawCalls=String(gl.info.render.calls);}
  }
  requestAnimationFrame(frame);
  return {update,previewFire};
 }
 window.addEventListener('keydown',e=>{
  if($('arena').hidden||!binds.has(e.code))return;
- e.preventDefault();unlockAudio();if(!e.repeat)press(e.code);
+ e.preventDefault();if(!e.repeat){unlockAudio();press(e.code);}
 });
 window.addEventListener('keyup',e=>{if(binds.has(e.code))release(e.code);});
 window.addEventListener('blur',clearKeys);
@@ -473,8 +554,42 @@ $('ready').onclick=async()=>{
  catch(e){disconnected(e);}
 };
 $('leave').onclick=quit;$('arena-leave').onclick=quit;$('again').onclick=()=>{if(world)location.replace('?mode=pk&reset=1');else quit();};
+// Populate the shared geometry cache one model at a time while pairing.
+function warmArena(){
+ const queue=[['player'],['enemy'],['relay','silhouette']];
+ if(params.get('quality')!=='low')queue.push(['relay'],['rock','field'],['ice','field'],['rock','distant'],['ice','distant']);
+ function warm(){
+  if(world||snap?.round||!queue.length)return;
+  const [key,detail]=queue.shift();
+  artGeometry(T,key,'full',detail);
+  if(queue.length)schedule();
+ }
+ function schedule(){
+  if(window.requestIdleCallback)window.requestIdleCallback(warm,{timeout:350});
+  else setTimeout(warm,40);
+ }
+ schedule();
+}
+function setupDuelQuality(){
+ const toggle=$('flight-quality');
+ if(!toggle)return;
+ const url=new URL(location.href);
+ url.searchParams.delete('reset');
+ const isPerformance=url.searchParams.get('quality')==='low';
+ if(isPerformance)url.searchParams.delete('quality');else url.searchParams.set('quality','low');
+ toggle.href=url.href;
+ toggle.textContent=isPerformance?'Switch to Cinema Mode':'Switch to Performance Mode';
+ toggle.hidden=false;
+ toggle.addEventListener('click',event=>{
+  if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  location.replace(toggle.href);
+ });
+}
+
 if(wantsDuel){
- resetUI();
+ setupDuelQuality();
+ resetUI();warmArena();
  if(new URLSearchParams(location.search).get('reset')==='1'){persist();history.replaceState(null,'','?mode=pk');}
  else {
   try{const old=JSON.parse(sessionStorage.getItem('ring-duel-session')||'null');if(old?.token&&old?.code){session=old;status('Restoring room…');startPoll();}}catch{}

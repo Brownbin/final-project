@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Vector3,Quaternion} from '../ring-transit/vendor/three.module.min.js';
-import {advance,newRound,roundSnapshot,predictFlight,HIT_DAMAGE} from '../ring-transit/duel-core.mjs';
+import {advance,newRound,roundSnapshot,predictFlight,HIT_DAMAGE,DUEL_COLLIDERS,ARENA_RADIUS} from '../ring-transit/duel-core.mjs';
 
 function tick(r,steps){
  for(let n=0;n<steps;n++){
@@ -33,4 +33,23 @@ test('prediction moves a separate local pose without altering server state',()=>
  assert.notDeepEqual(pose.p.toArray(),original.p);
  assert.notDeepEqual(pose.q.toArray(),original.q);
  assert.deepEqual(roundSnapshot(room).ships[0],original);
+});
+
+
+test('indexed arena collisions match the full scan around rocks, the mine and the boundary',()=>{
+ const controls={yaw:.23,pitch:-.19,thrust:true,fire:false};
+ let seed=34493;
+ const uniform=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/2**32;
+ const sym=()=>uniform()*2-1;
+ const all=DUEL_COLLIDERS.slice();let hits=0;
+ for(let i=0;i<4000;i++){
+  const o=all[i%all.length], axis=new Vector3(sym(),sym(),sym()).normalize();
+  const p=i%4===0?axis.clone().multiplyScalar(ARENA_RADIUS-6+sym()*25):o.p.clone().addScaledVector(axis,(o.r??o.half.length())+6+sym()*12);
+  const v=axis.clone().multiplyScalar(i%4===0?106:-106);
+  const state=()=>({p:p.clone(),v:v.clone(),q:new Quaternion(),hp:100,hit:0,cd:0,impactCd:0});
+  const a=state(),b=state(),dt=i%6===0?.16:1/60;
+  predictFlight(a,dt,controls);predictFlight(b,dt,controls,all);
+  assert.deepEqual(a,b,'collision sample '+i);hits+=a.hit;
+ }
+ assert.ok(hits>100);
 });

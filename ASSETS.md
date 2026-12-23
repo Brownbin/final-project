@@ -20,6 +20,4 @@
 - 参考：图 1 的眼镜和短发特征。
 - 背景：透明。
 
-## 最终生成提示词
-
-Use case: stylized-concept. Asset type: hero mascot illustration for Sweetfrog, a playful personal browser arcade. Input image: reference for rectangular glasses and short black hair only. Create a delightful original lime green frog character wearing rectangular black glasses, small tuft of short black hair and a cream sweatshirt, smiling confidently, holding a small orange game controller, sitting on a soft green lily pad. Premium 3D clay toy render, soft tactile matte material, round friendly proportions, playful but not infantile, warm studio lighting. One isolated full-body character centered with generous transparent margins; no text, no watermark, no extra characters. True transparent background.
+以上旧照片及青蛙吉祥物仅为项目历史素材记录，当前 Stellafolk 发布构建不包含这些资源。使用的行星模型和原始工程位于 `planet-gallery/`；相关 Three.js 与字体许可保留在对应资源目录。

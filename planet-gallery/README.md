@@ -8,7 +8,7 @@
 2. 用 Chrome 或 Edge 双击打开 `planet-gallery/Planet-Gallery.html`。这个文件自带模型，不用联网或登录。
 3. 如果想用本机地址，Windows 可双击同目录的 `Start.cmd`。有 Python 3.8 或更新版本时，它会启动只监听本机的服务，优先使用 `http://127.0.0.1:8737/`；端口被占用时按窗口里的实际地址打开。没有 Python 时直接打开离线网页。关闭启动窗口就会停止服务。
 
-这是独立预览，还没有接入 Stellafolk 欢迎页、大厅、游戏或公网。浏览器需要支持 WebGL。
+这是独立模型预览入口；其中八颗行星的 GLB 模型及头像同时用于 Stellafolk 正式网站。独立预览不依赖账号系统。浏览器需要支持 WebGL。
 
 ## 在 Blender 里复用模型
 

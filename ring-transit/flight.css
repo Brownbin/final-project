@@ -167,3 +167,7 @@ kbd{font:10px Consolas,monospace;border:1px solid #7196b09a;border-radius:3px;pa
 #breakdown{color:#abc6d5;font-size:12px;letter-spacing:.02em;margin:12px 0 22px}
 @media(max-height:600px){#brief{max-height:86svh;overflow:auto}.flight-stats div{padding:7px 12px}.debrief{margin-top:8px}}
 @media(max-width:660px){#result{padding:20px}.debrief h2{font-size:27px}.flight-stats strong{font-size:21px}#guide small{display:none}}
+
+.brief .solo-mode-back{display:inline-flex;align-items:center;gap:.5rem;min-height:40px;margin:0 0 .7rem;padding:.35rem .72rem;border:1px solid #83b6ce72;border-radius:8px;background:#071a29;color:#bce6f7;text-decoration:none;font-size:14px;font-weight:650;line-height:1.25}
+.brief .solo-mode-back:hover{background:#122c3e;border-color:#9edaf2;color:#effaff}
+.brief .solo-mode-back:focus-visible{outline:2px solid #8edfff;outline-offset:3px}

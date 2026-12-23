@@ -66,3 +66,8 @@ body[data-view=lobby] .nav .chapter{color:#d6c4a5;letter-spacing:.24em}
  #lobby-cinema,.portal .option{transition:none}
  .portal .option:hover,.portal .option:focus-visible{transform:none}
 }
+/* Visible exits are separate from the quality selector. */
+body[data-view=lobby] .nav .portal-back,.mode-back{display:inline-flex;align-items:center;gap:.45rem;min-height:40px;padding:.48rem .82rem;border:1px solid #8cb4d366;border-radius:8px;background:#0b182be0;color:#d8edff;font-size:clamp(11px,2.6vw,13px);letter-spacing:.03em;white-space:nowrap}
+.portal-back:hover,.mode-back:hover{border-color:#c2e3ff;color:#fff}
+.portal-back:focus-visible,.mode-back:focus-visible,.flight-quality:focus-visible{outline:2px solid #8edfff;outline-offset:3px}
+body[data-view]:not([data-view=lobby]) .nav .portal-back{display:none}

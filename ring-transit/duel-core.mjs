@@ -80,6 +80,27 @@ function terrain(){
 }
 export const ROCKS=Object.freeze(terrain());
 export const DUEL_COLLIDERS=Object.freeze([...ROCKS.filter(b=>b.kind!=='station'),...STATION_HULL]);
+// The arena is static. Keep original collision order for matching contact times.
+const CELL=128,movementGrid=new Map(),cell=(v)=>Math.floor(v/CELL);
+for(const [i,b] of DUEL_COLLIDERS.entries()){
+ const p=b.p,x=(b.half?.x??b.r)+6,y=(b.half?.y??b.r)+6,z=(b.half?.z??b.r)+6;
+ for(let a=cell(p.x-x);a<=cell(p.x+x);a++)for(let c=cell(p.y-y);c<=cell(p.y+y);c++)for(let d=cell(p.z-z);d<=cell(p.z+z);d++){
+  const key=a+','+c+','+d;
+  if(!movementGrid.has(key))movementGrid.set(key,[]);
+  movementGrid.get(key).push(i);
+ }
+}
+const EMPTY=Object.freeze([]);
+function movementCandidates(p,unit,distance){
+ const x=p.x+unit.x*distance,y=p.y+unit.y*distance,z=p.z+unit.z*distance;
+ const u=cell(Math.min(x,p.x)),v=cell(Math.min(y,p.y)),w=cell(Math.min(z,p.z));
+ const U=cell(Math.max(x,p.x)),V=cell(Math.max(y,p.y)),W=cell(Math.max(z,p.z));
+ if(![u,v,w,U,V,W].every(Number.isFinite)||(U-u+1)*(V-v+1)*(W-w+1)>64)return DUEL_COLLIDERS;
+ if(u===U&&v===V&&w===W)return movementGrid.get(u+','+v+','+w)?.map(i=>DUEL_COLLIDERS[i])??EMPTY;
+ const found=new Set();
+ for(let a=u;a<=U;a++)for(let b=v;b<=V;b++)for(let c=w;c<=W;c++)for(const i of movementGrid.get(a+','+b+','+c)??EMPTY)found.add(i);
+ return [...found].sort((a,b)=>a-b).map(i=>DUEL_COLLIDERS[i]);
+}
 export function inputState(x){
  const n=v=>Number.isFinite(v)?clamp(v,-1,1):0;
  return {yaw:n(x?.yaw),pitch:n(x?.pitch),thrust:x?.thrust===true,fire:x?.fire===true};
@@ -130,7 +151,7 @@ export function predictFlight(a,dt,inpt,rocks=DUEL_COLLIDERS){
  if(distance<.0001)return ahead;
  const unit=delta.multiplyScalar(1/distance);
  let obstacle=null,travel=distance,boxNormal=null;
- for(const b of rocks){
+ for(const b of rocks===DUEL_COLLIDERS?movementCandidates(old,unit,distance):rocks){
   if(b.half){
    if(stationDistanceSq(old,b)>(distance+3)**2)continue;
    const normal=new V(),t=boxSweep(old,unit.clone().multiplyScalar(distance),b,3,normal)*distance;

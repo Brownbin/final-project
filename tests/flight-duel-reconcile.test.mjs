@@ -59,3 +59,17 @@ test('delayed and bunched server snapshots preserve locally reversed heading',()
  assert.ok(frames>65&&skipped>10);
  assert.ok(maxError<.19,'maximum angular prediction error: '+maxError);
 });
+test('live flight preserves a tap between frames and agrees with acknowledgement replay',()=>{
+ const h=new DuelInputHistory(0),seq=h.mark(control(),100);
+ h.change(control(1,true),122);
+ h.change(control(),128);
+ const live=newRound().ships[0],reference=newRound().ships[0];
+ for(const [a,b] of [[100,117],[117,133],[133,150]]){
+  h.integrate(a,b,(dt,key)=>predictFlight(live,dt,key));
+ }
+ h.replay(seq,0,150,(dt,key)=>predictFlight(reference,dt,key));
+ assert.ok(Math.abs(live.q.y+Math.sin(1.40*.006/2))<1e-8);
+ assert.ok(live.p.z<930);
+ assert.ok(reference.q.angleTo(live.q)<1e-7);
+ assert.ok(reference.p.distanceTo(live.p)<.001);
+});

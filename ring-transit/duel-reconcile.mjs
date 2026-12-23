@@ -28,6 +28,12 @@ export class DuelInputHistory{
   if(!entry||!Number.isFinite(age)||age<0)return null;
   const from=Math.min(now,entry.at+age);
   if(now-from>MAX_REPLAY)return null;
+  this.integrate(from,now,integrate);
+  return {from,replayedMs:now-from};
+ }
+ // Both the live camera and replay use the same time slices. A press and
+ // release entirely between two animation frames still has a duration.
+ integrate(from,now,integrate){
   let cursor=from, input=NEUTRAL;
   const run=(to)=>{
    let d=Math.max(0,to-cursor)/1000;
@@ -39,6 +45,6 @@ export class DuelInputHistory{
    if(c.at>now)break;
    run(c.at);input=c.input;
   }
-  run(now);return {from,replayedMs:now-from};
+  run(now);
  }
 }

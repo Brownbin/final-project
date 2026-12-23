@@ -786,8 +786,8 @@ export function artGeometry(THREE,key,section='full',detail='full'){
  const cache=bank(THREE),id=key+'/'+section+'/'+detail;
  if(cache.geo.has(id))return cache.geo.get(id);
  // One smooth-shaded field mesh per kind. No in-flight change of the topology.
- const isField=detail==='field'&&['rock','ice','meteor'].includes(key);
- const model=isField?buildOrbitalGeology(key,2):key==='relay'&&detail==='silhouette'?createDebris(true):rawModel(THREE,key),a=[[],[],[]],b=[[],[],[]];const {P,N,C,E}=model;
+ const isField=(detail==='field'||detail==='distant')&&['rock','ice','meteor'].includes(key);
+ const model=isField?buildOrbitalGeology(key,detail==='distant'?1:2):key==='relay'&&detail==='silhouette'?createDebris(true):rawModel(THREE,key),a=[[],[],[]],b=[[],[],[]];const {P,N,C,E}=model;
  for(let i=0,j=0;i<P.length;i+=9,j+=3){
   const avg=(P[i+2]+P[i+5]+P[i+8])/3,x=(P[i]+P[i+3]+P[i+6])/3;
   const part=avg<18&&Math.abs(x)>60?(x<0?'left':'right'):(avg<0?'aft':'fore');

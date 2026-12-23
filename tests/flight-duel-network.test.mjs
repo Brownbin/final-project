@@ -41,3 +41,32 @@ test('a stopped stream freezes beyond the bounded extrapolation window',()=>{
  const a=b.sample(1100),z=b.sample(1800);
  assert.deepEqual(a,z);
 });
+test('remote playback keeps moving through ordered bursts without adding a long delay',()=>{
+ const b=new RemoteFlightBuffer();
+ // Twenty snapshots a second, delayed and delivered in FIFO bursts.
+ const latencies=[55,120,74,50,150,80,95,77,160,52];
+ let packet=0,due=latencies[0],lastX=0;
+ for(let now=60;now<=8000;now+=10){
+  while(due<=now){
+   const clock=packet*50;
+   b.push(clock,due,ship(clock/10));
+   packet++;
+   due=Math.max(due,packet*50+latencies[packet%latencies.length]);
+  }
+  const r=b.sample(now);
+  const x=r.next?r.ship.p[0]+(r.next.p[0]-r.ship.p[0])*r.blend:r.ship.p[0]+100*r.ahead;
+  if(now>=700){
+   assert.ok(x-lastX>=.87&&x-lastX<=1.13,'movement in 10 ms: '+(x-lastX));
+   assert.ok(now-x*10<410,'buffer fell too far behind');
+  }
+  lastX=x;
+ }
+});
+test('a long outage bounds extrapolation and rejoins the live timeline on recovery',()=>{
+ const b=new RemoteFlightBuffer();
+ b.push(0,60,ship(0));b.push(50,110,ship(5));b.sample(110);
+ for(let t=120;t<=2600;t+=10)b.sample(t);
+ assert.ok(b.cursor<=150);
+ b.push(2550,2610,ship(255));b.sample(2610);
+ assert.ok(b.cursor>2200&&b.cursor<=2550);
+});
